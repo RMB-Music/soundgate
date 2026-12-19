@@ -16,13 +16,13 @@
 
     --shoreline: 70%;
 
-    --gate-width: min(91vw, 48vh, 540px);
+    --gate-width: min(91vw, 45vh, 540px);
 
-    --logo-height: clamp(65px, 11.5vh, 132px);
+    --logo-height: clamp(60px, 10vh, 125px);
     --social-size: clamp(38px, 6vh, 64px);
-    --button-height: clamp(36px, 5.2vh, 58px);
+    --button-height: clamp(34px, 4.9vh, 58px);
 
-    --section-gap: clamp(6px, 1vh, 12px);
+    --section-gap: clamp(4px, 0.75vh, 10px);
     --button-gap: clamp(3px, 0.5vh, 6px);
 }
 
@@ -38,13 +38,13 @@
 
         --city-width: max(100vw, 56.25svh);
 
-        --gate-width: min(91vw, 48svh, 540px);
+        --gate-width: min(91vw, 45svh, 540px);
 
-        --logo-height: clamp(65px, 11.5svh, 132px);
+        --logo-height: clamp(60px, 10svh, 125px);
         --social-size: clamp(38px, 6svh, 64px);
-        --button-height: clamp(36px, 5.2svh, 58px);
+        --button-height: clamp(34px, 4.9svh, 58px);
 
-        --section-gap: clamp(6px, 1svh, 12px);
+        --section-gap: clamp(4px, 0.75svh, 10px);
         --button-gap: clamp(3px, 0.5svh, 6px);
     }
 
@@ -68,6 +68,7 @@ body {
     padding: 0;
 
     overflow: hidden;
+
     overscroll-behavior: none;
 
     background: var(--background);
@@ -146,7 +147,6 @@ a[aria-disabled="true"] {
     left: 0;
 
     width: 100%;
-
     height: var(--viewport-height);
 
     overflow: hidden;
@@ -194,7 +194,7 @@ a[aria-disabled="true"] {
 
 
 /* =====================================================
-   FLUORESZIERENDER HIMMEL
+   FLUORESZIERENDER NACHTHIMMEL
    ===================================================== */
 
 #sky-glow {
@@ -208,37 +208,37 @@ a[aria-disabled="true"] {
 
         radial-gradient(
             ellipse at 20% 25%,
-            rgba(45, 122, 245, 0.22),
+            rgba(45, 122, 245, 0.28),
             transparent 58%
         ),
 
         radial-gradient(
             ellipse at 82% 35%,
-            rgba(142, 65, 212, 0.20),
+            rgba(142, 65, 212, 0.25),
             transparent 60%
         );
 
     mix-blend-mode: screen;
 
-    opacity: 0.20;
+    opacity: 0.30;
 
     animation:
         sky-fluorescence
-        32s ease-in-out infinite alternate;
+        28s ease-in-out infinite alternate;
 }
 
 @keyframes sky-fluorescence {
 
     0% {
-        opacity: 0.12;
+        opacity: 0.18;
     }
 
     50% {
-        opacity: 0.38;
+        opacity: 0.48;
     }
 
     100% {
-        opacity: 0.19;
+        opacity: 0.24;
     }
 
 }
@@ -264,7 +264,7 @@ a[aria-disabled="true"] {
     background: #10152b;
 }
 
-#river-layer img {
+#river-image {
     position: absolute;
 
     top: 0;
@@ -283,9 +283,171 @@ a[aria-disabled="true"] {
 
 @supports (height: 100svh) {
 
-    #river-layer img {
+    #river-image {
         width: max(100vw, 59svh);
     }
+
+}
+
+
+/* =====================================================
+   DYNAMISCHE WASSEROBERFLÄCHE
+   ===================================================== */
+
+#river-surface {
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    z-index: 1;
+
+    display: block;
+
+    pointer-events: none;
+}
+
+
+/* =====================================================
+   FEINE VIBRATIONSWELLEN
+   ===================================================== */
+
+#river-ripples {
+    position: absolute;
+
+    inset: 0;
+
+    z-index: 2;
+
+    overflow: hidden;
+
+    pointer-events: none;
+
+    mix-blend-mode: soft-light;
+
+    opacity: 0.36;
+
+    -webkit-mask-image:
+        linear-gradient(
+            to bottom,
+            transparent 0%,
+            #000 18%,
+            #000 100%
+        );
+
+    mask-image:
+        linear-gradient(
+            to bottom,
+            transparent 0%,
+            #000 18%,
+            #000 100%
+        );
+}
+
+#river-ripples::before,
+#river-ripples::after {
+    content: "";
+
+    position: absolute;
+
+    inset: -15% -40%;
+
+    pointer-events: none;
+}
+
+
+/* Kleine, unregelmäßige Wasserwellen */
+
+#river-ripples::before {
+
+    background:
+
+        repeating-linear-gradient(
+            176deg,
+
+            transparent 0px,
+
+            transparent 5px,
+
+            rgba(143, 206, 255, 0.13) 6px,
+
+            rgba(210, 233, 255, 0.24) 7px,
+
+            transparent 9px,
+
+            transparent 15px
+        );
+
+    filter: blur(1px);
+
+    animation:
+        river-ripple-flow
+        16s linear infinite;
+
+}
+
+
+/* Zweite Wasserbewegung */
+
+#river-ripples::after {
+
+    background:
+
+        repeating-linear-gradient(
+            183deg,
+
+            transparent 0px,
+
+            transparent 8px,
+
+            rgba(65, 120, 195, 0.20) 9px,
+
+            rgba(145, 196, 255, 0.18) 10px,
+
+            transparent 12px,
+
+            transparent 23px
+        );
+
+    filter: blur(1.3px);
+
+    opacity: 0.65;
+
+    animation:
+        river-ripple-secondary
+        23s linear infinite;
+
+}
+
+@keyframes river-ripple-flow {
+
+    from {
+        transform: translate3d(-12px, -15px, 0);
+    }
+
+    to {
+        transform: translate3d(12px, 0, 0);
+    }
+
+}
+
+@keyframes river-ripple-secondary {
+
+    from {
+        transform: translate3d(14px, 0, 0);
+    }
+
+    to {
+        transform: translate3d(-14px, 23px, 0);
+    }
+
+}
+
+#river-layer.has-water-animation #river-ripples {
+
+    opacity: 0.22;
 
 }
 
@@ -305,63 +467,82 @@ a[aria-disabled="true"] {
 
     z-index: 4;
 
+    overflow: hidden;
+
+    pointer-events: none;
+
+    mix-blend-mode: screen;
+
     background:
 
         linear-gradient(
             90deg,
 
-            transparent 5%,
+            transparent 3%,
 
-            rgba(32, 180, 255, 0.23) 14%,
+            rgba(26, 160, 255, 0.45) 13%,
 
             transparent 24%,
 
-            rgba(72, 135, 255, 0.13) 37%,
+            rgba(67, 144, 255, 0.28) 36%,
 
-            transparent 47%,
+            transparent 46%,
 
-            rgba(255, 198, 126, 0.15) 58%,
+            rgba(255, 195, 113, 0.36) 58%,
 
-            transparent 69%,
+            transparent 71%,
 
-            rgba(154, 83, 255, 0.22) 83%,
+            rgba(150, 73, 255, 0.40) 83%,
 
-            transparent 96%
+            transparent 97%
         );
 
     -webkit-mask-image:
-        linear-gradient(to bottom, #000, transparent);
+
+        linear-gradient(
+            to bottom,
+            transparent 0%,
+            #000 12%,
+            #000 55%,
+            transparent 100%
+        );
 
     mask-image:
-        linear-gradient(to bottom, #000, transparent);
 
-    filter: blur(9px);
+        linear-gradient(
+            to bottom,
+            transparent 0%,
+            #000 12%,
+            #000 55%,
+            transparent 100%
+        );
 
-    mix-blend-mode: screen;
+    filter: blur(8px);
 
-    opacity: 0.18;
+    opacity: 0.42;
 
     animation:
+
         water-shimmer
-        14s ease-in-out infinite alternate;
+        8s ease-in-out infinite alternate;
 }
 
 @keyframes water-shimmer {
 
     0% {
-        opacity: 0.08;
+        opacity: 0.28;
     }
 
-    40% {
-        opacity: 0.31;
+    35% {
+        opacity: 0.48;
     }
 
-    70% {
-        opacity: 0.15;
+    65% {
+        opacity: 0.34;
     }
 
     100% {
-        opacity: 0.35;
+        opacity: 0.56;
     }
 
 }
@@ -379,8 +560,11 @@ a[aria-disabled="true"] {
     left: 50%;
 
     top: calc(
+
         var(--shoreline) -
+
         var(--city-height) * 0.7465
+
     );
 
     width: var(--city-width);
@@ -430,39 +614,274 @@ a[aria-disabled="true"] {
     overflow: hidden;
 
     mix-blend-mode: screen;
+
+    pointer-events: none;
 }
 
-#aurora-layer img {
+#aurora-image {
     width: 100%;
     height: 100%;
 
     object-fit: fill;
 
-    opacity: 0.12;
+    opacity: 0.50;
 
-    filter: blur(12px);
+    filter:
+
+        brightness(1.20)
+
+        saturate(1.15)
+
+        blur(4px);
 
     animation:
-        aurora-glow
-        35s ease-in-out infinite alternate;
+
+        aurora-image-glow
+        19s ease-in-out infinite alternate;
 }
 
-@keyframes aurora-glow {
+@keyframes aurora-image-glow {
 
     0% {
-        opacity: 0.07;
+        opacity: 0.35;
     }
 
-    30% {
-        opacity: 0.15;
+    40% {
+        opacity: 0.60;
     }
 
-    65% {
-        opacity: 0.10;
+    70% {
+        opacity: 0.44;
     }
 
     100% {
-        opacity: 0.19;
+        opacity: 0.67;
+    }
+
+}
+
+
+/* =====================================================
+   SEITLICHE POLARLICHTER
+   ===================================================== */
+
+.aurora-ribbon {
+    position: absolute;
+
+    top: -12%;
+
+    bottom: 0;
+
+    width: clamp(55px, 22vw, 340px);
+
+    overflow: hidden;
+
+    pointer-events: none;
+
+    -webkit-mask-image:
+
+        linear-gradient(
+            to bottom,
+            transparent,
+            #000 15%,
+            #000 65%,
+            transparent 100%
+        );
+
+    mask-image:
+
+        linear-gradient(
+            to bottom,
+            transparent,
+            #000 15%,
+            #000 65%,
+            transparent 100%
+        );
+}
+
+#aurora-left {
+    left: -5%;
+}
+
+#aurora-right {
+    right: -5%;
+
+    transform: scaleX(-1);
+}
+
+.aurora-wave {
+    position: absolute;
+
+    height: 83%;
+
+    width: 100%;
+
+    border-radius: 50%;
+
+    pointer-events: none;
+}
+
+
+/* =====================================================
+   AURORA – PRIMÄRES LICHTBAND
+   ===================================================== */
+
+.aurora-wave-primary {
+    top: 0;
+
+    left: -32%;
+
+    background:
+
+        radial-gradient(
+            ellipse at 65% 30%,
+
+            rgba(86, 211, 255, 0.56),
+
+            rgba(25, 119, 255, 0.35) 22%,
+
+            rgba(93, 63, 232, 0.24) 43%,
+
+            transparent 70%
+        ),
+
+        radial-gradient(
+            ellipse at 72% 68%,
+
+            rgba(125, 75, 255, 0.44),
+
+            rgba(47, 105, 255, 0.22) 36%,
+
+            transparent 72%
+        );
+
+    filter: blur(12px);
+
+    opacity: 0.65;
+
+    animation:
+
+        aurora-wave-motion
+        17s ease-in-out infinite alternate;
+}
+
+
+/* =====================================================
+   AURORA – SEKUNDÄRES LICHTBAND
+   ===================================================== */
+
+.aurora-wave-secondary {
+    top: 5%;
+
+    left: -18%;
+
+    background:
+
+        radial-gradient(
+            ellipse at 38% 36%,
+
+            rgba(58, 232, 255, 0.38),
+
+            rgba(36, 114, 255, 0.20) 33%,
+
+            transparent 66%
+        ),
+
+        radial-gradient(
+            ellipse at 66% 64%,
+
+            rgba(155, 73, 255, 0.36),
+
+            rgba(82, 61, 255, 0.17) 40%,
+
+            transparent 70%
+        );
+
+    filter: blur(17px);
+
+    opacity: 0.48;
+
+    animation:
+
+        aurora-wave-secondary
+        23s ease-in-out infinite alternate;
+}
+
+#aurora-right .aurora-wave-primary {
+    animation-delay: -8s;
+}
+
+#aurora-right .aurora-wave-secondary {
+    animation-delay: -12s;
+}
+
+@keyframes aurora-wave-motion {
+
+    0% {
+
+        opacity: 0.40;
+
+        transform:
+            translate3d(-9%, -5%, 0)
+            rotate(-5deg)
+            scaleX(0.85);
+
+    }
+
+    50% {
+
+        opacity: 0.80;
+
+        transform:
+            translate3d(10%, 3%, 0)
+            rotate(7deg)
+            scaleX(1.08);
+
+    }
+
+    100% {
+
+        opacity: 0.55;
+
+        transform:
+            translate3d(0, 8%, 0)
+            rotate(-4deg)
+            scaleX(0.95);
+
+    }
+
+}
+
+@keyframes aurora-wave-secondary {
+
+    0% {
+
+        opacity: 0.32;
+
+        transform:
+            translate3d(-12%, 5%, 0)
+            rotate(8deg);
+
+    }
+
+    50% {
+
+        opacity: 0.65;
+
+        transform:
+            translate3d(10%, -5%, 0)
+            rotate(-9deg);
+
+    }
+
+    100% {
+
+        opacity: 0.48;
+
+        transform:
+            translate3d(3%, 8%, 0)
+            rotate(3deg);
+
     }
 
 }
@@ -485,7 +904,7 @@ a[aria-disabled="true"] {
 
         radial-gradient(
             ellipse at center,
-            rgba(4, 9, 20, 0.20),
+            rgba(4, 9, 20, 0.16),
             transparent 75%
         ),
 
@@ -494,9 +913,9 @@ a[aria-disabled="true"] {
 
             rgba(4, 8, 18, 0.02),
 
-            rgba(4, 8, 18, 0.13) 45%,
+            rgba(4, 8, 18, 0.10) 45%,
 
-            rgba(4, 8, 18, 0.22) 100%
+            rgba(4, 8, 18, 0.12) 100%
         );
 
     pointer-events: none;
@@ -527,14 +946,14 @@ a[aria-disabled="true"] {
 
     margin: 0 auto;
 
-    padding: 10px 0;
+    padding: 8px 0;
 
     text-align: center;
 }
 
 
 /* =====================================================
-   R.M.B. LOGO
+   R.M.B. – KOPFBEREICH
    ===================================================== */
 
 .soundgate-header {
@@ -548,63 +967,37 @@ a[aria-disabled="true"] {
     padding: 0;
 }
 
+
+/* =====================================================
+   GETRENNTE LOGO-ELEMENTE
+   ===================================================== */
+
 #logo-container {
     position: relative;
 
-    width: max-content;
+    width: min(
 
-    max-width: 100%;
+        100%,
+
+        calc(var(--logo-height) * 2.4)
+
+    );
+
+    height: var(--logo-height);
 
     margin: 0 auto;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: space-between;
 
     isolation: isolate;
 
     overflow: visible;
-}
-
-#rmb-logo {
-    position: relative;
-
-    z-index: 2;
-
-    display: block;
-
-    width: auto;
-
-    max-width: 100%;
-
-    height: var(--logo-height);
-
-    object-fit: contain;
-
-    margin: 0 auto;
-
-    animation:
-        logo-breathing
-        14s ease-in-out infinite;
-}
-
-@keyframes logo-breathing {
-
-    0%,
-    100% {
-
-        filter:
-            drop-shadow(
-                0 0 5px rgba(90, 180, 255, 0.20)
-            );
-
-    }
-
-    50% {
-
-        filter:
-            drop-shadow(
-                0 0 11px rgba(99, 170, 255, 0.42)
-            );
-
-    }
-
 }
 
 
@@ -617,25 +1010,26 @@ a[aria-disabled="true"] {
 
     inset: -10%;
 
-    z-index: 1;
+    z-index: 0;
 
     background:
 
         radial-gradient(
             ellipse at center,
 
-            rgba(50, 150, 255, 0.17),
+            rgba(50, 150, 255, 0.20),
 
-            rgba(145, 75, 255, 0.06) 45%,
+            rgba(145, 75, 255, 0.08) 45%,
 
             transparent 70%
         );
 
-    filter: blur(18px);
+    filter: blur(16px);
 
-    opacity: 0.35;
+    opacity: 0.45;
 
     animation:
+
         logo-glow
         14s ease-in-out infinite;
 }
@@ -648,14 +1042,185 @@ a[aria-disabled="true"] {
     }
 
     50% {
-        opacity: 0.65;
+        opacity: 0.70;
     }
 
 }
 
 
 /* =====================================================
-   DIAMANT – WANDERNDE LICHTBRECHUNG
+   EIGENSTÄNDIGER DIAMANT
+   ===================================================== */
+
+#diamond-stage {
+    position: relative;
+
+    width: 100%;
+
+    height: 65%;
+
+    z-index: 3;
+
+    flex-shrink: 0;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    perspective: 700px;
+
+    overflow: visible;
+}
+
+#diamond-glow {
+    position: absolute;
+
+    top: 50%;
+    left: 50%;
+
+    width: 65%;
+
+    height: 120%;
+
+    transform: translate(-50%, -50%);
+
+    z-index: 0;
+
+    background:
+
+        radial-gradient(
+            ellipse at center,
+
+            rgba(121, 218, 255, 0.32),
+
+            rgba(49, 129, 255, 0.14) 36%,
+
+            rgba(139, 76, 255, 0.08) 55%,
+
+            transparent 78%
+        );
+
+    filter: blur(8px);
+
+    opacity: 0.75;
+
+    pointer-events: none;
+
+    animation:
+
+        diamond-glow-breathing
+        9s ease-in-out infinite;
+}
+
+@keyframes diamond-glow-breathing {
+
+    0%,
+    100% {
+        opacity: 0.45;
+    }
+
+    50% {
+        opacity: 0.85;
+    }
+
+}
+
+
+/* =====================================================
+   DIAMANT – ROTATION
+   ===================================================== */
+
+#diamond-rotor {
+    position: relative;
+
+    z-index: 1;
+
+    height: 100%;
+
+    width: 52%;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    transform-style: preserve-3d;
+
+    transform-origin: center;
+
+    animation:
+
+        diamond-rotation
+        18s linear infinite;
+}
+
+#rmb-diamond {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+
+    filter:
+
+        drop-shadow(
+            0 0 6px rgba(100, 203, 255, 0.48)
+        );
+
+    pointer-events: none;
+
+    backface-visibility: visible;
+}
+
+@keyframes diamond-rotation {
+
+    from {
+        transform: rotateY(0deg);
+    }
+
+    to {
+        transform: rotateY(360deg);
+    }
+
+}
+
+
+/* =====================================================
+   DIAMANT – DREIDIMENSIONALE DARSTELLUNG
+   ===================================================== */
+
+#diamond-3d {
+    position: absolute;
+
+    top: 50%;
+    left: 50%;
+
+    width: 68%;
+
+    height: 115%;
+
+    transform: translate(-50%, -50%);
+
+    z-index: 2;
+
+    pointer-events: none;
+}
+
+#diamond-stage.has-3d #diamond-rotor {
+
+    visibility: hidden;
+
+    animation: none;
+
+}
+
+
+/* =====================================================
+   DIAMANT – INTENSIVE LICHTBRECHUNG
    ===================================================== */
 
 #diamond-sparkle {
@@ -663,7 +1228,7 @@ a[aria-disabled="true"] {
 
     inset: 0;
 
-    z-index: 3;
+    z-index: 4;
 
     width: 100%;
     height: 100%;
@@ -673,16 +1238,7 @@ a[aria-disabled="true"] {
     overflow: visible;
 
     mix-blend-mode: screen;
-
-    animation: none;
-
-    opacity: 1;
 }
-
-
-/* =====================================================
-   DIAMANT – LICHTREFLEXE
-   ===================================================== */
 
 #diamond-sparkle img,
 #diamond-sparkle::before,
@@ -690,7 +1246,7 @@ a[aria-disabled="true"] {
 
     position: absolute;
 
-    width: 23%;
+    width: 25%;
 
     height: auto;
 
@@ -704,10 +1260,10 @@ a[aria-disabled="true"] {
 
     filter:
 
-        brightness(1.35)
+        brightness(1.8)
 
         drop-shadow(
-            0 0 5px rgba(163, 235, 255, 0.85)
+            0 0 6px rgba(193, 239, 255, 0.95)
         );
 
     animation:
@@ -717,27 +1273,23 @@ a[aria-disabled="true"] {
 
 }
 
-
-/* Linke Diamantfacette */
-
 #diamond-sparkle::before {
     content: "";
 
-    top: 17%;
-    left: 39%;
+    top: 29%;
+    left: 37%;
 
     background:
+
         url("images/logo/rmb-funkeln.webp")
+
         center / contain no-repeat;
 
     animation-delay: 0s;
 }
 
-
-/* Mittlere Diamantfacette */
-
 #diamond-sparkle img {
-    top: 14%;
+    top: 18%;
     left: 51%;
 
     object-fit: contain;
@@ -745,26 +1297,20 @@ a[aria-disabled="true"] {
     animation-delay: -6s;
 }
 
-
-/* Rechte Diamantfacette */
-
 #diamond-sparkle::after {
     content: "";
 
-    top: 23%;
-    left: 62%;
+    top: 43%;
+    left: 64%;
 
     background:
+
         url("images/logo/rmb-funkeln.webp")
+
         center / contain no-repeat;
 
     animation-delay: -3s;
 }
-
-
-/* =====================================================
-   SANFTES AUF- UND ABBLENDEN
-   ===================================================== */
 
 @keyframes diamond-refraction {
 
@@ -778,9 +1324,9 @@ a[aria-disabled="true"] {
 
     }
 
-    10% {
+    12% {
 
-        opacity: 0.30;
+        opacity: 0.45;
 
         transform:
             translate(-50%, -50%)
@@ -788,27 +1334,27 @@ a[aria-disabled="true"] {
 
     }
 
-    22% {
+    24% {
 
         opacity: 1;
 
         transform:
             translate(-50%, -50%)
-            scale(1.12);
+            scale(1.15);
 
     }
 
-    28% {
+    30% {
 
-        opacity: 0.80;
+        opacity: 0.85;
 
         transform:
             translate(-50%, -50%)
-            scale(1);
+            scale(1.05);
 
     }
 
-    44% {
+    47% {
 
         opacity: 0;
 
@@ -832,24 +1378,40 @@ a[aria-disabled="true"] {
 
 
 /* =====================================================
-   ZUSÄTZLICHE DYNAMISCHE DIAMANTREFLEXE
+   DYNAMISCHE LICHTREFLEXE
    ===================================================== */
+
+#diamond-sparkle.is-dynamic > img,
+#diamond-sparkle.is-dynamic::before,
+#diamond-sparkle.is-dynamic::after {
+
+    opacity: 0;
+
+    animation: none;
+
+}
 
 .diamond-reflection {
     position: absolute;
 
-    left: var(--reflection-x, 51%);
+    left: var(--reflection-x, 50%);
 
-    top: var(--reflection-y, 20%);
+    top: var(--reflection-y, 30%);
 
-    width: var(--reflection-size, 18%);
+    width: var(--reflection-size, 22%);
 
     aspect-ratio: 1;
 
-    transform: translate(-50%, -50%);
+    transform:
+
+        translate(-50%, -50%)
+
+        scale(0.7);
 
     background:
+
         url("images/logo/rmb-funkeln.webp")
+
         center / contain no-repeat;
 
     opacity: 0;
@@ -860,48 +1422,138 @@ a[aria-disabled="true"] {
 
     filter:
 
-        brightness(1.45)
+        brightness(1.85)
 
         drop-shadow(
-            0 0 5px rgba(170, 235, 255, 0.7)
+            0 0 7px rgba(180, 236, 255, 0.95)
         );
 
     transition:
 
-        opacity 1.4s ease-in-out,
+        opacity 1.45s ease-in-out,
 
-        transform 1.4s ease-in-out;
+        transform 1.45s ease-in-out;
+
 }
 
 .diamond-reflection.is-illuminated {
 
-    opacity: var(--reflection-intensity, 0.95);
+    opacity: var(--reflection-intensity, 1);
 
     transform:
+
         translate(-50%, -50%)
+
         scale(1.12);
 
 }
 
 
 /* =====================================================
-   R.M.B. SLOGAN
+   FESTSTEHENDER R.M.B. SCHRIFTZUG
+   ===================================================== */
+
+#rmb-logo,
+.rmb-wordmark {
+
+    position: relative;
+
+    z-index: 2;
+
+    display: block;
+
+    width: 100%;
+
+    max-width: 100%;
+
+    height: 50%;
+
+    flex-shrink: 0;
+
+    object-fit: contain;
+
+    margin-top: -15%;
+
+    margin-left: auto;
+    margin-right: auto;
+
+    animation: none;
+
+    transform: none;
+
+    filter:
+
+        drop-shadow(
+            0 0 5px rgba(104, 183, 255, 0.28)
+        );
+
+}
+
+
+/* =====================================================
+   SOUNDGATE – MARKENNAME
+   ===================================================== */
+
+.soundgate-brand {
+    position: relative;
+
+    width: 100%;
+
+    margin: 4px auto 0;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 2px;
+}
+
+.soundgate-title {
+    font-family: "Michroma", sans-serif;
+
+    font-size: clamp(15px, 2.4vh, 25px);
+
+    font-weight: normal;
+
+    line-height: 1.3;
+
+    letter-spacing: 0.07em;
+
+    color: #dcefff;
+
+    text-align: center;
+
+    text-shadow:
+
+        0 1px 0 rgba(255, 255, 255, 0.30),
+
+        0 0 6px rgba(110, 211, 255, 0.60),
+
+        0 0 16px rgba(58, 131, 255, 0.32);
+
+}
+
+
+/* =====================================================
+   R.M.B. – SLOGAN
    ===================================================== */
 
 .soundgate-slogan {
-    margin: 5px 0 0;
+    margin: 0;
 
-    font-size: clamp(11px, 1.7vh, 17px);
+    font-size: clamp(8px, 1.2vh, 13px);
 
     line-height: 1.4;
 
     font-weight: normal;
 
-    color: #e4edf9;
+    color: #d2e0f0;
 
     text-shadow:
 
-        0 0 8px rgba(49, 166, 255, 0.45),
+        0 0 7px rgba(49, 166, 255, 0.30),
 
         0 1px 5px rgba(0, 0, 0, 0.80);
 }
@@ -914,7 +1566,7 @@ a[aria-disabled="true"] {
 .social-buttons {
     position: relative;
 
-    z-index: 3;
+    z-index: 4;
 
     display: flex;
 
@@ -1016,7 +1668,7 @@ a[aria-disabled="true"] {
 
 
 /* =====================================================
-   SOCIAL BUTTON – UNBELEUCHTETER RAHMEN
+   SOCIAL BUTTON – LICHT AUS
    ===================================================== */
 
 #social-media .social-button::before {
@@ -1077,6 +1729,7 @@ a[aria-disabled="true"] {
     transform: translate(-50%, -50%);
 
     clip-path:
+
         inset(var(--icon-crop) round 5px);
 
     pointer-events: none;
@@ -1090,7 +1743,7 @@ a[aria-disabled="true"] {
 
 
 /* =====================================================
-   SOCIAL BUTTON – DIFFUSE UNTERBELEUCHTUNG
+   SOCIAL BUTTON – DIFFUSES UNTERGRUNDLICHT
    ===================================================== */
 
 #social-media .social-button::after {
@@ -1150,7 +1803,7 @@ a[aria-disabled="true"] {
 
 
 /* =====================================================
-   SOCIAL BUTTON – AKTIV
+   SOCIAL BUTTON – LICHT AN
    ===================================================== */
 
 #social-media .social-button.is-active,
@@ -1181,11 +1834,6 @@ a[aria-disabled="true"] {
     transform: scale(1);
 }
 
-
-/* =====================================================
-   SOCIAL BUTTON – DRUCKEFFEKT
-   ===================================================== */
-
 #social-media .social-button:active {
 
     transform:
@@ -1197,13 +1845,13 @@ a[aria-disabled="true"] {
 
 
 /* =====================================================
-   YOUTUBE- UND SPOTIFY-PLAYER
+   OFFIZIELLE YOUTUBE- UND SPOTIFY-PLAYER
    ===================================================== */
 
 .featured-release {
     position: relative;
 
-    z-index: 1;
+    z-index: 3;
 
     width: 100%;
 
@@ -1212,6 +1860,12 @@ a[aria-disabled="true"] {
     margin: 0;
 
     padding: 0;
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 5px;
 
     overflow: visible;
 }
@@ -1291,6 +1945,7 @@ a[aria-disabled="true"] {
     border-radius: 6px;
 
     border:
+
         1px solid rgba(151, 190, 225, 0.30);
 
     background:
@@ -1332,7 +1987,7 @@ a[aria-disabled="true"] {
 
 
 /* =====================================================
-   PLAYER-TASTE – DIFFUSES UNTERGRUNDLICHT
+   PLAYER-TASTE – DIFFUSE UNTERBELEUCHTUNG
    ===================================================== */
 
 #featured-release .player-control::after {
@@ -1382,7 +2037,7 @@ a[aria-disabled="true"] {
 
 
 /* =====================================================
-   PLAYER-TASTE – AKTIVE RANDBELEUCHTUNG
+   PLAYER-TASTE – AKTIVER LEUCHTRING
    ===================================================== */
 
 #featured-release .player-toolbar .player-control.is-active,
@@ -1421,15 +2076,12 @@ a[aria-disabled="true"] {
     transform: scaleX(1);
 }
 
-
-/* =====================================================
-   PLAYER-TASTE – DRUCKEFFEKT
-   ===================================================== */
-
 #featured-release .player-toolbar .player-control:active:not(:disabled) {
 
     transform:
+
         translateY(1px)
+
         scale(0.95);
 }
 
@@ -1454,11 +2106,6 @@ a[aria-disabled="true"] {
 
     opacity: 0;
 }
-
-
-/* =====================================================
-   PLAYER – TITELWECHSEL
-   ===================================================== */
 
 #featured-release .player-toolbar .player-skip {
 
@@ -1576,6 +2223,7 @@ a[aria-disabled="true"] {
     z-index: 0;
 
     background-image:
+
         url("images/buttons/navigation-button.webp");
 
     background-repeat: no-repeat;
@@ -1601,7 +2249,7 @@ a[aria-disabled="true"] {
 
 
 /* =====================================================
-   NAVIGATIONSTASTE – DIFFUSE UNTERBELEUCHTUNG
+   NAVIGATIONSTASTE – UNTERGRUNDBELEUCHTUNG
    ===================================================== */
 
 #platform-navigation .navigation-button::after {
@@ -1615,9 +2263,13 @@ a[aria-disabled="true"] {
     bottom: -16px;
 
     height: clamp(
+
         24px,
+
         calc(var(--button-height) * 0.65),
+
         42px
+
     );
 
     z-index: -1;
@@ -1698,7 +2350,7 @@ a[aria-disabled="true"] {
 
 
 /* =====================================================
-   NAVIGATIONSTASTE – PIKTOGRAMME
+   PIKTOGRAMME INNERHALB DER NAVIGATIONSTASTEN
    ===================================================== */
 
 .navigation-icon {
@@ -1732,6 +2384,7 @@ a[aria-disabled="true"] {
     left: 50%;
 
     width:
+
         calc(100% * var(--pictogram-scale));
 
     max-width: none;
@@ -1858,7 +2511,6 @@ a[aria-disabled="true"] {
     display: block;
 
     width: 9px;
-
     height: 9px;
 
     margin: 0 auto;
@@ -1881,7 +2533,7 @@ a[aria-disabled="true"] {
 
 
 /* =====================================================
-   DRUCKEFFEKT DER NAVIGATIONSTASTEN
+   DRUCKEFFEKT
    ===================================================== */
 
 #platform-navigation .navigation-button:active {
@@ -1892,11 +2544,6 @@ a[aria-disabled="true"] {
 
         scale(0.985);
 }
-
-
-/* =====================================================
-   MAUSREAKTION
-   ===================================================== */
 
 @media (hover: hover) and (pointer: fine) {
 
@@ -1950,40 +2597,41 @@ a[aria-disabled="true"] {
         --city-width: min(100vw, 133vh);
 
         --city-height:
+
             calc(var(--city-width) * 16 / 9);
 
         --shoreline: 94%;
 
-        --logo-height:
-            clamp(85px, 17vh, 155px);
+        --logo-height: clamp(85px, 17vh, 155px);
 
-        --social-size:
-            clamp(42px, 8vh, 70px);
+        --social-size: clamp(42px, 8vh, 70px);
 
-        --button-height:
-            clamp(38px, 7.7vh, 66px);
+        --button-height: clamp(38px, 7.7vh, 66px);
 
-        --button-gap:
-            clamp(5px, 0.7vh, 8px);
+        --button-gap: clamp(5px, 0.7vh, 8px);
+
     }
 
     @supports (height: 100svh) {
 
         :root {
 
-            --city-width:
-                min(100vw, 133svh);
+            --city-width: min(100vw, 133svh);
 
             --logo-height:
+
                 clamp(85px, 17svh, 155px);
 
             --social-size:
+
                 clamp(42px, 8svh, 70px);
 
             --button-height:
+
                 clamp(38px, 7.7svh, 66px);
 
             --button-gap:
+
                 clamp(5px, 0.7svh, 8px);
 
         }
@@ -2100,6 +2748,65 @@ a[aria-disabled="true"] {
 
     }
 
+    .soundgate-title {
+
+        font-size: clamp(18px, 3.5vh, 32px);
+
+    }
+
+    .soundgate-slogan {
+
+        font-size: clamp(10px, 1.7vh, 15px);
+
+    }
+
+}
+
+
+/* =====================================================
+   HOCHFORMAT
+   ===================================================== */
+
+@media (orientation: portrait) {
+
+    .soundgate-container {
+
+        --gate-width:
+            min(91vw, 44vh, 520px);
+
+        --button-height:
+            clamp(34px, 4.8vh, 55px);
+
+        --logo-height:
+            clamp(60px, 9.5vh, 120px);
+
+        --section-gap:
+            clamp(4px, 0.65vh, 8px);
+
+        width: var(--gate-width);
+
+    }
+
+    @supports (height: 100svh) {
+
+        .soundgate-container {
+
+            --gate-width:
+                min(91vw, 44svh, 520px);
+
+            --button-height:
+                clamp(34px, 4.8svh, 55px);
+
+            --logo-height:
+                clamp(60px, 9.5svh, 120px);
+
+            --section-gap:
+                clamp(4px, 0.65svh, 8px);
+
+        }
+
+    }
+
 }
 
 
@@ -2154,7 +2861,8 @@ a[aria-disabled="true"] {
    SEHR NIEDRIGE BILDSCHIRME
    ===================================================== */
 
-@media (max-height: 580px) {
+@media (max-height: 580px),
+       (orientation: portrait) and (max-height: 660px) {
 
     html,
     body {
@@ -2169,9 +2877,8 @@ a[aria-disabled="true"] {
 
         min-height: var(--viewport-height);
 
-        padding-top: 12px;
-
-        padding-bottom: 12px;
+        padding-top: 10px;
+        padding-bottom: 10px;
 
     }
 
@@ -2194,8 +2901,15 @@ a[aria-disabled="true"] {
 
     }
 
+    #diamond-rotor {
+
+        transform: none !important;
+
+    }
+
     #diamond-sparkle,
-    .diamond-reflection {
+    .diamond-reflection,
+    #river-ripples {
 
         opacity: 0 !important;
 
