@@ -66,14 +66,22 @@ document.addEventListener("DOMContentLoaded", function () {
        ================================================= */
 
     const playlists = {
+
         youtube: {
             id: "PLQjsa7gzDLGg",
             url: "https://youtube.com/playlist?list=PLQjsa7gzDLGg"
         },
+
+        amazon: {
+            id: "586f76a4b6fa481cb6447fea32ac865fdede",
+            url: "https://music.amazon.de/user-playlists/586f76a4b6fa481cb6447fea32ac865fdede"
+        },
+
         spotify: {
             id: "4zhrYDbNuLSR6iaGz1DsRV",
             url: "https://open.spotify.com/playlist/4zhrYDbNuLSR6iaGz1DsRV"
         }
+
     };
 
     /* =================================================
@@ -102,6 +110,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         return "official-website";
+
     }
 
     function deactivateAllButtons() {
@@ -121,7 +130,9 @@ document.addEventListener("DOMContentLoaded", function () {
         button.classList.add("is-active");
 
         if (remember) {
+
             try {
+
                 history.replaceState(
                     {
                         ...history.state,
@@ -129,9 +140,13 @@ document.addEventListener("DOMContentLoaded", function () {
                     },
                     ""
                 );
+
             } catch (error) {
+
                 console.warn("SoundGate: Tastenzustand", error);
+
             }
+
         }
 
     }
@@ -235,6 +250,10 @@ document.addEventListener("DOMContentLoaded", function () {
         let youtubePlayer = null;
         let youtubeReady = false;
 
+        /* =============================================
+           YOUTUBE
+           ============================================= */
+
         const youtubeParameters = new URLSearchParams({
             list: playlists.youtube.id,
             enablejsapi: "1",
@@ -261,29 +280,70 @@ document.addEventListener("DOMContentLoaded", function () {
 
         youtubeFrame.title = "R.M.B. – YouTube Playlist";
 
-        const spotifyFrame = document.createElement("iframe");
+        /* =============================================
+           SPOTIFY UND AMAZON MUSIC
+           ============================================= */
 
-        spotifyFrame.id = "spotify-playlist-frame";
-        spotifyFrame.title = "R.M.B. – Spotify Playlist";
+        function createPlayerFrame(id, title) {
 
-        spotifyFrame.allow =
-            "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+            const frame = document.createElement("iframe");
 
-        spotifyFrame.allowFullscreen = true;
-        spotifyFrame.loading = "lazy";
-        spotifyFrame.hidden = true;
+            frame.id = id;
+            frame.title = title;
 
-        videoContainer.appendChild(spotifyFrame);
+            frame.allow =
+                "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+
+            frame.allowFullscreen = true;
+            frame.loading = "lazy";
+            frame.hidden = true;
+
+            frame.style.display = "none";
+            frame.style.width = "100%";
+            frame.style.height = "100%";
+            frame.style.border = "0";
+
+            videoContainer.appendChild(frame);
+
+            return frame;
+
+        }
+
+        const spotifyFrame = createPlayerFrame(
+            "spotify-playlist-frame",
+            "R.M.B. – Spotify Playlist"
+        );
+
+        const amazonFrame = createPlayerFrame(
+            "amazon-playlist-frame",
+            "R.M.B. – Amazon Music Playlist"
+        );
 
         const spotifyEmbedURL =
             "https://open.spotify.com/embed/playlist/" +
             playlists.spotify.id +
             "?theme=0";
 
+        const amazonEmbedURL =
+            "https://music.amazon.de/embed/" +
+            playlists.amazon.id +
+            "/?id=" +
+            playlists.amazon.id;
+
+        /* =============================================
+           PLAYER-STEUERUNG
+           ============================================= */
+
         const toolbar = document.createElement("div");
 
         toolbar.className = "player-toolbar";
         toolbar.setAttribute("aria-label", "Playlist-Steuerung");
+
+        toolbar.style.display = "grid";
+        toolbar.style.gridTemplateColumns =
+            "minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr)";
+
+        toolbar.style.alignItems = "center";
 
         function createControl(text, label) {
 
@@ -303,6 +363,11 @@ document.addEventListener("DOMContentLoaded", function () {
             "YouTube Playlist auswählen"
         );
 
+        const amazonButton = createControl(
+            "Amazon Music",
+            "Amazon Music Playlist auswählen"
+        );
+
         const spotifyButton = createControl(
             "Spotify",
             "Spotify Playlist auswählen"
@@ -318,11 +383,27 @@ document.addEventListener("DOMContentLoaded", function () {
             "Nächster YouTube-Titel"
         );
 
-        youtubeButton.classList.add("player-mode-button");
-        spotifyButton.classList.add("player-mode-button");
+        const modeButtons = {
+            youtube: youtubeButton,
+            amazon: amazonButton,
+            spotify: spotifyButton
+        };
+
+        Object.values(modeButtons).forEach(function (button) {
+
+            button.classList.add("player-mode-button");
+
+            button.style.minWidth = "0";
+            button.style.width = "100%";
+
+        });
 
         previousButton.classList.add("player-skip");
         nextButton.classList.add("player-skip");
+
+        /* =============================================
+           PLAYLIST-LINK
+           ============================================= */
 
         const playlistLink = document.createElement("a");
 
@@ -332,11 +413,16 @@ document.addEventListener("DOMContentLoaded", function () {
         playlistLink.target = "_blank";
         playlistLink.rel = "noopener noreferrer";
 
+        playlistLink.style.gridRow = "2";
+        playlistLink.style.gridColumn = "1";
+        playlistLink.style.justifySelf = "center";
+
         toolbar.append(
             youtubeButton,
-            spotifyButton,
             previousButton,
+            amazonButton,
             nextButton,
+            spotifyButton,
             playlistLink
         );
 
@@ -346,26 +432,28 @@ document.addEventListener("DOMContentLoaded", function () {
 
         registerDelayedNavigation(playlistLink);
 
+        /* =============================================
+           TASTENZUSTÄNDE
+           ============================================= */
+
         function updatePlayerControls() {
 
-            youtubeButton.classList.toggle(
-                "is-active",
-                currentMode === "youtube"
-            );
+            Object.entries(modeButtons).forEach(
+                function ([mode, button]) {
 
-            spotifyButton.classList.toggle(
-                "is-active",
-                currentMode === "spotify"
-            );
+                    const active = currentMode === mode;
 
-            youtubeButton.setAttribute(
-                "aria-pressed",
-                String(currentMode === "youtube")
-            );
+                    button.classList.toggle(
+                        "is-active",
+                        active
+                    );
 
-            spotifyButton.setAttribute(
-                "aria-pressed",
-                String(currentMode === "spotify")
+                    button.setAttribute(
+                        "aria-pressed",
+                        String(active)
+                    );
+
+                }
             );
 
             previousButton.disabled =
@@ -376,41 +464,115 @@ document.addEventListener("DOMContentLoaded", function () {
 
             playlistLink.href = playlists[currentMode].url;
 
+            const playlistColumns = {
+                youtube: "1",
+                amazon: "3",
+                spotify: "5"
+            };
+
+            playlistLink.style.gridColumn =
+                playlistColumns[currentMode];
+
+        }
+
+        /* =============================================
+           PLAYER WECHSELN
+           ============================================= */
+
+        function hideFrame(frame, unload = false) {
+
+            frame.hidden = true;
+            frame.style.display = "none";
+
+            if (unload) {
+                frame.removeAttribute("src");
+            }
+
+        }
+
+        function showFrame(frame, url = null) {
+
+            if (url) {
+                frame.src = url;
+            }
+
+            frame.hidden = false;
+            frame.style.display = "block";
+
         }
 
         function switchPlayer(mode) {
 
-            if (mode === currentMode) return;
+            if (
+                !playlists[mode] ||
+                mode === currentMode
+            ) return;
+
+            clearTimeout(navigationTimer);
+
+            navigationPending = false;
+            navigationTimer = null;
+
+            playlistLink.classList.remove("is-active");
+
+            if (currentMode === "youtube") {
+
+                if (youtubeReady && youtubePlayer) {
+
+                    youtubePlayer.pauseVideo();
+
+                } else {
+
+                    youtubeFrame.src = youtubeEmbedURL;
+
+                }
+
+            }
+
+            hideFrame(youtubeFrame);
+            hideFrame(spotifyFrame, true);
+            hideFrame(amazonFrame, true);
 
             currentMode = mode;
 
-            updatePlayerControls();
+            switch (mode) {
 
-            if (mode === "spotify") {
+                case "youtube":
 
-                if (youtubeReady && youtubePlayer) {
-                    youtubePlayer.pauseVideo();
-                } else {
-                    youtubeFrame.src = youtubeEmbedURL;
-                }
+                    showFrame(youtubeFrame);
 
-                youtubeFrame.hidden = true;
-                spotifyFrame.hidden = false;
-                spotifyFrame.src = spotifyEmbedURL;
+                    break;
 
-            } else {
+                case "amazon":
 
-                spotifyFrame.hidden = true;
-                spotifyFrame.removeAttribute("src");
+                    showFrame(
+                        amazonFrame,
+                        amazonEmbedURL
+                    );
 
-                youtubeFrame.hidden = false;
+                    break;
+
+                case "spotify":
+
+                    showFrame(
+                        spotifyFrame,
+                        spotifyEmbedURL
+                    );
+
+                    break;
 
             }
+
+            updatePlayerControls();
 
         }
 
         youtubeButton.addEventListener("click", function () {
             switchPlayer("youtube");
+        });
+
+        amazonButton.addEventListener("click", function () {
+            switchPlayer("amazon");
         });
 
         spotifyButton.addEventListener("click", function () {
@@ -440,6 +602,10 @@ document.addEventListener("DOMContentLoaded", function () {
             }
 
         });
+
+        /* =============================================
+           YOUTUBE API
+           ============================================= */
 
         function connectYouTubeAPI() {
 
