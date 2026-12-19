@@ -7,7 +7,6 @@
 
 document.addEventListener("DOMContentLoaded", function () {
 
-
     /* =================================================
        AKTUELLES JAHR
        ================================================= */
@@ -16,10 +15,8 @@ document.addEventListener("DOMContentLoaded", function () {
         document.getElementById("copyright-year");
 
     if (copyrightYear) {
-
         copyrightYear.textContent =
             new Date().getFullYear();
-
     }
 
 
@@ -68,14 +65,11 @@ document.addEventListener("DOMContentLoaded", function () {
         .querySelectorAll("[data-platform]")
         .forEach(function (button) {
 
-            const platform = button.dataset.platform;
-
-            const url = platformLinks[platform];
+            const url =
+                platformLinks[button.dataset.platform];
 
             if (!url) {
-
                 return;
-
             }
 
             button.href = url;
@@ -123,41 +117,28 @@ document.addEventListener("DOMContentLoaded", function () {
        ================================================= */
 
     const additionalStyles =
-
         document.createElement("style");
 
     additionalStyles.textContent = `
 
         #featured-release {
-
             display: flex;
-
             flex-direction: column;
-
             gap: 5px;
-
         }
 
         .player-toolbar {
-
             display: flex;
-
             justify-content: center;
-
             align-items: center;
-
             gap: 5px;
-
             width: 100%;
-
         }
 
         .player-control {
-
             display: inline-flex;
 
             justify-content: center;
-
             align-items: center;
 
             min-height: 28px;
@@ -175,67 +156,50 @@ document.addEventListener("DOMContentLoaded", function () {
             color: #dbe8f9;
 
             font: inherit;
-
             font-size: 9px;
 
             white-space: nowrap;
 
             cursor: pointer;
 
+            touch-action: manipulation;
+
             transition:
-
                 background 0.2s ease,
-
                 box-shadow 0.2s ease;
-
         }
 
         .player-control.is-active {
-
             border-color: #57c8ff;
 
             box-shadow:
-
                 0 2px 8px rgba(62, 187, 255, 0.36);
 
             background:
-
                 rgba(25, 55, 85, 0.95);
-
         }
 
         .player-control:disabled {
-
             opacity: 0.36;
-
             cursor: default;
-
         }
 
         .player-control:focus-visible {
-
             outline: 2px solid #45d9ff;
-
             outline-offset: 2px;
-
         }
 
         .player-skip {
-
             min-width: 32px;
 
             padding: 2px 8px;
 
             font-family: Arial, sans-serif;
-
             font-size: 20px;
-
         }
 
         .player-playlist-link {
-
             font-size: 9px;
-
         }
 
         @media (orientation: portrait) {
@@ -259,25 +223,18 @@ document.addEventListener("DOMContentLoaded", function () {
                     width: var(--gate-width);
 
                 }
-
             }
-
         }
 
         @media (max-width: 380px) {
 
             .player-control {
-
                 padding: 5px 7px;
-
                 font-size: 8px;
-
             }
 
             .player-toolbar {
-
                 gap: 4px;
-
             }
 
         }
@@ -292,74 +249,219 @@ document.addEventListener("DOMContentLoaded", function () {
        ================================================= */
 
     const lightButtons = Array.from(
-
         document.querySelectorAll(
-
             ".navigation-button, .social-button"
-
         )
-
     );
+
+    const navigationDelay = 1000;
 
     let activeButton = null;
 
+    let navigationTimer = null;
+
+    let navigationPending = false;
+
 
     /* =================================================
-       ALLE TASTEN AUS
+       TASTEN IDENTIFIZIEREN
+       ================================================= */
+
+    function getButtonKey(button) {
+
+        if (button.dataset.platform) {
+            return button.dataset.platform;
+        }
+
+        if (button.classList.contains(
+            "player-playlist-link"
+        )) {
+            return "playlist";
+        }
+
+        return "official-website";
+
+    }
+
+
+    /* =================================================
+       ALLE TASTEN AUSSCHALTEN
        ================================================= */
 
     function deactivateAllButtons() {
 
         lightButtons.forEach(function (button) {
-
             button.classList.remove("is-active");
-
         });
 
         activeButton = null;
 
     }
 
-    deactivateAllButtons();
-
 
     /* =================================================
        AUSGEWÄHLTE TASTE EINSCHALTEN
        ================================================= */
 
-    function activateButton(button) {
+    function activateButton(button, remember = true) {
 
         if (!button) {
-
             return;
-
         }
 
-        if (activeButton && activeButton !== button) {
-
-            activeButton.classList.remove("is-active");
-
-        }
+        deactivateAllButtons();
 
         button.classList.add("is-active");
 
         activeButton = button;
 
+        if (remember) {
+
+            try {
+
+                history.replaceState(
+                    {
+                        ...history.state,
+
+                        soundgateActiveButton:
+                            getButtonKey(button)
+                    },
+                    ""
+                );
+
+            } catch (error) {
+
+                console.warn(
+                    "SoundGate: Tastenzustand nicht gespeichert.",
+                    error
+                );
+
+            }
+        }
+
     }
 
-    lightButtons.forEach(function (button) {
 
-        button.addEventListener(
+    /* =================================================
+       TASTENZUSTAND WIEDERHERSTELLEN
+       ================================================= */
 
-            "click",
+    function restoreActiveButton() {
 
-            function () {
+        deactivateAllButtons();
 
-                activateButton(button);
+        const savedButton =
+            history.state?.soundgateActiveButton;
+
+        if (!savedButton) {
+            return;
+        }
+
+        const button = lightButtons.find(
+            item => getButtonKey(item) === savedButton
+        );
+
+        if (button) {
+
+            activateButton(button, false);
+
+        }
+
+    }
+
+
+    /* =================================================
+       VERLINKUNG MIT ZEITVERZÖGERUNG
+       ================================================= */
+
+    function registerDelayedNavigation(button) {
+
+        button.addEventListener("click", function (event) {
+
+            if (
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey
+            ) {
+                return;
+            }
+
+            if (
+                button.getAttribute("aria-disabled") === "true"
+            ) {
+
+                event.preventDefault();
+
+                return;
 
             }
 
-        );
+            const destination = button.href;
+
+            if (!destination) {
+                return;
+            }
+
+            event.preventDefault();
+
+            clearTimeout(navigationTimer);
+
+            navigationPending = true;
+
+            activateButton(button);
+
+            navigationTimer = window.setTimeout(
+                function () {
+
+                    if (!navigationPending) {
+                        return;
+                    }
+
+                    navigationPending = false;
+
+                    navigationTimer = null;
+
+                    window.location.assign(destination);
+
+                },
+
+                navigationDelay
+
+            );
+
+        });
+
+    }
+
+    lightButtons.forEach(registerDelayedNavigation);
+
+    deactivateAllButtons();
+
+
+    /* =================================================
+       RÜCKKEHR ZUM SOUNDGATE
+       ================================================= */
+
+    window.addEventListener("pageshow", function () {
+
+        clearTimeout(navigationTimer);
+
+        navigationTimer = null;
+
+        navigationPending = false;
+
+        restoreActiveButton();
+
+    });
+
+    window.addEventListener("pagehide", function () {
+
+        clearTimeout(navigationTimer);
+
+        navigationTimer = null;
+
+        navigationPending = false;
 
     });
 
@@ -371,21 +473,16 @@ document.addEventListener("DOMContentLoaded", function () {
     function initializePlaylistPlayer() {
 
         const releaseSection =
-
             document.getElementById("featured-release");
 
         const youtubeFrame =
-
             document.getElementById("featured-video");
 
         if (!releaseSection || !youtubeFrame) {
-
             return;
-
         }
 
         const videoContainer =
-
             youtubeFrame.parentElement;
 
         let currentMode = "youtube";
@@ -416,33 +513,24 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
         if (
-
             window.location.protocol === "https:" ||
-
             window.location.protocol === "http:"
-
         ) {
 
             youtubeParameters.set(
-
                 "origin",
-
                 window.location.origin
-
             );
 
         }
 
         const youtubeEmbedURL =
-
             "https://www.youtube-nocookie.com/embed/videoseries?" +
-
             youtubeParameters.toString();
 
         youtubeFrame.src = youtubeEmbedURL;
 
         youtubeFrame.title =
-
             "R.M.B. – YouTube Playlist";
 
 
@@ -451,17 +539,15 @@ document.addEventListener("DOMContentLoaded", function () {
            ============================================= */
 
         const spotifyFrame =
-
             document.createElement("iframe");
 
-        spotifyFrame.id = "spotify-playlist-frame";
+        spotifyFrame.id =
+            "spotify-playlist-frame";
 
         spotifyFrame.title =
-
             "R.M.B. – Spotify Playlist";
 
         spotifyFrame.allow =
-
             "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
 
         spotifyFrame.allowFullscreen = true;
@@ -473,11 +559,8 @@ document.addEventListener("DOMContentLoaded", function () {
         videoContainer.appendChild(spotifyFrame);
 
         const spotifyEmbedURL =
-
             "https://open.spotify.com/embed/playlist/" +
-
             playlists.spotify.id +
-
             "?theme=0";
 
 
@@ -486,23 +569,18 @@ document.addEventListener("DOMContentLoaded", function () {
            ============================================= */
 
         const toolbar =
-
             document.createElement("div");
 
         toolbar.className = "player-toolbar";
 
         toolbar.setAttribute(
-
             "aria-label",
-
             "Playlist-Steuerung"
-
         );
 
         function createControl(text, label) {
 
             const button =
-
                 document.createElement("button");
 
             button.type = "button";
@@ -511,42 +589,33 @@ document.addEventListener("DOMContentLoaded", function () {
 
             button.textContent = text;
 
-            button.setAttribute("aria-label", label);
+            button.setAttribute(
+                "aria-label",
+                label
+            );
 
             return button;
 
         }
 
         const youtubeButton = createControl(
-
             "YouTube",
-
             "YouTube Playlist auswählen"
-
         );
 
         const spotifyButton = createControl(
-
             "Spotify",
-
             "Spotify Playlist auswählen"
-
         );
 
         const previousButton = createControl(
-
             "‹",
-
             "Vorheriger YouTube-Titel"
-
         );
 
         const nextButton = createControl(
-
             "›",
-
             "Nächster YouTube-Titel"
-
         );
 
         previousButton.classList.add("player-skip");
@@ -554,20 +623,20 @@ document.addEventListener("DOMContentLoaded", function () {
         nextButton.classList.add("player-skip");
 
         const playlistLink =
-
             document.createElement("a");
 
         playlistLink.className =
-
             "player-control player-playlist-link";
 
         playlistLink.textContent = "Playlist";
 
-        playlistLink.href = playlists.youtube.url;
+        playlistLink.href =
+            playlists.youtube.url;
 
         playlistLink.target = "_blank";
 
-        playlistLink.rel = "noopener noreferrer";
+        playlistLink.rel =
+            "noopener noreferrer";
 
         toolbar.append(
 
@@ -585,6 +654,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
         releaseSection.appendChild(toolbar);
 
+        lightButtons.push(playlistLink);
+
+        registerDelayedNavigation(playlistLink);
+
 
         /* =============================================
            PLAYER-TASTEN AKTUALISIEREN
@@ -593,59 +666,38 @@ document.addEventListener("DOMContentLoaded", function () {
         function updatePlayerControls() {
 
             youtubeButton.classList.toggle(
-
                 "is-active",
-
                 currentMode === "youtube"
-
             );
 
             spotifyButton.classList.toggle(
-
                 "is-active",
-
                 currentMode === "spotify"
-
             );
 
             youtubeButton.setAttribute(
-
                 "aria-pressed",
-
                 currentMode === "youtube"
-
                     ? "true"
-
                     : "false"
-
             );
 
             spotifyButton.setAttribute(
-
                 "aria-pressed",
-
                 currentMode === "spotify"
-
                     ? "true"
-
                     : "false"
-
             );
 
             previousButton.disabled =
-
                 currentMode !== "youtube" ||
-
                 !youtubeReady;
 
             nextButton.disabled =
-
                 currentMode !== "youtube" ||
-
                 !youtubeReady;
 
             playlistLink.href =
-
                 playlists[currentMode].url;
 
         }
@@ -658,9 +710,7 @@ document.addEventListener("DOMContentLoaded", function () {
         function switchPlayer(mode) {
 
             if (mode === currentMode) {
-
                 return;
-
             }
 
             currentMode = mode;
@@ -698,27 +748,21 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         youtubeButton.addEventListener(
-
             "click",
-
             function () {
 
                 switchPlayer("youtube");
 
             }
-
         );
 
         spotifyButton.addEventListener(
-
             "click",
-
             function () {
 
                 switchPlayer("spotify");
 
             }
-
         );
 
 
@@ -727,27 +771,19 @@ document.addEventListener("DOMContentLoaded", function () {
            ============================================= */
 
         previousButton.addEventListener(
-
             "click",
-
             function () {
 
                 if (
-
                     youtubeReady &&
-
                     youtubePlayer &&
-
                     currentMode === "youtube"
-
                 ) {
 
                     youtubePlayer.previousVideo();
 
                 }
-
             }
-
         );
 
 
@@ -756,27 +792,19 @@ document.addEventListener("DOMContentLoaded", function () {
            ============================================= */
 
         nextButton.addEventListener(
-
             "click",
-
             function () {
 
                 if (
-
                     youtubeReady &&
-
                     youtubePlayer &&
-
                     currentMode === "youtube"
-
                 ) {
 
                     youtubePlayer.nextVideo();
 
                 }
-
             }
-
         );
 
 
@@ -787,23 +815,15 @@ document.addEventListener("DOMContentLoaded", function () {
         function connectYouTubeAPI() {
 
             if (
-
                 !window.YT ||
-
                 !window.YT.Player ||
-
                 youtubePlayer
-
             ) {
-
                 return;
-
             }
 
             youtubePlayer = new window.YT.Player(
-
                 "featured-video",
-
                 {
 
                     events: {
@@ -833,7 +853,6 @@ document.addEventListener("DOMContentLoaded", function () {
                     }
 
                 }
-
             );
 
         }
@@ -845,15 +864,12 @@ document.addEventListener("DOMContentLoaded", function () {
         } else {
 
             window.onYouTubeIframeAPIReady =
-
                 connectYouTubeAPI;
 
             const apiScript =
-
                 document.createElement("script");
 
             apiScript.src =
-
                 "https://www.youtube.com/iframe_api";
 
             apiScript.async = true;
@@ -867,6 +883,8 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     initializePlaylistPlayer();
+
+    restoreActiveButton();
 
 
     /* =================================================
@@ -882,56 +900,46 @@ document.addEventListener("DOMContentLoaded", function () {
     function randomItem(items) {
 
         return items[
-
             Math.floor(Math.random() * items.length)
-
         ];
 
     }
 
     function clamp(value, min, max) {
 
-        return Math.max(min, Math.min(max, value));
+        return Math.max(
+            min,
+            Math.min(max, value)
+        );
 
     }
 
 
     /* =================================================
        FRANKFURTER SKYLINE
-
        DYNAMISCHE BÜROBELEUCHTUNG
        ================================================= */
 
     const skylineImage =
-
         document.getElementById("skyline-image");
 
     const canvas =
-
         document.getElementById("city-window-lights");
 
     const reducedMotion = window.matchMedia(
-
         "(prefers-reduced-motion: reduce)"
-
     );
 
     if (!skylineImage || !canvas) {
-
         return;
-
     }
 
     const context = canvas.getContext("2d", {
-
         alpha: true
-
     });
 
     if (!context) {
-
         return;
-
     }
 
 
@@ -947,9 +955,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const canvasHeight = 2508;
 
-    const scaleX = canvasWidth / referenceWidth;
+    const scaleX =
+        canvasWidth / referenceWidth;
 
-    const scaleY = canvasHeight / referenceHeight;
+    const scaleY =
+        canvasHeight / referenceHeight;
 
     const skylineOffsetY = 580;
 
@@ -963,7 +973,6 @@ document.addEventListener("DOMContentLoaded", function () {
        ================================================= */
 
     const sourceCanvas =
-
         document.createElement("canvas");
 
     sourceCanvas.width = canvasWidth;
@@ -971,17 +980,12 @@ document.addEventListener("DOMContentLoaded", function () {
     sourceCanvas.height = canvasHeight;
 
     const sourceContext =
-
         sourceCanvas.getContext("2d", {
-
             willReadFrequently: true
-
         });
 
     if (!sourceContext) {
-
         return;
-
     }
 
 
@@ -1001,7 +1005,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       FEST DEFINIERTE BÜROFENSTER UND ETAGEN
+       DEFINIERTE BÜROFENSTER UND ETAGEN
        ================================================= */
 
     const floorDefinitions = [
@@ -1016,6 +1020,7 @@ document.addEventListener("DOMContentLoaded", function () {
         [87, 433, 137, 439, 10, 6, "warm"],
         [87, 449, 137, 455, 10, 6, "warm"],
 
+
         // Zweites westliches Hochhaus
 
         [198, 375, 224, 380, 6, 6, "cool"],
@@ -1024,6 +1029,7 @@ document.addEventListener("DOMContentLoaded", function () {
         [198, 421, 224, 425, 6, 6, "cool"],
         [198, 436, 224, 440, 6, 6, "neutral"],
 
+
         // Benachbarte Bürogebäude
 
         [160, 340, 183, 335, 5, 5, "warm"],
@@ -1031,6 +1037,7 @@ document.addEventListener("DOMContentLoaded", function () {
         [160, 384, 183, 379, 5, 5, "neutral"],
         [250, 415, 291, 420, 8, 5, "warm"],
         [250, 438, 291, 443, 8, 5, "neutral"],
+
 
         // Mittleres großes Bürogebäude
 
@@ -1044,6 +1051,7 @@ document.addEventListener("DOMContentLoaded", function () {
         [342, 435, 407, 429, 16, 5, "neutral"],
         [342, 447, 397, 442, 13, 5, "cool"],
 
+
         // Rechte Gebäudeseite
 
         [414, 350, 450, 359, 8, 5, "warm"],
@@ -1051,12 +1059,14 @@ document.addEventListener("DOMContentLoaded", function () {
         [414, 391, 450, 401, 8, 5, "cool"],
         [414, 415, 450, 424, 8, 5, "warm"],
 
+
         // Gebäude zwischen den Haupttürmen
 
         [491, 403, 529, 411, 7, 4, "warm"],
         [491, 416, 529, 424, 7, 4, "warm"],
         [491, 430, 529, 439, 7, 4, "neutral"],
         [491, 445, 529, 454, 7, 4, "warm"],
+
 
         // Commerzbank Tower – westliche Büroseite
 
@@ -1069,6 +1079,7 @@ document.addEventListener("DOMContentLoaded", function () {
         [547, 340, 575, 333, 6, 5, "neutral"],
         [547, 359, 575, 351, 6, 5, "warm"],
 
+
         // Commerzbank Tower – östliche Büroseite
 
         [622, 280, 653, 290, 7, 5, "warm"],
@@ -1077,6 +1088,7 @@ document.addEventListener("DOMContentLoaded", function () {
         [622, 344, 653, 355, 7, 5, "warm"],
         [622, 368, 653, 378, 7, 5, "neutral"],
         [622, 392, 651, 401, 6, 5, "warm"],
+
 
         // Östlicher Rundturm
 
@@ -1087,6 +1099,7 @@ document.addEventListener("DOMContentLoaded", function () {
         [694, 400, 738, 399, 8, 4, "warm"],
         [694, 417, 738, 416, 8, 4, "neutral"],
         [694, 438, 738, 436, 8, 4, "cool"],
+
 
         // Weitere östliche Bürogebäude
 
@@ -1123,13 +1136,9 @@ document.addEventListener("DOMContentLoaded", function () {
     function luminance(r, g, b) {
 
         return (
-
             r * 0.2126 +
-
             g * 0.7152 +
-
             b * 0.0722
-
         );
 
     }
@@ -1141,19 +1150,13 @@ document.addEventListener("DOMContentLoaded", function () {
         let brightPixels = 0;
 
         for (
-
             let i = 0;
-
             i < pixelData.data.length;
-
             i += 4
-
         ) {
 
             if (pixelData.data[i + 3] < 200) {
-
                 continue;
-
             }
 
             visiblePixels++;
@@ -1177,25 +1180,18 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         if (!visiblePixels) {
-
             return null;
-
         }
 
         return {
 
             valid:
-
                 visiblePixels >
-
                 pixelData.width *
-
                 pixelData.height *
-
                 0.85,
 
             initiallyLit:
-
                 brightPixels / visiblePixels > 0.15
 
         };
@@ -1218,13 +1214,9 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
         for (
-
             let i = 0;
-
             i < original.data.length;
-
             i += 4
-
         ) {
 
             const light = luminance(
@@ -1238,31 +1230,21 @@ document.addEventListener("DOMContentLoaded", function () {
             );
 
             const strength = clamp(
-
                 (light - 40) / 100,
-
                 0,
-
                 1
-
             );
 
             patch.data[i] = Math.round(
-
                 original.data[i] * 0.10
-
             );
 
             patch.data[i + 1] = Math.round(
-
                 original.data[i + 1] * 0.16
-
             );
 
             patch.data[i + 2] = Math.round(
-
                 original.data[i + 2] * 0.28
-
             );
 
             patch.data[i + 3] = Math.round(
@@ -1297,31 +1279,21 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
         const intensity =
-
             randomBetween(0.86, 0.98);
 
         for (
-
             let y = 0;
-
             y < original.height;
-
             y++
-
         ) {
 
             for (
-
                 let x = 0;
-
                 x < original.width;
-
                 x++
-
             ) {
 
                 const i =
-
                     (y * original.width + x) * 4;
 
                 const edgeX = Math.min(
@@ -1329,7 +1301,6 @@ document.addEventListener("DOMContentLoaded", function () {
                     (x + 0.5) / original.width,
 
                     (original.width - x - 0.5) /
-
                     original.width
 
                 );
@@ -1339,7 +1310,6 @@ document.addEventListener("DOMContentLoaded", function () {
                     (y + 0.5) / original.height,
 
                     (original.height - y - 0.5) /
-
                     original.height
 
                 );
@@ -1385,21 +1355,15 @@ document.addEventListener("DOMContentLoaded", function () {
                 );
 
                 patch.data[i] = Math.round(
-
                     color[0] * texture
-
                 );
 
                 patch.data[i + 1] = Math.round(
-
                     color[1] * texture
-
                 );
 
                 patch.data[i + 2] = Math.round(
-
                     color[2] * texture
-
                 );
 
                 patch.data[i + 3] = Math.round(
@@ -1434,20 +1398,19 @@ document.addEventListener("DOMContentLoaded", function () {
         floors.length = 0;
 
         sourceContext.clearRect(
-
-            0, 0,
-
+            0,
+            0,
             canvasWidth,
-
             canvasHeight
-
         );
 
         sourceContext.drawImage(
 
             skylineImage,
 
-            0, 0,
+            0,
+
+            0,
 
             canvasWidth,
 
@@ -1478,69 +1441,47 @@ document.addEventListener("DOMContentLoaded", function () {
             const floor = [];
 
             const spacing =
-
                 Math.abs(endX - startX) /
-
                 Math.max(1, count - 1);
 
             for (let n = 0; n < count; n++) {
 
                 const position =
-
                     n / Math.max(1, count - 1);
 
                 const centerX =
-
                     startX +
-
                     (endX - startX) * position;
 
                 const centerY =
-
                     skylineOffsetY +
-
                     startY +
-
                     (endY - startY) * position;
 
                 const width = Math.max(
-
                     2,
-
                     spacing * 0.78
-
                 );
 
                 const pixelWidth = Math.max(
-
                     2,
-
                     Math.round(width * scaleX)
-
                 );
 
                 const pixelHeight = Math.max(
-
                     2,
-
                     Math.round(height * scaleY)
-
                 );
 
                 const pixelX = Math.round(
-
                     (centerX - width / 2) * scaleX
-
                 );
 
                 const pixelY = Math.round(
-
                     (centerY - height / 2) * scaleY
-
                 );
 
                 const original =
-
                     sourceContext.getImageData(
 
                         pixelX,
@@ -1554,13 +1495,10 @@ document.addEventListener("DOMContentLoaded", function () {
                     );
 
                 const analysis =
-
                     analyzeWindow(original);
 
                 if (!analysis || !analysis.valid) {
-
                     continue;
-
                 }
 
                 const item = {
@@ -1574,21 +1512,17 @@ document.addEventListener("DOMContentLoaded", function () {
                     height: pixelHeight,
 
                     initiallyLit:
-
                         analysis.initiallyLit,
 
                     lit:
-
                         analysis.initiallyLit,
 
                     changedAt: 0,
 
                     darkPatch:
-
                         createDarkPatch(original),
 
                     brightPatch:
-
                         createBrightPatch(
 
                             original,
@@ -1622,18 +1556,16 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function isWindowVisible(item) {
 
-        const bounds = canvas.getBoundingClientRect();
+        const bounds =
+            canvas.getBoundingClientRect();
 
         const centerX =
 
             bounds.left +
 
             (
-
                 (item.x + item.width / 2) /
-
                 canvasWidth
-
             ) * bounds.width;
 
         const centerY =
@@ -1641,11 +1573,8 @@ document.addEventListener("DOMContentLoaded", function () {
             bounds.top +
 
             (
-
                 (item.y + item.height / 2) /
-
                 canvasHeight
-
             ) * bounds.height;
 
         if (
@@ -1665,13 +1594,13 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         const element =
-
-            document.elementFromPoint(centerX, centerY);
+            document.elementFromPoint(
+                centerX,
+                centerY
+            );
 
         if (!element) {
-
             return false;
-
         }
 
         const covered = element.closest(
@@ -1700,21 +1629,16 @@ document.addEventListener("DOMContentLoaded", function () {
     function renderLights() {
 
         context.clearRect(
-
-            0, 0,
-
+            0,
+            0,
             canvasWidth,
-
             canvasHeight
-
         );
 
         windows.forEach(function (item) {
 
             if (item.lit === item.initiallyLit) {
-
                 return;
-
             }
 
             const patch = item.lit
@@ -1745,23 +1669,17 @@ document.addEventListener("DOMContentLoaded", function () {
     function changeSingleWindows() {
 
         if (!windows.length) {
-
             return;
-
         }
 
         const now = Date.now();
 
         let available = windows.filter(
-
             item => now - item.changedAt > 18000
-
         );
 
         const visible = available.filter(
-
             isWindowVisible
-
         );
 
         if (visible.length >= 4) {
@@ -1771,19 +1689,14 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         if (!available.length) {
-
             return;
-
         }
 
         const modified = windows.filter(
-
             item => item.lit !== item.initiallyLit
-
         );
 
         const restoreMode =
-
             modified.length > windows.length * 0.12;
 
         let changes = 0;
@@ -1792,17 +1705,13 @@ document.addEventListener("DOMContentLoaded", function () {
         /* Beleuchtete Büros ausschalten */
 
         let illuminated = available.filter(
-
             item => item.lit
-
         );
 
         if (restoreMode) {
 
             const restored = illuminated.filter(
-
                 item => !item.initiallyLit
-
             );
 
             if (restored.length) {
@@ -1815,7 +1724,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (illuminated.length) {
 
-            const item = randomItem(illuminated);
+            const item =
+                randomItem(illuminated);
 
             item.lit = false;
 
@@ -1831,7 +1741,6 @@ document.addEventListener("DOMContentLoaded", function () {
         let dark = available.filter(
 
             item => !item.lit &&
-
                     item.changedAt !== now
 
         );
@@ -1839,9 +1748,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (restoreMode) {
 
             const restored = dark.filter(
-
                 item => item.initiallyLit
-
             );
 
             if (restored.length) {
@@ -1865,19 +1772,18 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
 
-        /* Gelegentlich weitere einzelne Büroräume */
+        /* Weitere einzelne Büroräume */
 
         if (Math.random() < 0.45) {
 
             const remaining = available.filter(
-
                 item => item.changedAt !== now
-
             );
 
             if (remaining.length) {
 
-                const item = randomItem(remaining);
+                const item =
+                    randomItem(remaining);
 
                 item.lit = !item.lit;
 
@@ -1905,9 +1811,7 @@ document.addEventListener("DOMContentLoaded", function () {
     function changeFloor() {
 
         if (!floors.length) {
-
             return;
-
         }
 
         const now = Date.now();
@@ -1915,9 +1819,7 @@ document.addEventListener("DOMContentLoaded", function () {
         let candidates = floors.filter(
 
             floor => floor.every(
-
                 item => now - item.changedAt > 22000
-
             )
 
         );
@@ -1925,15 +1827,10 @@ document.addEventListener("DOMContentLoaded", function () {
         const visibleFloors = candidates.filter(
 
             floor =>
-
                 floor.filter(isWindowVisible).length >=
-
                 Math.max(
-
                     2,
-
                     Math.ceil(floor.length / 2)
-
                 )
 
         );
@@ -1945,31 +1842,24 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         if (!candidates.length) {
-
             return;
-
         }
 
-        const floor = randomItem(candidates);
+        const floor =
+            randomItem(candidates);
 
         const currentlyLit = floor.filter(
-
             item => item.lit
-
         ).length;
 
         const modifiedCount = floor.filter(
-
             item => item.lit !== item.initiallyLit
-
         ).length;
 
         const restoreOriginal =
-
             modifiedCount > floor.length * 0.5;
 
         const newState =
-
             currentlyLit < floor.length / 2;
 
         floor.forEach(function (item) {
@@ -1998,15 +1888,10 @@ document.addEventListener("DOMContentLoaded", function () {
         clearTimeout(singleWindowTimer);
 
         if (
-
             document.hidden ||
-
             reducedMotion.matches
-
         ) {
-
             return;
-
         }
 
         const delay = firstRun
@@ -2041,15 +1926,10 @@ document.addEventListener("DOMContentLoaded", function () {
         clearTimeout(floorTimer);
 
         if (
-
             document.hidden ||
-
             reducedMotion.matches
-
         ) {
-
             return;
-
         }
 
         const delay = firstRun
@@ -2126,15 +2006,10 @@ document.addEventListener("DOMContentLoaded", function () {
     function initializeCity() {
 
         if (
-
             initialized ||
-
             !skylineImage.naturalWidth
-
         ) {
-
             return;
-
         }
 
         try {
@@ -2164,11 +2039,8 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     if (
-
         skylineImage.complete &&
-
         skylineImage.naturalWidth
-
     ) {
 
         initializeCity();
@@ -2252,9 +2124,7 @@ document.addEventListener("DOMContentLoaded", function () {
     } else if (reducedMotion.addListener) {
 
         reducedMotion.addListener(
-
             handleReducedMotion
-
         );
 
     }
