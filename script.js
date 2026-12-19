@@ -1,135 +1,1938 @@
-/* R.M.B. – SOUNDGATE */
+/* =====================================================
+   R.M.B. – SOUNDGATE
+   SCRIPT.JS
+   ===================================================== */
 
 "use strict";
 
 document.addEventListener("DOMContentLoaded", function () {
 
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-const copyrightYear = document.getElementById("copyright-year");
+    const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    );
 
-if (copyrightYear) {
-    copyrightYear.textContent = new Date().getFullYear();
-}
+    const copyrightYear = document.getElementById("copyright-year");
 
-function randomBetween(min, max) {
-    return Math.random() * (max - min) + min;
-}
-
-function randomItem(items) {
-    return items[Math.floor(Math.random() * items.length)];
-}
-
-function clamp(value, min, max) {
-    return Math.max(min, Math.min(max, value));
-}
-
-/* =====================================================
-   PLATTFORMEN
-   ===================================================== */
-
-const platformLinks = {
-    "facebook": "https://www.facebook.com/profile.php?id=61573345348508",
-    "tiktok": "https://www.tiktok.com/@r.m.b2240",
-    "instagram": "https://instagram.com/ronny.m.b",
-    "youtube-social": "https://youtube.com/@r1xlmb",
-    "youtube": "https://youtube.com/channel/UCnSoQAhL4tsvkq_j8N7UATw",
-    "spotify": "https://open.spotify.com/artist/6dj271I9iX2SNRuQ5QL2iV",
-    "amazon-music": "https://music.amazon.de/artists/B0GTWVM9XX/r-m-b?marketplaceId=A1PA6795UKMFR9&musicTerritory=DE",
-    "soundcloud": "https://soundcloud.com/ronny-bausys",
-    "kibeats": "https://kibeats.com/artist/371/rmb",
-    "apple-music": "https://music.apple.com/de/artist/r-m-b/1886133179",
-    "itunes": "https://itunes.apple.com/de/artist/r-m-b/id1886133179"
-};
-
-document.querySelectorAll("[data-platform]").forEach(function (button) {
-
-    const url = platformLinks[button.dataset.platform];
-
-    if (!url) {
-        return;
+    if (copyrightYear) {
+        copyrightYear.textContent = new Date().getFullYear();
     }
 
-    button.href = url;
-    button.target = "_blank";
-    button.rel = "noopener noreferrer";
-    button.removeAttribute("aria-disabled");
-    button.removeAttribute("role");
-
-});
-
-/* =====================================================
-   PLAYLISTS
-   ===================================================== */
-
-const playlists = {
-    youtube: {
-        id: "PLQjsa7gzDLGg",
-        url: "https://youtube.com/playlist?list=PLQjsa7gzDLGg"
-    },
-    spotify: {
-        id: "4zhrYDbNuLSR6iaGz1DsRV",
-        url: "https://open.spotify.com/playlist/4zhrYDbNuLSR6iaGz1DsRV"
-    }
-};
-
-/* =====================================================
-   TASTENBELEUCHTUNG
-   ===================================================== */
-
-const lightButtons = Array.from(
-    document.querySelectorAll(".navigation-button, .social-button")
-);
-
-const navigationDelay = 1000;
-
-let navigationTimer = null;
-let navigationPending = false;
-
-function getButtonKey(button) {
-
-    if (button.dataset.platform) {
-        return button.dataset.platform;
+    function randomBetween(min, max) {
+        return Math.random() * (max - min) + min;
     }
 
-    if (button.classList.contains("player-playlist-link")) {
-        return "playlist";
+    function randomItem(items) {
+        return items[Math.floor(Math.random() * items.length)];
     }
 
-    return "official-website";
-}
+    function clamp(value, min, max) {
+        return Math.max(min, Math.min(max, value));
+    }
 
-function deactivateAllButtons() {
+    /* =================================================
+       R.M.B. – PLATTFORMEN
+       ================================================= */
 
-    lightButtons.forEach(function (button) {
-        button.classList.remove("is-active");
+    const platformLinks = {
+        "facebook": "https://www.facebook.com/profile.php?id=61573345348508",
+        "tiktok": "https://www.tiktok.com/@r.m.b2240",
+        "instagram": "https://instagram.com/ronny.m.b",
+        "youtube-social": "https://youtube.com/@r1xlmb",
+        "youtube": "https://youtube.com/channel/UCnSoQAhL4tsvkq_j8N7UATw",
+        "spotify": "https://open.spotify.com/artist/6dj271I9iX2SNRuQ5QL2iV",
+        "amazon-music": "https://music.amazon.de/artists/B0GTWVM9XX/r-m-b?marketplaceId=A1PA6795UKMFR9&musicTerritory=DE",
+        "soundcloud": "https://soundcloud.com/ronny-bausys",
+        "kibeats": "https://kibeats.com/artist/371/rmb",
+        "apple-music": "https://music.apple.com/de/artist/r-m-b/1886133179",
+        "itunes": "https://itunes.apple.com/de/artist/r-m-b/id1886133179"
+    };
+
+    document.querySelectorAll("[data-platform]").forEach(function (button) {
+
+        const url = platformLinks[button.dataset.platform];
+
+        if (!url) return;
+
+        button.href = url;
+        button.target = "_blank";
+        button.rel = "noopener noreferrer";
+        button.removeAttribute("aria-disabled");
+        button.removeAttribute("role");
+
     });
 
-}
+    /* =================================================
+       PLAYLISTS
+       ================================================= */
 
-function activateButton(button, remember = true) {
+    const playlists = {
+        youtube: {
+            id: "PLQjsa7gzDLGg",
+            url: "https://youtube.com/playlist?list=PLQjsa7gzDLGg"
+        },
+        spotify: {
+            id: "4zhrYDbNuLSR6iaGz1DsRV",
+            url: "https://open.spotify.com/playlist/4zhrYDbNuLSR6iaGz1DsRV"
+        }
+    };
 
-    if (!button) return;
+    /* =================================================
+       TASTENBELEUCHTUNG
+       ================================================= */
+
+    const lightButtons = Array.from(
+        document.querySelectorAll(
+            ".navigation-button, .social-button"
+        )
+    );
+
+    const navigationDelay = 1000;
+
+    let navigationTimer = null;
+    let navigationPending = false;
+
+    function getButtonKey(button) {
+
+        if (button.dataset.platform) {
+            return button.dataset.platform;
+        }
+
+        if (button.classList.contains("player-playlist-link")) {
+            return "playlist";
+        }
+
+        return "official-website";
+    }
+
+    function deactivateAllButtons() {
+
+        lightButtons.forEach(function (button) {
+            button.classList.remove("is-active");
+        });
+
+    }
+
+    function activateButton(button, remember = true) {
+
+        if (!button) return;
+
+        deactivateAllButtons();
+
+        button.classList.add("is-active");
+
+        if (remember) {
+            try {
+                history.replaceState(
+                    {
+                        ...history.state,
+                        soundgateActiveButton: getButtonKey(button)
+                    },
+                    ""
+                );
+            } catch (error) {
+                console.warn("SoundGate: Tastenzustand", error);
+            }
+        }
+
+    }
+
+    function restoreActiveButton() {
+
+        deactivateAllButtons();
+
+        const savedButton = history.state?.soundgateActiveButton;
+
+        if (!savedButton) return;
+
+        const button = lightButtons.find(
+            item => getButtonKey(item) === savedButton
+        );
+
+        if (button) {
+            activateButton(button, false);
+        }
+
+    }
+
+    function registerDelayedNavigation(button) {
+
+        button.addEventListener("click", function (event) {
+
+            if (
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey
+            ) return;
+
+            if (button.getAttribute("aria-disabled") === "true") {
+                event.preventDefault();
+                return;
+            }
+
+            const destination = button.href;
+
+            if (!destination) return;
+
+            event.preventDefault();
+
+            clearTimeout(navigationTimer);
+
+            navigationPending = true;
+
+            activateButton(button);
+
+            navigationTimer = window.setTimeout(function () {
+
+                if (!navigationPending) return;
+
+                navigationPending = false;
+                navigationTimer = null;
+
+                window.location.assign(destination);
+
+            }, navigationDelay);
+
+        });
+
+    }
+
+    lightButtons.forEach(registerDelayedNavigation);
 
     deactivateAllButtons();
 
-    button.classList.add("is-active");
+    window.addEventListener("pagehide", function () {
 
-    if (remember) {
+        clearTimeout(navigationTimer);
+
+        navigationTimer = null;
+        navigationPending = false;
+
+    });
+
+    window.addEventListener("pageshow", function (event) {
+
+        if (event.persisted) {
+            restoreActiveButton();
+        }
+
+    });
+
+    /* =================================================
+       OFFIZIELLE MUSIKPLAYER
+       ================================================= */
+
+    function initializePlaylistPlayer() {
+
+        const releaseSection = document.getElementById("featured-release");
+        const youtubeFrame = document.getElementById("featured-video");
+
+        if (!releaseSection || !youtubeFrame) return;
+
+        const videoContainer = youtubeFrame.parentElement;
+
+        let currentMode = "youtube";
+        let youtubePlayer = null;
+        let youtubeReady = false;
+
+        const youtubeParameters = new URLSearchParams({
+            list: playlists.youtube.id,
+            enablejsapi: "1",
+            autoplay: "0",
+            playsinline: "1",
+            controls: "1",
+            rel: "0"
+        });
+
+        if (
+            location.protocol === "https:" ||
+            location.protocol === "http:"
+        ) {
+            youtubeParameters.set("origin", location.origin);
+        }
+
+        const youtubeEmbedURL =
+            "https://www.youtube-nocookie.com/embed/videoseries?" +
+            youtubeParameters.toString();
+
+        if (youtubeFrame.src !== youtubeEmbedURL) {
+            youtubeFrame.src = youtubeEmbedURL;
+        }
+
+        youtubeFrame.title = "R.M.B. – YouTube Playlist";
+
+        const spotifyFrame = document.createElement("iframe");
+
+        spotifyFrame.id = "spotify-playlist-frame";
+        spotifyFrame.title = "R.M.B. – Spotify Playlist";
+
+        spotifyFrame.allow =
+            "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+
+        spotifyFrame.allowFullscreen = true;
+        spotifyFrame.loading = "lazy";
+        spotifyFrame.hidden = true;
+
+        videoContainer.appendChild(spotifyFrame);
+
+        const spotifyEmbedURL =
+            "https://open.spotify.com/embed/playlist/" +
+            playlists.spotify.id +
+            "?theme=0";
+
+        const toolbar = document.createElement("div");
+
+        toolbar.className = "player-toolbar";
+        toolbar.setAttribute("aria-label", "Playlist-Steuerung");
+
+        function createControl(text, label) {
+
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "player-control";
+            button.textContent = text;
+            button.setAttribute("aria-label", label);
+
+            return button;
+
+        }
+
+        const youtubeButton = createControl(
+            "YouTube",
+            "YouTube Playlist auswählen"
+        );
+
+        const spotifyButton = createControl(
+            "Spotify",
+            "Spotify Playlist auswählen"
+        );
+
+        const previousButton = createControl(
+            "‹",
+            "Vorheriger YouTube-Titel"
+        );
+
+        const nextButton = createControl(
+            "›",
+            "Nächster YouTube-Titel"
+        );
+
+        youtubeButton.classList.add("player-mode-button");
+        spotifyButton.classList.add("player-mode-button");
+
+        previousButton.classList.add("player-skip");
+        nextButton.classList.add("player-skip");
+
+        const playlistLink = document.createElement("a");
+
+        playlistLink.className = "player-control player-playlist-link";
+        playlistLink.textContent = "Playlist";
+        playlistLink.href = playlists.youtube.url;
+        playlistLink.target = "_blank";
+        playlistLink.rel = "noopener noreferrer";
+
+        toolbar.append(
+            youtubeButton,
+            spotifyButton,
+            previousButton,
+            nextButton,
+            playlistLink
+        );
+
+        releaseSection.appendChild(toolbar);
+
+        lightButtons.push(playlistLink);
+
+        registerDelayedNavigation(playlistLink);
+
+        function updatePlayerControls() {
+
+            youtubeButton.classList.toggle(
+                "is-active",
+                currentMode === "youtube"
+            );
+
+            spotifyButton.classList.toggle(
+                "is-active",
+                currentMode === "spotify"
+            );
+
+            youtubeButton.setAttribute(
+                "aria-pressed",
+                String(currentMode === "youtube")
+            );
+
+            spotifyButton.setAttribute(
+                "aria-pressed",
+                String(currentMode === "spotify")
+            );
+
+            previousButton.disabled =
+                currentMode !== "youtube" || !youtubeReady;
+
+            nextButton.disabled =
+                currentMode !== "youtube" || !youtubeReady;
+
+            playlistLink.href = playlists[currentMode].url;
+
+        }
+
+        function switchPlayer(mode) {
+
+            if (mode === currentMode) return;
+
+            currentMode = mode;
+
+            updatePlayerControls();
+
+            if (mode === "spotify") {
+
+                if (youtubeReady && youtubePlayer) {
+                    youtubePlayer.pauseVideo();
+                } else {
+                    youtubeFrame.src = youtubeEmbedURL;
+                }
+
+                youtubeFrame.hidden = true;
+                spotifyFrame.hidden = false;
+                spotifyFrame.src = spotifyEmbedURL;
+
+            } else {
+
+                spotifyFrame.hidden = true;
+                spotifyFrame.removeAttribute("src");
+
+                youtubeFrame.hidden = false;
+
+            }
+
+        }
+
+        youtubeButton.addEventListener("click", function () {
+            switchPlayer("youtube");
+        });
+
+        spotifyButton.addEventListener("click", function () {
+            switchPlayer("spotify");
+        });
+
+        previousButton.addEventListener("click", function () {
+
+            if (
+                youtubeReady &&
+                youtubePlayer &&
+                currentMode === "youtube"
+            ) {
+                youtubePlayer.previousVideo();
+            }
+
+        });
+
+        nextButton.addEventListener("click", function () {
+
+            if (
+                youtubeReady &&
+                youtubePlayer &&
+                currentMode === "youtube"
+            ) {
+                youtubePlayer.nextVideo();
+            }
+
+        });
+
+        function connectYouTubeAPI() {
+
+            if (
+                !window.YT ||
+                !window.YT.Player ||
+                youtubePlayer
+            ) return;
+
+            youtubePlayer = new window.YT.Player(
+                "featured-video",
+                {
+                    events: {
+
+                        onReady: function () {
+
+                            youtubeReady = true;
+
+                            if (currentMode !== "youtube") {
+                                youtubePlayer.pauseVideo();
+                            }
+
+                            updatePlayerControls();
+
+                        },
+
+                        onError: function () {
+
+                            youtubeReady = false;
+
+                            updatePlayerControls();
+
+                        }
+
+                    }
+                }
+            );
+
+        }
+
+        if (window.YT && window.YT.Player) {
+
+            connectYouTubeAPI();
+
+        } else {
+
+            window.onYouTubeIframeAPIReady = connectYouTubeAPI;
+
+            const apiScript = document.createElement("script");
+
+            apiScript.src = "https://www.youtube.com/iframe_api";
+            apiScript.async = true;
+
+            document.head.appendChild(apiScript);
+
+        }
+
+        updatePlayerControls();
+
+    }
+
+    try {
+        initializePlaylistPlayer();
+    } catch (error) {
+        console.warn("SoundGate: Player", error);
+    }
+
+    restoreActiveButton();
+
+    /* =================================================
+       R.M.B. – DIAMANT
+       ================================================= */
+
+    const diamondStage = document.getElementById("diamond-stage");
+    const diamondRotor = document.getElementById("diamond-rotor");
+    const diamondImage = document.getElementById("rmb-diamond");
+    const diamondCanvas = document.getElementById("diamond-3d");
+
+    const staticDiamond = "images/logo/rmb-diamond.webp";
+    const animatedDiamond = "images/logo/rmb-diamond-animated.webp";
+
+    const glintPoints = [
+        [25.1, 35.2],
+        [39.7, 20.1],
+        [63.5, 50.3],
+        [76.0, 35.2],
+        [54.0, 20.9],
+        [51.4, 67.6]
+    ];
+
+    let diamondReady = false;
+    let diamondFailed = false;
+    let glintLayer = null;
+
+    const glints = [];
+
+    function showStaticDiamond() {
+
+        diamondReady = false;
+
+        if (glintLayer) {
+            glintLayer.hidden = true;
+        }
+
+        if (diamondImage) {
+            diamondImage.src = staticDiamond;
+        }
+
+    }
+
+    function initializeDiamond() {
+
+        if (
+            !diamondStage ||
+            !diamondRotor ||
+            !diamondImage ||
+            reducedMotion.matches ||
+            diamondFailed
+        ) return;
+
+        diamondStage.classList.remove("has-3d");
+
+        if (diamondCanvas) {
+            diamondCanvas.hidden = true;
+        }
+
+        if (!glintLayer) {
+
+            glintLayer = document.createElement("div");
+
+            glintLayer.className = "sg-gem-glints";
+            glintLayer.setAttribute("aria-hidden", "true");
+            glintLayer.hidden = true;
+
+            for (let i = 0; i < 2; i++) {
+
+                const glint = document.createElement("span");
+
+                glint.className = "sg-gem-glint";
+
+                glintLayer.appendChild(glint);
+
+                glints.push(glint);
+
+            }
+
+            diamondRotor.appendChild(glintLayer);
+
+            diamondImage.addEventListener("load", function () {
+
+                if (
+                    !reducedMotion.matches &&
+                    !diamondFailed &&
+                    diamondImage.src.endsWith("/rmb-diamond-animated.webp")
+                ) {
+
+                    diamondReady = true;
+                    glintLayer.hidden = false;
+
+                }
+
+            });
+
+            diamondImage.addEventListener("error", function () {
+
+                if (
+                    diamondImage.src.endsWith("/rmb-diamond-animated.webp")
+                ) {
+
+                    diamondFailed = true;
+
+                    showStaticDiamond();
+
+                }
+
+            });
+
+        }
+
+        diamondImage.setAttribute("fetchpriority", "high");
+
+        if (
+            !diamondImage.src.endsWith("/rmb-diamond-animated.webp")
+        ) {
+
+            diamondImage.src = animatedDiamond;
+
+        }
+
+        if (
+            diamondImage.complete &&
+            diamondImage.naturalWidth &&
+            diamondImage.src.endsWith("/rmb-diamond-animated.webp")
+        ) {
+
+            diamondReady = true;
+            glintLayer.hidden = false;
+
+        }
+
+    }
+
+    /* =================================================
+       DIAMANT – LICHTREFLEXE
+       ================================================= */
+
+    function renderDiamond(time) {
+
+        if (
+            !diamondReady ||
+            !glintLayer ||
+            glintLayer.hidden
+        ) return;
+
+        glints.forEach(function (glint, i) {
+
+            const period = i ? 4.7 : 3.4;
+
+            const elapsed = time + (i ? 2.05 : 0);
+
+            const cycle = Math.floor(elapsed / period);
+
+            const phase = (elapsed % period) / period;
+
+            const point = glintPoints[
+                (cycle * (i ? 5 : 1) + i * 3) %
+                glintPoints.length
+            ];
+
+            const pulse = phase < 0.78
+                ? Math.pow(
+                    Math.sin(Math.PI * phase / 0.78),
+                    1.7
+                )
+                : 0;
+
+            const shift =
+                Math.sin(phase * Math.PI * 2) * 1.65;
+
+            glint.style.left = (point[0] + shift) + "%";
+
+            glint.style.top = (point[1] + shift * 0.25) + "%";
+
+            glint.style.opacity = String(
+                pulse * (i ? 0.68 : 1)
+            );
+
+            glint.style.transform =
+                "translate(-50%, -50%) scale(" +
+                (0.72 + pulse * 0.42) +
+                ")";
+
+        });
+
+    }
+
+    /* =================================================
+       MAIN – WASSEROBERFLÄCHE
+       ================================================= */
+
+    const riverLayer = document.getElementById("river-layer");
+    const riverImage = document.getElementById("river-image");
+    const riverCanvas = document.getElementById("river-surface");
+
+    const waterSettings = {
+
+        waveAmplitude: 12.0,
+        waveSpeed: 3.1,
+        waveFrequency: 0.12,
+        secondaryAmplitude: 4.0,
+        flowSpeed: 2.2,
+        maximumWidth: 1200,
+        maximumHeight: 420,
+        reflectionStrength: 0.65
+
+    };
+
+    let riverContext = null;
+    let waterReady = false;
+    let waterBuffer = null;
+    let waterBufferContext = null;
+
+    const waterPadding = 24;
+
+    function initializeWater() {
+
+        if (
+            !riverLayer ||
+            !riverImage ||
+            !riverCanvas ||
+            !riverImage.naturalWidth ||
+            reducedMotion.matches
+        ) return;
 
         try {
 
-            history.replaceState(
-                {
-                    ...history.state,
-                    soundgateActiveButton: getButtonKey(button)
-                },
-                ""
+            riverContext = riverCanvas.getContext("2d", {
+                alpha: true
+            });
+
+            if (!riverContext) return;
+
+            waterBuffer = document.createElement("canvas");
+
+            waterBufferContext = waterBuffer.getContext("2d", {
+                alpha: true
+            });
+
+            if (!waterBufferContext) return;
+
+            riverCanvas.hidden = false;
+
+            resizeWater();
+
+            riverLayer.classList.add("has-water-animation");
+
+            waterReady = true;
+
+        } catch (error) {
+
+            waterReady = false;
+            riverCanvas.hidden = true;
+
+            riverLayer.classList.remove("has-water-animation");
+
+            console.warn("SoundGate: Wasseranimation", error);
+
+        }
+
+    }
+
+    function resizeWater() {
+
+        if (
+            !waterBuffer ||
+            !waterBufferContext ||
+            !riverImage.naturalWidth
+        ) return;
+
+        const layerBounds = riverLayer.getBoundingClientRect();
+        const imageBounds = riverImage.getBoundingClientRect();
+
+        if (
+            layerBounds.width <= 0 ||
+            layerBounds.height <= 0
+        ) return;
+
+        const ratio = Math.min(
+            window.devicePixelRatio || 1,
+            1.5,
+            waterSettings.maximumWidth / layerBounds.width,
+            waterSettings.maximumHeight / layerBounds.height
+        );
+
+        const width = Math.max(
+            1,
+            Math.round(layerBounds.width * ratio)
+        );
+
+        const height = Math.max(
+            1,
+            Math.round(layerBounds.height * ratio)
+        );
+
+        riverCanvas.width = width;
+        riverCanvas.height = height;
+
+        waterBuffer.width = width + waterPadding * 2;
+        waterBuffer.height = height;
+
+        waterBufferContext.clearRect(
+            0,
+            0,
+            waterBuffer.width,
+            waterBuffer.height
+        );
+
+        const imageX =
+            (imageBounds.left - layerBounds.left) *
+            ratio + waterPadding;
+
+        const imageY =
+            (imageBounds.top - layerBounds.top) * ratio;
+
+        waterBufferContext.drawImage(
+            riverImage,
+            imageX,
+            imageY,
+            imageBounds.width * ratio,
+            imageBounds.height * ratio
+        );
+
+        waterBufferContext.drawImage(
+            waterBuffer,
+            waterPadding,
+            0,
+            1,
+            height,
+            0,
+            0,
+            waterPadding,
+            height
+        );
+
+        waterBufferContext.drawImage(
+            waterBuffer,
+            waterPadding + width - 1,
+            0,
+            1,
+            height,
+            waterPadding + width,
+            0,
+            waterPadding,
+            height
+        );
+
+    }
+
+    function renderWater(time) {
+
+        if (
+            !waterReady ||
+            !riverContext ||
+            !waterBuffer
+        ) return;
+
+        const ctx = riverContext;
+
+        const width = riverCanvas.width;
+        const height = riverCanvas.height;
+
+        ctx.clearRect(0, 0, width, height);
+
+        const bandHeight = Math.max(
+            1,
+            Math.round(height / 160)
+        );
+
+        for (let y = 0; y < height; y += bandHeight) {
+
+            const depth = y / Math.max(1, height);
+
+            const amplitude =
+                waterSettings.waveAmplitude *
+                (0.52 + depth * 0.48);
+
+            const primaryWave = Math.sin(
+                y * waterSettings.waveFrequency -
+                time * waterSettings.waveSpeed
+            ) * amplitude;
+
+            const secondaryWave = Math.sin(
+                y * 0.39 -
+                time * waterSettings.flowSpeed +
+                depth * 3
+            ) * waterSettings.secondaryAmplitude;
+
+            const displacement =
+                primaryWave + secondaryWave;
+
+            const sourceY = clamp(
+                y +
+                Math.sin(y * 0.21 - time * 1.45) *
+                (0.25 + depth * 0.75) * 2.7,
+                0,
+                Math.max(0, height - bandHeight)
             );
+
+            const actualHeight = Math.min(
+                bandHeight,
+                height - y
+            );
+
+            ctx.drawImage(
+                waterBuffer,
+                waterPadding + displacement,
+                sourceY,
+                width,
+                actualHeight,
+                0,
+                y,
+                width,
+                actualHeight
+            );
+
+        }
+
+        ctx.save();
+
+        ctx.globalCompositeOperation = "screen";
+
+        const lineCount = Math.max(
+            9,
+            Math.round(height / 8)
+        );
+
+        for (let i = 0; i < lineCount; i++) {
+
+            const baseDepth = (i + 1) / (lineCount + 1);
+
+            const depth = Math.pow(baseDepth, 1.35);
+
+            const y =
+                depth * height +
+                Math.sin(time * 0.7 + i * 0.8) *
+                (0.5 + depth * 1.7);
+
+            const brightness =
+                (0.5 + Math.sin(time * 2.0 + i * 1.73) * 0.5) *
+                waterSettings.reflectionStrength *
+                (0.3 + depth * 0.7);
+
+            const sectionWidth =
+                width * (0.10 + depth * 0.18);
+
+            const x =
+                ((i * 0.271 + time * 0.075) % 1) * width;
+
+            const gradient = ctx.createLinearGradient(
+                x - sectionWidth / 2,
+                y,
+                x + sectionWidth / 2,
+                y
+            );
+
+            gradient.addColorStop(0, "rgba(75,149,255,0)");
+
+            gradient.addColorStop(
+                0.5,
+                `rgba(148,205,255,${brightness})`
+            );
+
+            gradient.addColorStop(1, "rgba(75,149,255,0)");
+
+            ctx.strokeStyle = gradient;
+
+            ctx.lineWidth = 0.9 + depth * 0.85;
+
+            ctx.beginPath();
+
+            ctx.moveTo(x - sectionWidth / 2, y);
+
+            ctx.quadraticCurveTo(
+                x,
+                y + Math.sin(time + i) * depth * 1.4,
+                x + sectionWidth / 2,
+                y
+            );
+
+            ctx.stroke();
+
+        }
+
+        ctx.restore();
+
+    }
+
+    /* =================================================
+       ANIMATIONSSCHLEIFE
+       ================================================= */
+
+    let visualFrame = null;
+    let lastVisualFrame = 0;
+    let visualStartTime = 0;
+    let elapsedVisualTime = 0;
+
+    const targetFPS = 24;
+    const frameInterval = 1000 / targetFPS;
+
+    function animateVisuals(timestamp) {
+
+        visualFrame = null;
+
+        if (
+            document.hidden ||
+            reducedMotion.matches
+        ) return;
+
+        if (!visualStartTime) {
+            visualStartTime = timestamp;
+        }
+
+        const elapsed =
+            elapsedVisualTime +
+            (timestamp - visualStartTime) / 1000;
+
+        if (
+            timestamp - lastVisualFrame >= frameInterval
+        ) {
+
+            lastVisualFrame = timestamp;
+
+            if (diamondReady) {
+
+                try {
+                    renderDiamond(elapsed);
+                } catch (error) {
+                    if (glintLayer) {
+                        glintLayer.hidden = true;
+                    }
+                    console.warn("SoundGate: Funkeln", error);
+                }
+
+            }
+
+            if (waterReady) {
+
+                try {
+                    renderWater(elapsed);
+                } catch (error) {
+                    waterReady = false;
+                    riverCanvas.hidden = true;
+                    riverLayer.classList.remove("has-water-animation");
+                    console.warn("SoundGate: Wasser", error);
+                }
+
+            }
+
+        }
+
+        visualFrame = requestAnimationFrame(animateVisuals);
+
+    }
+
+    function startVisualAnimations() {
+
+        if (
+            visualFrame !== null ||
+            document.hidden ||
+            reducedMotion.matches
+        ) return;
+
+        visualStartTime = 0;
+        lastVisualFrame = 0;
+
+        visualFrame = requestAnimationFrame(animateVisuals);
+
+    }
+
+    function stopVisualAnimations() {
+
+        if (visualFrame !== null) {
+
+            cancelAnimationFrame(visualFrame);
+
+            visualFrame = null;
+
+        }
+
+        if (visualStartTime) {
+
+            elapsedVisualTime +=
+                (performance.now() - visualStartTime) / 1000;
+
+        }
+
+        visualStartTime = 0;
+
+    }
+
+    /* =================================================
+       FRANKFURTER SKYLINE – BÜROBELEUCHTUNG
+       ================================================= */
+
+    const skylineImage = document.getElementById("skyline-image");
+    const cityCanvas = document.getElementById("city-window-lights");
+
+    const cityLighting = {
+
+        singleWindowDelayMin: 1500,
+        singleWindowDelayMax: 3000,
+        singleWindowCountMin: 5,
+        singleWindowCountMax: 8,
+        singleWindowHoldTime: 6500,
+
+        floorDelayMin: 8000,
+        floorDelayMax: 15000,
+        floorHoldTime: 12000,
+
+        maximumChangedRatio: 0.22,
+
+        darkWindowIntensity: 1.0,
+        brightWindowIntensity: 1.0
+
+    };
+
+    const referenceWidth = 941;
+    const referenceHeight = 1672;
+
+    const canvasWidth = 1412;
+    const canvasHeight = 2508;
+
+    const scaleX = canvasWidth / referenceWidth;
+    const scaleY = canvasHeight / referenceHeight;
+
+    const skylineOffsetY = 580;
+
+    let cityContext = null;
+    let cityReady = false;
+    let cityScheduled = false;
+
+    let singleWindowTimer = null;
+    let floorTimer = null;
+    let visibilityCache = null;
+
+    const windows = [];
+    const floors = [];
+
+    const lightColors = {
+        warm: [255, 229, 179],
+        neutral: [235, 244, 255],
+        cool: [185, 225, 255]
+    };
+
+    const floorDefinitions = [
+
+        [87,342,137,350,10,6,"warm"],
+        [87,366,137,373,10,6,"warm"],
+        [87,384,137,393,10,6,"neutral"],
+        [87,399,137,406,10,6,"cool"],
+        [87,419,137,425,10,6,"warm"],
+        [87,433,137,439,10,6,"warm"],
+        [87,449,137,455,10,6,"warm"],
+
+        [198,375,224,380,6,6,"cool"],
+        [198,387,224,391,6,6,"cool"],
+        [198,399,224,403,6,6,"neutral"],
+        [198,421,224,425,6,6,"cool"],
+        [198,436,224,440,6,6,"neutral"],
+
+        [160,340,183,335,5,5,"warm"],
+        [160,361,183,356,5,5,"warm"],
+        [160,384,183,379,5,5,"neutral"],
+
+        [250,415,291,420,8,5,"warm"],
+        [250,438,291,443,8,5,"neutral"],
+
+        [342,358,407,352,16,5,"warm"],
+        [342,369,407,363,16,5,"neutral"],
+        [342,380,407,374,16,5,"warm"],
+        [342,391,407,385,16,5,"neutral"],
+        [342,401,407,395,16,5,"cool"],
+        [342,410,407,403,16,5,"warm"],
+        [342,420,407,413,16,5,"warm"],
+        [342,435,407,429,16,5,"neutral"],
+        [342,447,397,442,13,5,"cool"],
+
+        [414,350,450,359,8,5,"warm"],
+        [414,370,450,380,8,5,"neutral"],
+        [414,391,450,401,8,5,"cool"],
+        [414,415,450,424,8,5,"warm"],
+
+        [491,403,529,411,7,4,"warm"],
+        [491,416,529,424,7,4,"warm"],
+        [491,430,529,439,7,4,"neutral"],
+        [491,445,529,454,7,4,"warm"],
+
+        [547,211,575,204,6,5,"neutral"],
+        [547,230,575,221,6,5,"warm"],
+        [547,248,575,239,6,5,"neutral"],
+        [547,274,575,265,6,5,"warm"],
+        [547,286,575,277,6,5,"warm"],
+        [547,326,575,319,6,5,"cool"],
+        [547,340,575,333,6,5,"neutral"],
+        [547,359,575,351,6,5,"warm"],
+
+        [622,280,653,290,7,5,"warm"],
+        [622,294,653,304,7,5,"neutral"],
+        [622,310,653,320,7,5,"cool"],
+        [622,344,653,355,7,5,"warm"],
+        [622,368,653,378,7,5,"neutral"],
+        [622,392,651,401,6,5,"warm"],
+
+        [694,307,738,305,8,4,"warm"],
+        [694,334,738,332,8,4,"neutral"],
+        [694,355,738,353,8,4,"cool"],
+        [694,378,738,377,8,4,"warm"],
+        [694,400,738,399,8,4,"warm"],
+        [694,417,738,416,8,4,"neutral"],
+        [694,438,738,436,8,4,"cool"],
+
+        [755,350,783,355,5,4,"neutral"],
+        [755,379,783,384,5,4,"warm"],
+        [755,411,783,416,5,4,"cool"],
+
+        [820,386,877,374,10,4,"warm"],
+        [820,411,877,399,10,4,"neutral"],
+        [821,432,875,420,10,4,"warm"],
+        [818,450,866,450,9,4,"warm"]
+
+    ];
+
+    /* =================================================
+       HELLIGKEITSANALYSE
+       ================================================= */
+
+    function luminance(r, g, b) {
+
+        return (
+            r * 0.2126 +
+            g * 0.7152 +
+            b * 0.0722
+        );
+
+    }
+
+    function analyzeWindow(pixelData) {
+
+        let visiblePixels = 0;
+        let brightPixels = 0;
+
+        for (let i = 0; i < pixelData.data.length; i += 4) {
+
+            if (pixelData.data[i + 3] < 200) continue;
+
+            visiblePixels++;
+
+            const light = luminance(
+                pixelData.data[i],
+                pixelData.data[i + 1],
+                pixelData.data[i + 2]
+            );
+
+            if (light > 115) {
+                brightPixels++;
+            }
+
+        }
+
+        if (!visiblePixels) return null;
+
+        return {
+            valid:
+                visiblePixels >
+                pixelData.width * pixelData.height * 0.85,
+
+            initiallyLit:
+                brightPixels / visiblePixels > 0.15
+        };
+
+    }
+
+    function createDarkPatch(original) {
+
+        const patch = new ImageData(
+            original.width,
+            original.height
+        );
+
+        for (let i = 0; i < original.data.length; i += 4) {
+
+            const light = luminance(
+                original.data[i],
+                original.data[i + 1],
+                original.data[i + 2]
+            );
+
+            const strength = clamp(
+                (light - 28) / 85,
+                0,
+                1
+            );
+
+            patch.data[i] =
+                Math.round(original.data[i] * 0.06);
+
+            patch.data[i + 1] =
+                Math.round(original.data[i + 1] * 0.11);
+
+            patch.data[i + 2] =
+                Math.round(original.data[i + 2] * 0.19);
+
+            patch.data[i + 3] = Math.round(
+                original.data[i + 3] *
+                strength *
+                cityLighting.darkWindowIntensity
+            );
+
+        }
+
+        return patch;
+
+    }
+
+    function createBrightPatch(original, color) {
+
+        const patch = new ImageData(
+            original.width,
+            original.height
+        );
+
+        const intensity = randomBetween(0.94, 1);
+
+        for (let y = 0; y < original.height; y++) {
+
+            for (let x = 0; x < original.width; x++) {
+
+                const i = (y * original.width + x) * 4;
+
+                const edgeX = Math.min(
+                    (x + 0.5) / original.width,
+                    (original.width - x - 0.5) / original.width
+                );
+
+                const edgeY = Math.min(
+                    (y + 0.5) / original.height,
+                    (original.height - y - 0.5) / original.height
+                );
+
+                const feather = clamp(
+                    Math.min(edgeX, edgeY) * 9,
+                    0,
+                    1
+                );
+
+                const originalLight = luminance(
+                    original.data[i],
+                    original.data[i + 1],
+                    original.data[i + 2]
+                );
+
+                const glassMask = clamp(
+                    (230 - originalLight) / 110,
+                    0,
+                    1
+                );
+
+                const texture = clamp(
+                    0.90 + originalLight / 650,
+                    0.90,
+                    1
+                );
+
+                patch.data[i] = Math.round(color[0] * texture);
+
+                patch.data[i + 1] = Math.round(color[1] * texture);
+
+                patch.data[i + 2] = Math.round(color[2] * texture);
+
+                patch.data[i + 3] = Math.round(
+                    original.data[i + 3] *
+                    feather *
+                    glassMask *
+                    intensity *
+                    cityLighting.brightWindowIntensity
+                );
+
+            }
+
+        }
+
+        return patch;
+
+    }
+
+    /* =================================================
+       BÜROFENSTER VORBEREITEN
+       ================================================= */
+
+    function prepareWindows() {
+
+        windows.length = 0;
+        floors.length = 0;
+
+        const sourceCanvas = document.createElement("canvas");
+
+        sourceCanvas.width = canvasWidth;
+        sourceCanvas.height = canvasHeight;
+
+        const sourceContext = sourceCanvas.getContext("2d", {
+            willReadFrequently: true
+        });
+
+        if (!sourceContext) return;
+
+        sourceContext.drawImage(
+            skylineImage,
+            0,
+            0,
+            canvasWidth,
+            canvasHeight
+        );
+
+        floorDefinitions.forEach(function (definition) {
+
+            const [
+                startX,
+                startY,
+                endX,
+                endY,
+                count,
+                height,
+                colorName
+            ] = definition;
+
+            const floor = [];
+
+            const spacing =
+                Math.abs(endX - startX) /
+                Math.max(1, count - 1);
+
+            for (let n = 0; n < count; n++) {
+
+                const position = n / Math.max(1, count - 1);
+
+                const centerX =
+                    startX + (endX - startX) * position;
+
+                const centerY =
+                    skylineOffsetY +
+                    startY +
+                    (endY - startY) * position;
+
+                const width = Math.max(2, spacing * 0.78);
+
+                const pixelWidth = Math.max(
+                    2,
+                    Math.round(width * scaleX)
+                );
+
+                const pixelHeight = Math.max(
+                    2,
+                    Math.round(height * scaleY)
+                );
+
+                const pixelX = Math.round(
+                    (centerX - width / 2) * scaleX
+                );
+
+                const pixelY = Math.round(
+                    (centerY - height / 2) * scaleY
+                );
+
+                const original = sourceContext.getImageData(
+                    pixelX,
+                    pixelY,
+                    pixelWidth,
+                    pixelHeight
+                );
+
+                const analysis = analyzeWindow(original);
+
+                if (!analysis || !analysis.valid) continue;
+
+                const item = {
+
+                    x: pixelX,
+                    y: pixelY,
+
+                    width: pixelWidth,
+                    height: pixelHeight,
+
+                    initiallyLit: analysis.initiallyLit,
+                    lit: analysis.initiallyLit,
+
+                    changedAt: 0,
+
+                    darkPatch: createDarkPatch(original),
+
+                    brightPatch: createBrightPatch(
+                        original,
+                        lightColors[colorName]
+                    )
+
+                };
+
+                windows.push(item);
+                floor.push(item);
+
+            }
+
+            if (floor.length >= 4) {
+                floors.push(floor);
+            }
+
+        });
+
+        sourceCanvas.width = 1;
+        sourceCanvas.height = 1;
+
+    }
+
+    /* =================================================
+       SICHTBARKEIT DER BÜROFENSTER
+       ================================================= */
+
+    function updateVisibilityCache() {
+
+        const bounds = cityCanvas.getBoundingClientRect();
+
+        const landscape = window.matchMedia(
+            "(orientation: landscape) and (min-width: 768px)"
+        ).matches;
+
+        const coveringElements = document.querySelectorAll(
+            ".navigation-button, " +
+            ".video-container, " +
+            ".social-button, " +
+            "#logo-container, " +
+            "#soundgate-brand, " +
+            ".player-toolbar, " +
+            ".soundgate-footer"
+        );
+
+        const coveringRects = Array.from(
+            coveringElements,
+            element => element.getBoundingClientRect()
+        ).filter(
+            rect => rect.width > 0 && rect.height > 0
+        );
+
+        visibilityCache = {
+            bounds,
+            landscape,
+            coveringRects,
+            viewportWidth: window.innerWidth,
+            viewportHeight: window.innerHeight
+        };
+
+    }
+
+    function isWindowVisible(item) {
+
+        if (!visibilityCache) {
+            updateVisibilityCache();
+        }
+
+        const {
+            bounds,
+            landscape,
+            coveringRects,
+            viewportWidth,
+            viewportHeight
+        } = visibilityCache;
+
+        const relativeX =
+            (item.x + item.width / 2) / canvasWidth;
+
+        const relativeY =
+            (item.y + item.height / 2) / canvasHeight;
+
+        const centerX =
+            bounds.left + relativeX * bounds.width;
+
+        const centerY =
+            bounds.top + relativeY * bounds.height;
+
+        if (
+            centerX < 3 ||
+            centerX > viewportWidth - 3 ||
+            centerY < 3 ||
+            centerY > viewportHeight - 3
+        ) return false;
+
+        if (
+            landscape &&
+            (relativeX < 0.075 || relativeX > 0.925)
+        ) return false;
+
+        for (const rect of coveringRects) {
+
+            if (
+                centerX >= rect.left - 3 &&
+                centerX <= rect.right + 3 &&
+                centerY >= rect.top - 3 &&
+                centerY <= rect.bottom + 3
+            ) return false;
+
+        }
+
+        return true;
+
+    }
+
+    function renderCityLights() {
+
+        if (!cityContext) return;
+
+        cityContext.clearRect(
+            0,
+            0,
+            canvasWidth,
+            canvasHeight
+        );
+
+        windows.forEach(function (item) {
+
+            if (item.lit === item.initiallyLit) return;
+
+            const patch = item.lit
+                ? item.brightPatch
+                : item.darkPatch;
+
+            cityContext.putImageData(
+                patch,
+                item.x,
+                item.y
+            );
+
+        });
+
+    }
+
+    /* =================================================
+       BÜROBELEUCHTUNG STEUERN
+       ================================================= */
+
+    function chooseDistributedWindow(items, selected) {
+
+        if (!items.length) return null;
+
+        const distributed = items.filter(
+            item => selected.every(function (other) {
+
+                const distance = Math.hypot(
+                    item.x - other.x,
+                    item.y - other.y
+                );
+
+                return distance > 32;
+
+            })
+        );
+
+        return randomItem(
+            distributed.length ? distributed : items
+        );
+
+    }
+
+    function changeSingleWindows() {
+
+        if (!windows.length) return;
+
+        updateVisibilityCache();
+
+        const now = Date.now();
+
+        const visibleWindows = windows.filter(
+            isWindowVisible
+        );
+
+        const available = visibleWindows.filter(
+            item =>
+                now - item.changedAt >
+                cityLighting.singleWindowHoldTime
+        );
+
+        if (!available.length) return;
+
+        const modified = visibleWindows.filter(
+            item => item.lit !== item.initiallyLit
+        );
+
+        const restoreMode =
+            modified.length >
+            visibleWindows.length *
+            cityLighting.maximumChangedRatio;
+
+        const requestedChanges = Math.floor(
+            randomBetween(
+                cityLighting.singleWindowCountMin,
+                cityLighting.singleWindowCountMax + 1
+            )
+        );
+
+        const numberOfChanges = Math.min(
+            requestedChanges,
+            available.length
+        );
+
+        const selected = [];
+
+        for (let n = 0; n < numberOfChanges; n++) {
+
+            let candidates = available.filter(
+                item => !selected.includes(item)
+            );
+
+            if (!candidates.length) break;
+
+            const desiredState = n % 2 === 0;
+
+            const oppositeState = candidates.filter(
+                item => item.lit !== desiredState
+            );
+
+            if (oppositeState.length) {
+                candidates = oppositeState;
+            }
+
+            if (restoreMode) {
+
+                const restoreCandidates = candidates.filter(
+                    item => item.lit !== item.initiallyLit
+                );
+
+                if (restoreCandidates.length) {
+                    candidates = restoreCandidates;
+                }
+
+            }
+
+            const item = chooseDistributedWindow(
+                candidates,
+                selected
+            );
+
+            if (!item) break;
+
+            item.lit = !item.lit;
+            item.changedAt = now;
+
+            selected.push(item);
+
+        }
+
+        if (selected.length) {
+            renderCityLights();
+        }
+
+    }
+
+    function changeFloor() {
+
+        if (!floors.length) return;
+
+        updateVisibilityCache();
+
+        const now = Date.now();
+
+        const candidates = floors.filter(floor => {
+
+            const visible = floor.filter(isWindowVisible);
+
+            const sufficientlyVisible =
+                visible.length >=
+                Math.max(3, Math.ceil(floor.length * 0.5));
+
+            const ready = floor.every(
+                item =>
+                    now - item.changedAt >
+                    cityLighting.floorHoldTime
+            );
+
+            return sufficientlyVisible && ready;
+
+        });
+
+        if (!candidates.length) return;
+
+        const floor = randomItem(candidates);
+
+        const currentlyLit = floor.filter(
+            item => item.lit
+        ).length;
+
+        const modifiedCount = floor.filter(
+            item => item.lit !== item.initiallyLit
+        ).length;
+
+        const restoreOriginal =
+            modifiedCount > floor.length * 0.5;
+
+        const newState =
+            currentlyLit < floor.length / 2;
+
+        floor.forEach(function (item) {
+
+            item.lit = restoreOriginal
+                ? item.initiallyLit
+                : newState;
+
+            item.changedAt = now;
+
+        });
+
+        renderCityLights();
+
+    }
+
+    function scheduleSingleWindow(firstRun = false) {
+
+        clearTimeout(singleWindowTimer);
+
+        if (
+            document.hidden ||
+            reducedMotion.matches
+        ) return;
+
+        const delay = firstRun
+            ? randomBetween(800, 1400)
+            : randomBetween(
+                cityLighting.singleWindowDelayMin,
+                cityLighting.singleWindowDelayMax
+            );
+
+        singleWindowTimer = setTimeout(function () {
+
+            changeSingleWindows();
+
+            scheduleSingleWindow();
+
+        }, delay);
+
+    }
+
+    function scheduleFloor(firstRun = false) {
+
+        clearTimeout(floorTimer);
+
+        if (
+            document.hidden ||
+            reducedMotion.matches
+        ) return;
+
+        const delay = firstRun
+            ? randomBetween(5000, 8000)
+            : randomBetween(
+                cityLighting.floorDelayMin,
+                cityLighting.floorDelayMax
+            );
+
+        floorTimer = setTimeout(function () {
+
+            changeFloor();
+
+            scheduleFloor();
+
+        }, delay);
+
+    }
+
+    function startCityAnimations(firstRun = false) {
+
+        if (
+            !cityReady ||
+            document.hidden ||
+            reducedMotion.matches
+        ) return;
+
+        scheduleSingleWindow(firstRun);
+        scheduleFloor(firstRun);
+
+    }
+
+    function stopCityAnimations() {
+
+        clearTimeout(singleWindowTimer);
+        clearTimeout(floorTimer);
+
+        singleWindowTimer = null;
+        floorTimer = null;
+
+    }
+
+    function initializeCity() {
+
+        cityScheduled = false;
+
+        if (
+            cityReady ||
+            !skylineImage ||
+            !cityCanvas ||
+            !skylineImage.naturalWidth ||
+            document.hidden ||
+            reducedMotion.matches
+        ) return;
+
+        try {
+
+            cityCanvas.width = canvasWidth;
+            cityCanvas.height = canvasHeight;
+
+            cityContext = cityCanvas.getContext("2d", {
+                alpha: true
+            });
+
+            if (!cityContext) return;
+
+            prepareWindows();
+
+            cityReady = true;
+            visibilityCache = null;
+
+            renderCityLights();
+
+            startCityAnimations(true);
 
         } catch (error) {
 
             console.warn(
-                "SoundGate: Tastenzustand nicht gespeichert.",
+                "SoundGate: Fensterbeleuchtung",
                 error
             );
 
@@ -137,2626 +1940,429 @@ function activateButton(button, remember = true) {
 
     }
 
-}
-
-function restoreActiveButton() {
-
-    deactivateAllButtons();
-
-    const savedButton = history.state?.soundgateActiveButton;
-
-    if (!savedButton) return;
-
-    const button = lightButtons.find(
-        item => getButtonKey(item) === savedButton
-    );
-
-    if (button) {
-        activateButton(button, false);
-    }
-
-}
-
-/* =====================================================
-   VERLINKUNG MIT TASTENVERZÖGERUNG
-   ===================================================== */
-
-function registerDelayedNavigation(button) {
-
-    button.addEventListener("click", function (event) {
+    function scheduleCityInitialization() {
 
         if (
-            event.metaKey ||
-            event.ctrlKey ||
-            event.shiftKey ||
-            event.altKey
-        ) {
-            return;
-        }
-
-        if (button.getAttribute("aria-disabled") === "true") {
-            event.preventDefault();
-            return;
-        }
-
-        const destination = button.href;
-
-        if (!destination) return;
-
-        event.preventDefault();
-
-        clearTimeout(navigationTimer);
-
-        navigationPending = true;
-
-        activateButton(button);
-
-        navigationTimer = window.setTimeout(function () {
-
-            if (!navigationPending) return;
-
-            navigationPending = false;
-            navigationTimer = null;
-
-            window.location.assign(destination);
-
-        }, navigationDelay);
-
-    });
-
-}
-
-lightButtons.forEach(registerDelayedNavigation);
-
-deactivateAllButtons();
-
-window.addEventListener("pagehide", function () {
-
-    clearTimeout(navigationTimer);
-
-    navigationTimer = null;
-    navigationPending = false;
-
-});
-
-window.addEventListener("pageshow", function (event) {
-
-    if (event.persisted) {
-        restoreActiveButton();
-    }
-
-});
-
-/* =====================================================
-   OFFIZIELLE MUSIKPLAYER
-   ===================================================== */
-
-function initializePlaylistPlayer() {
-
-    const releaseSection = document.getElementById("featured-release");
-    const youtubeFrame = document.getElementById("featured-video");
-
-    if (!releaseSection || !youtubeFrame) return;
-
-    const videoContainer = youtubeFrame.parentElement;
-
-    let currentMode = "youtube";
-    let youtubePlayer = null;
-    let youtubeReady = false;
-
-    const youtubeParameters = new URLSearchParams({
-        list: playlists.youtube.id,
-        enablejsapi: "1",
-        autoplay: "0",
-        playsinline: "1",
-        controls: "1",
-        rel: "0"
-    });
-
-    if (location.protocol === "https:" || location.protocol === "http:") {
-        youtubeParameters.set("origin", location.origin);
-    }
-
-    const youtubeEmbedURL =
-        "https://www.youtube-nocookie.com/embed/videoseries?" +
-        youtubeParameters.toString();
-
-    if (youtubeFrame.src !== youtubeEmbedURL) {
-        youtubeFrame.src = youtubeEmbedURL;
-    }
-
-    youtubeFrame.title = "R.M.B. – YouTube Playlist";
-
-    const spotifyFrame = document.createElement("iframe");
-
-    spotifyFrame.id = "spotify-playlist-frame";
-    spotifyFrame.title = "R.M.B. – Spotify Playlist";
-
-    spotifyFrame.allow =
-        "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
-
-    spotifyFrame.allowFullscreen = true;
-    spotifyFrame.loading = "lazy";
-    spotifyFrame.hidden = true;
-
-    videoContainer.appendChild(spotifyFrame);
-
-    const spotifyEmbedURL =
-        "https://open.spotify.com/embed/playlist/" +
-        playlists.spotify.id +
-        "?theme=0";
-
-    const toolbar = document.createElement("div");
-
-    toolbar.className = "player-toolbar";
-    toolbar.setAttribute("aria-label", "Playlist-Steuerung");
-
-    function createControl(text, label) {
-
-        const button = document.createElement("button");
-
-        button.type = "button";
-        button.className = "player-control";
-        button.textContent = text;
-
-        button.setAttribute("aria-label", label);
-
-        return button;
-
-    }
-
-    const youtubeButton = createControl(
-        "YouTube",
-        "YouTube Playlist auswählen"
-    );
-
-    const spotifyButton = createControl(
-        "Spotify",
-        "Spotify Playlist auswählen"
-    );
-
-    youtubeButton.classList.add("player-mode-button");
-    spotifyButton.classList.add("player-mode-button");
-
-    const previousButton = createControl(
-        "‹",
-        "Vorheriger YouTube-Titel"
-    );
-
-    const nextButton = createControl(
-        "›",
-        "Nächster YouTube-Titel"
-    );
-
-    previousButton.classList.add("player-skip");
-    nextButton.classList.add("player-skip");
-
-    const playlistLink = document.createElement("a");
-
-    playlistLink.className = "player-control player-playlist-link";
-    playlistLink.textContent = "Playlist";
-    playlistLink.href = playlists.youtube.url;
-    playlistLink.target = "_blank";
-    playlistLink.rel = "noopener noreferrer";
-
-    toolbar.append(
-        youtubeButton,
-        spotifyButton,
-        previousButton,
-        nextButton,
-        playlistLink
-    );
-
-    releaseSection.appendChild(toolbar);
-
-    lightButtons.push(playlistLink);
-
-    registerDelayedNavigation(playlistLink);
-
-    function updatePlayerControls() {
-
-        youtubeButton.classList.toggle(
-            "is-active",
-            currentMode === "youtube"
-        );
-
-        spotifyButton.classList.toggle(
-            "is-active",
-            currentMode === "spotify"
-        );
-
-        youtubeButton.setAttribute(
-            "aria-pressed",
-            String(currentMode === "youtube")
-        );
-
-        spotifyButton.setAttribute(
-            "aria-pressed",
-            String(currentMode === "spotify")
-        );
-
-        previousButton.disabled =
-            currentMode !== "youtube" || !youtubeReady;
-
-        nextButton.disabled =
-            currentMode !== "youtube" || !youtubeReady;
-
-        playlistLink.href = playlists[currentMode].url;
-
-    }
-
-    function switchPlayer(mode) {
-
-        if (mode === currentMode) return;
-
-        currentMode = mode;
-
-        updatePlayerControls();
-
-        if (mode === "spotify") {
-
-            if (youtubeReady && youtubePlayer) {
-
-                youtubePlayer.pauseVideo();
+            cityReady ||
+            cityScheduled ||
+            document.hidden ||
+            reducedMotion.matches ||
+            !skylineImage ||
+            !skylineImage.naturalWidth
+        ) return;
+
+        cityScheduled = true;
+
+        window.setTimeout(function () {
+
+            if (typeof requestIdleCallback === "function") {
+
+                requestIdleCallback(
+                    initializeCity,
+                    { timeout: 1500 }
+                );
 
             } else {
 
-                youtubeFrame.src = youtubeEmbedURL;
+                initializeCity();
 
             }
 
-            youtubeFrame.hidden = true;
-            spotifyFrame.hidden = false;
-            spotifyFrame.src = spotifyEmbedURL;
+        }, 650);
 
+    }
+
+    /* =================================================
+       BILDSCHIRMFORMAT
+       ================================================= */
+
+    function updateSceneLayout() {
+
+        const root = document.documentElement;
+
+        const wide = window.matchMedia(
+            "(orientation: landscape) and (min-width: 768px)"
+        ).matches;
+
+        if (wide) {
+            root.style.setProperty("--shoreline", "88%");
         } else {
-
-            spotifyFrame.hidden = true;
-            spotifyFrame.removeAttribute("src");
-            youtubeFrame.hidden = false;
-
+            root.style.removeProperty("--shoreline");
         }
 
     }
 
-    youtubeButton.addEventListener("click", function () {
-        switchPlayer("youtube");
-    });
+    /* =================================================
+       R.M.B. – VISUELLE EFFEKTE
+       ================================================= */
 
-    spotifyButton.addEventListener("click", function () {
-        switchPlayer("spotify");
-    });
+    const sceneStyle = document.createElement("style");
 
-    previousButton.addEventListener("click", function () {
+    sceneStyle.textContent = `
 
-        if (youtubeReady && youtubePlayer && currentMode === "youtube") {
-            youtubePlayer.previousVideo();
+        #logo-container {
+            height: auto;
+            justify-content: flex-start;
         }
 
-    });
-
-    nextButton.addEventListener("click", function () {
-
-        if (youtubeReady && youtubePlayer && currentMode === "youtube") {
-            youtubePlayer.nextVideo();
+        #diamond-stage {
+            width: 48.3%;
+            height: auto;
+            aspect-ratio: 720 / 398;
         }
 
-    });
-
-    function connectYouTubeAPI() {
-
-        if (!window.YT || !window.YT.Player || youtubePlayer) return;
-
-        youtubePlayer = new window.YT.Player(
-            "featured-video",
-            {
-                events: {
-
-                    onReady: function () {
-
-                        youtubeReady = true;
-
-                        if (currentMode !== "youtube") {
-                            youtubePlayer.pauseVideo();
-                        }
-
-                        updatePlayerControls();
-
-                    },
-
-                    onError: function () {
-
-                        youtubeReady = false;
-
-                        updatePlayerControls();
-
-                    }
-
-                }
-            }
-        );
-
-    }
-
-    if (window.YT && window.YT.Player) {
-
-        connectYouTubeAPI();
-
-    } else {
-
-        window.onYouTubeIframeAPIReady = connectYouTubeAPI;
-
-        const apiScript = document.createElement("script");
-
-        apiScript.src = "https://www.youtube.com/iframe_api";
-        apiScript.async = true;
-
-        document.head.appendChild(apiScript);
-
-    }
-
-    updatePlayerControls();
-
-}
-
-try {
-
-    initializePlaylistPlayer();
-
-} catch (error) {
-
-    console.warn("SoundGate: Player", error);
-
-}
-
-restoreActiveButton();
-
-/* =====================================================
-   R.M.B. – DREIDIMENSIONALER DIAMANT
-   ===================================================== */
-
-const diamondStage = document.getElementById("diamond-stage");
-const diamondCanvas = document.getElementById("diamond-3d");
-const diamondSparkle = document.getElementById("diamond-sparkle");
-const diamondRotor = document.getElementById("diamond-rotor");
-
-let diamondContext = null;
-let diamondReady = false;
-
-const diamondVertices = [];
-const diamondFaces = [];
-
-const TAU = Math.PI * 2;
-
-const vec = (x, y, z) => ({ x, y, z });
-
-const sub = (a, b) =>
-    vec(a.x-b.x, a.y-b.y, a.z-b.z);
-
-const mul = (a, s) =>
-    vec(a.x*s, a.y*s, a.z*s);
-
-const dot3 = (a, b) =>
-    a.x*b.x + a.y*b.y + a.z*b.z;
-
-const cross3 = (a, b) =>
-    vec(
-        a.y*b.z-a.z*b.y,
-        a.z*b.x-a.x*b.z,
-        a.x*b.y-a.y*b.x
-    );
-
-const unit = a =>
-    mul(a, 1/(Math.hypot(a.x, a.y, a.z)||1));
-
-const mean = a =>
-    mul(
-        a.reduce(
-            (s,v) => vec(s.x+v.x, s.y+v.y, s.z+v.z),
-            vec(0,0,0)
-        ),
-        1/a.length
-    );
-
-/* =====================================================
-   BRILLANT – RÄUMLICHE FACETTENGEOMETRIE
-   ===================================================== */
-
-function gemRing(n, r, y, offset = 0) {
-
-    return Array.from({length:n}, (_,i) => {
-
-        const a = i * TAU / n + offset;
-
-        return diamondVertices.push(
-            vec(
-                r * Math.cos(a),
-                y,
-                r * Math.sin(a)
-            )
-        ) - 1;
-
-    });
-
-}
-
-function gemFace(indices, section) {
-
-    const v = indices.map(i => diamondVertices[i]);
-    const c = mean(v);
-
-    let n = unit(
-        cross3(
-            sub(v[1],v[0]),
-            sub(v[2],v[0])
-        )
-    );
-
-    if (dot3(n,c) < 0) {
-
-        indices = indices.slice().reverse();
-
-        n = mul(n,-1);
-
-    }
-
-    diamondFaces.push({
-        indices,
-        section,
-        normal: n,
-        center: c,
-        seed: diamondFaces.length * 2.399963
-    });
-
-}
-
-function createDiamondGeometry() {
-
-    diamondVertices.length = 0;
-    diamondFaces.length = 0;
-
-    const t = gemRing(8, 0.55, 0.37, Math.PI/8);
-    const s = gemRing(8, 0.78, 0.19, 0);
-    const g = gemRing(16, 1, 0, 0);
-    const lower = gemRing(16, 0.995, -0.035, 0);
-    const p = gemRing(8, 0.59, -0.41, Math.PI/8);
-
-    const tip = diamondVertices.push(
-        vec(0,-0.96,0)
-    ) - 1;
-
-    gemFace(t, "table");
-
-    for (let i=0; i<8; i++) {
-
-        const j = (i+1)%8;
-        const k = (i+7)%8;
-        const a = i*2;
-        const b = (a+1)%16;
-        const c = (a+2)%16;
-
-        gemFace([t[k],t[i],s[i]], "crown");
-        gemFace([t[i],s[i],g[b]], "crown");
-        gemFace([t[i],g[b],s[j]], "crown");
-        gemFace([s[i],g[a],g[b]], "crown");
-        gemFace([s[j],g[b],g[c]], "crown");
-
-        gemFace(
-            [g[a],g[b],lower[b],lower[a]],
-            "girdle"
-        );
-
-        gemFace(
-            [g[b],g[c],lower[c],lower[b]],
-            "girdle"
-        );
-
-        gemFace([lower[a],lower[b],p[i]], "pavilion");
-        gemFace([lower[b],lower[c],p[i]], "pavilion");
-        gemFace([lower[a],p[i],p[k]], "pavilion");
-        gemFace([p[k],p[i],tip], "pavilion");
-
-    }
-
-}
-
-/* =====================================================
-   360-GRAD-ROTATION
-   ===================================================== */
-
-function gemRotate(v, a) {
-
-    const x = v.x*Math.cos(a) + v.z*Math.sin(a);
-    const z = -v.x*Math.sin(a) + v.z*Math.cos(a);
-
-    const tilt = -0.18;
-
-    return vec(
-        x,
-        v.y*Math.cos(tilt)-z*Math.sin(tilt),
-        v.y*Math.sin(tilt)+z*Math.cos(tilt)
-    );
-
-}
-
-function gemProject(v, w, h) {
-
-    const scale = Math.min(w/2.5,h/1.76);
-    const f = 5.8/(5.8-v.z);
-
-    return {
-        x: w*0.5+v.x*scale*f,
-        y: h*0.43-v.y*scale*f,
-        z: v.z
-    };
-
-}
-
-/* =====================================================
-   DIAMANT – LICHTREFLEXIONEN
-   ===================================================== */
-
-const gemLights = [
-
-    unit(vec(-0.8, 0.72, 0.95)),
-    unit(vec(0.9, 0.35, 0.85)),
-    unit(vec(0.1, -0.8, 0.9)),
-    unit(vec(-0.2, 0.95, -0.55))
-
-];
-
-function gemMaterial(n, face) {
-
-    const v = unit(
-        vec(
-            -face.center.x*0.08,
-            -face.center.y*0.08,
-            1
-        )
-    );
-
-    const fresnel = Math.pow(
-        1-Math.max(0,dot3(n,v)),
-        2.5
-    );
-
-    const reflected = sub(
-        mul(n,2*dot3(n,v)),
-        v
-    );
-
-    const wide = gemLights.map(
-        l => Math.pow(Math.max(0,dot3(reflected,l)),5)
-    );
-
-    const glint = gemLights.map(
-        l => Math.pow(Math.max(0,dot3(reflected,l)),42)
-    );
-
-    const energy = Math.min(
-        1,
-        wide.reduce((a,b)=>a+b,0)
-    );
-
-    const shine = Math.max(...glint);
-
-    const belt = face.section === "girdle" ? 45 : 0;
-
-    const variation = 0.5+0.5*Math.sin(face.seed);
-
-    const purple = face.section === "pavilion"
-        ? wide[1]*0.55+fresnel*0.14
-        : wide[1]*0.13;
-
-    const r = clamp(
-        7+belt+variation*22+energy*146+purple*82+shine*90,
-        0,255
-    );
-
-    const g = clamp(
-        21+belt+variation*28+energy*174+wide[0]*22+shine*75-purple*35,
-        0,255
-    );
-
-    const b = clamp(
-        47+belt+variation*40+energy*173+purple*53+shine*65,
-        0,255
-    );
-
-    return {r,g,b,shine,energy,fresnel};
-
-}
-
-function gemRGB(c, factor=1, add=0) {
-
-    return `rgb(${Math.round(clamp(c.r*factor+add,0,255))},${Math.round(clamp(c.g*factor+add,0,255))},${Math.round(clamp(c.b*factor+add,0,255))})`;
-
-}
-
-/* =====================================================
-   DIAMANT – FUNKELN AUF DEN FACETTEN
-   ===================================================== */
-
-function gemStar(ctx, point, power, size) {
-
-    if (power < 0.025) return;
-
-    const x = point.x;
-    const y = point.y;
-
-    ctx.save();
-
-    ctx.globalCompositeOperation = "screen";
-    ctx.globalAlpha = clamp(power,0,1);
-
-    const glow = ctx.createRadialGradient(
-        x,y,0,
-        x,y,size*0.85
-    );
-
-    glow.addColorStop(0,"rgba(255,255,255,1)");
-    glow.addColorStop(0.17,"rgba(208,246,255,0.9)");
-    glow.addColorStop(0.42,"rgba(80,175,255,0.34)");
-    glow.addColorStop(1,"rgba(60,125,255,0)");
-
-    ctx.fillStyle = glow;
-
-    ctx.fillRect(
-        x-size,
-        y-size,
-        size*2,
-        size*2
-    );
-
-    for (const [angle,length] of [
-        [0,1],
-        [Math.PI/2,0.67],
-        [Math.PI/4,0.27],
-        [-Math.PI/4,0.27]
-    ]) {
-
-        const dx = Math.cos(angle)*size*length;
-        const dy = Math.sin(angle)*size*length;
-
-        const line = ctx.createLinearGradient(
-            x-dx,y-dy,
-            x+dx,y+dy
-        );
-
-        line.addColorStop(0,"rgba(150,210,255,0)");
-        line.addColorStop(0.5,"rgba(255,255,255,1)");
-        line.addColorStop(1,"rgba(150,210,255,0)");
-
-        ctx.strokeStyle = line;
-        ctx.lineWidth = Math.max(0.65,size*0.045);
-
-        ctx.beginPath();
-        ctx.moveTo(x-dx,y-dy);
-        ctx.lineTo(x+dx,y+dy);
-        ctx.stroke();
-
-    }
-
-    ctx.restore();
-
-}
-
-/* =====================================================
-   DIAMANT – 3D-RENDERING
-   ===================================================== */
-
-function renderDiamond(time) {
-
-    if (!diamondReady || !diamondContext) return;
-
-    const ctx = diamondContext;
-    const w = diamondCanvas.width;
-    const h = diamondCanvas.height;
-
-    if (w<2 || h<2) return;
-
-    const angle = time*TAU/18;
-
-    const v = diamondVertices.map(
-        p => gemRotate(p,angle)
-    );
-
-    const pr = v.map(
-        p => gemProject(p,w,h)
-    );
-
-    const faces = [];
-
-    for (const f of diamondFaces) {
-
-        const normal = gemRotate(f.normal,angle);
-        const center = gemRotate(f.center,angle);
-
-        if (
-            dot3(
-                normal,
-                sub(vec(0,0,5.8),center)
-            ) <= 0
-        ) continue;
-
-        const material = gemMaterial(
-            normal,
-            {...f,center}
-        );
-
-        faces.push({
-            f,
-            normal,
-            center,
-            material,
-            depth:center.z
-        });
-
-    }
-
-    faces.sort((a,b)=>a.depth-b.depth);
-
-    ctx.clearRect(0,0,w,h);
-
-    for (const face of faces) {
-
-        const points = face.f.indices.map(i=>pr[i]);
-        const c = face.material;
-
-        ctx.beginPath();
-
-        ctx.moveTo(points[0].x,points[0].y);
-
-        points.slice(1).forEach(
-            p=>ctx.lineTo(p.x,p.y)
-        );
-
-        ctx.closePath();
-
-        const a = points[0];
-        const b = points[Math.floor(points.length/2)];
-
-        const grad = ctx.createLinearGradient(
-            a.x,a.y,b.x,b.y
-        );
-
-        grad.addColorStop(0,gemRGB(c,1.35,12));
-        grad.addColorStop(0.53,gemRGB(c,0.53));
-        grad.addColorStop(1,gemRGB(c,1.15,26));
-
-        ctx.fillStyle = grad;
-        ctx.fill();
-
-        ctx.lineWidth = Math.max(0.55,h*0.0045);
-
-        ctx.strokeStyle =
-            `rgba(190,229,255,${0.17+c.energy*0.41+c.shine*0.36})`;
-
-        ctx.stroke();
-
-    }
-
-    for (const face of faces) {
-
-        const c = face.material;
-
-        if (face.f.section === "girdle") continue;
-
-        const pulse =
-            0.72+0.28*Math.sin(time*1.35+face.f.seed);
-
-        const power = Math.pow(c.shine,0.72)*pulse;
-
-        if (power > 0.055) {
-
-            gemStar(
-                ctx,
-                gemProject(face.center,w,h),
-                power,
-                Math.min(w,h)*(0.13+0.10*power)
-            );
-
+        #diamond-rotor {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            inset: 0;
+            transform: none !important;
+            animation: none !important;
+            visibility: visible;
         }
 
-    }
-
-}
-
-function resizeDiamond() {
-
-    if (!diamondCanvas || diamondCanvas.hidden) return;
-
-    const b = diamondCanvas.getBoundingClientRect();
-
-    const ratio = Math.min(
-        window.devicePixelRatio || 1,
-        2.5
-    );
-
-    diamondCanvas.width = Math.max(
-        2,
-        Math.round(b.width*ratio)
-    );
-
-    diamondCanvas.height = Math.max(
-        2,
-        Math.round(b.height*ratio)
-    );
-
-}
-
-function initializeDiamond() {
-
-    if (
-        !diamondStage ||
-        !diamondCanvas ||
-        reducedMotion.matches
-    ) return;
-
-    if (diamondRotor) {
-
-        diamondRotor.style.setProperty(
-            "animation","none","important"
-        );
-
-        diamondRotor.style.setProperty(
-            "transform","none","important"
-        );
-
-    }
-
-    if (diamondSparkle) {
-
-        diamondSparkle.style.setProperty(
-            "display","none","important"
-        );
-
-    }
-
-    try {
-
-        diamondContext = diamondCanvas.getContext(
-            "2d",
-            {alpha:true}
-        );
-
-        if (!diamondContext) {
-            throw new Error("Canvas nicht verfügbar");
+        #rmb-diamond {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(
+                0 0 4px rgba(100, 203, 255, .36)
+            );
         }
 
-        createDiamondGeometry();
-
-        diamondCanvas.hidden = false;
-
-        resizeDiamond();
-
-        diamondReady = true;
-
-        renderDiamond(0);
-
-        diamondStage.classList.add("has-3d");
-
-        if (diamondSparkle) {
-            diamondSparkle.classList.add("is-dynamic");
+        #rmb-logo,
+        .rmb-wordmark {
+            height: auto;
+            width: 100%;
+            margin-top: -2.3%;
         }
 
-    } catch (error) {
-
-        diamondReady = false;
-        diamondCanvas.hidden = true;
-
-        diamondStage.classList.remove("has-3d");
-
-        console.warn(
-            "SoundGate: statischer Diamant.",
-            error
-        );
-
-    }
-
-}
-
-/* =====================================================
-   MAIN – BEWEGTE WASSEROBERFLÄCHE
-   ===================================================== */
-
-const riverLayer = document.getElementById("river-layer");
-const riverImage = document.getElementById("river-image");
-const riverCanvas = document.getElementById("river-surface");
-
-const waterSettings = {
-
-    waveAmplitude: 12.0,
-    waveSpeed: 3.1,
-    waveFrequency: 0.12,
-
-    secondaryAmplitude: 4.0,
-    flowSpeed: 2.2,
-
-    maximumWidth: 1200,
-    maximumHeight: 420,
-
-    reflectionStrength: 0.65
-
-};
-
-let riverContext = null;
-let waterReady = false;
-let waterBuffer = null;
-let waterBufferContext = null;
-
-const waterPadding = 24;
-
-function initializeWater() {
-
-    if (
-        !riverLayer ||
-        !riverImage ||
-        !riverCanvas ||
-        !riverImage.naturalWidth ||
-        reducedMotion.matches
-    ) return;
-
-    try {
-
-        riverContext = riverCanvas.getContext(
-            "2d",
-            {alpha:true}
-        );
-
-        if (!riverContext) return;
-
-        waterBuffer = document.createElement("canvas");
-
-        waterBufferContext = waterBuffer.getContext(
-            "2d",
-            {alpha:true}
-        );
-
-        if (!waterBufferContext) return;
-
-        riverCanvas.hidden = false;
-
-        resizeWater();
-
-        riverLayer.classList.add("has-water-animation");
-
-        waterReady = true;
-
-    } catch (error) {
-
-        waterReady = false;
-
-        riverCanvas.hidden = true;
-
-        riverLayer.classList.remove("has-water-animation");
-
-        console.warn(
-            "SoundGate: Wasseranimation nicht verfügbar.",
-            error
-        );
-
-    }
-
-}
-
-function resizeWater() {
-
-    if (
-        !waterBuffer ||
-        !waterBufferContext ||
-        !riverImage.naturalWidth
-    ) return;
-
-    const layerBounds = riverLayer.getBoundingClientRect();
-    const imageBounds = riverImage.getBoundingClientRect();
-
-    if (
-        layerBounds.width <= 0 ||
-        layerBounds.height <= 0
-    ) return;
-
-    const ratio = Math.min(
-
-        window.devicePixelRatio || 1,
-
-        1.5,
-
-        waterSettings.maximumWidth/layerBounds.width,
-
-        waterSettings.maximumHeight/layerBounds.height
-
-    );
-
-    const width = Math.max(
-        1,
-        Math.round(layerBounds.width*ratio)
-    );
-
-    const height = Math.max(
-        1,
-        Math.round(layerBounds.height*ratio)
-    );
-
-    riverCanvas.width = width;
-    riverCanvas.height = height;
-
-    waterBuffer.width = width+waterPadding*2;
-    waterBuffer.height = height;
-
-    waterBufferContext.clearRect(
-        0,0,
-        waterBuffer.width,
-        waterBuffer.height
-    );
-
-    const imageX =
-        (imageBounds.left-layerBounds.left)*ratio+waterPadding;
-
-    const imageY =
-        (imageBounds.top-layerBounds.top)*ratio;
-
-    waterBufferContext.drawImage(
-
-        riverImage,
-
-        imageX,
-        imageY,
-
-        imageBounds.width*ratio,
-        imageBounds.height*ratio
-
-    );
-
-    waterBufferContext.drawImage(
-
-        waterBuffer,
-
-        waterPadding,0,
-        1,height,
-
-        0,0,
-        waterPadding,height
-
-    );
-
-    waterBufferContext.drawImage(
-
-        waterBuffer,
-
-        waterPadding+width-1,0,
-        1,height,
-
-        waterPadding+width,0,
-        waterPadding,height
-
-    );
-
-}
-
-/* =====================================================
-   MAIN – STRÖMUNGSWELLEN UND REFLEXIONEN
-   ===================================================== */
-
-function renderWater(time) {
-
-    if (
-        !waterReady ||
-        !riverContext ||
-        !waterBuffer
-    ) return;
-
-    const ctx = riverContext;
-
-    const width = riverCanvas.width;
-    const height = riverCanvas.height;
-
-    ctx.clearRect(0,0,width,height);
-
-    const bandHeight = Math.max(
-        1,
-        Math.round(height/160)
-    );
-
-    for (let y=0; y<height; y+=bandHeight) {
-
-        const depth = y/Math.max(1,height);
-
-        const amplitude =
-            waterSettings.waveAmplitude*
-            (0.52+depth*0.48);
-
-        const primaryWave = Math.sin(
-
-            y*waterSettings.waveFrequency-
-            time*waterSettings.waveSpeed
-
-        )*amplitude;
-
-        const secondaryWave = Math.sin(
-
-            y*0.39-
-            time*waterSettings.flowSpeed+
-            depth*3
-
-        )*waterSettings.secondaryAmplitude;
-
-        const displacement =
-            primaryWave+secondaryWave;
-
-        const sourceY = clamp(
-
-            y+
-            Math.sin(y*0.21-time*1.45)*
-            (0.25+depth*0.75)*2.7,
-
-            0,
-
-            Math.max(0,height-bandHeight)
-
-        );
-
-        const actualHeight = Math.min(
-            bandHeight,
-            height-y
-        );
-
-        ctx.drawImage(
-
-            waterBuffer,
-
-            waterPadding+displacement,
-            sourceY,
-            width,
-            actualHeight,
-
-            0,
-            y,
-            width,
-            actualHeight
-
-        );
-
-    }
-
-    ctx.save();
-
-    ctx.globalCompositeOperation = "screen";
-
-    const lineCount = Math.max(
-        9,
-        Math.round(height/8)
-    );
-
-    for (let i=0; i<lineCount; i++) {
-
-        const baseDepth = (i+1)/(lineCount+1);
-
-        const depth = Math.pow(baseDepth,1.35);
-
-        const y =
-            depth*height+
-            Math.sin(time*0.7+i*0.8)*
-            (0.5+depth*1.7);
-
-        const brightness =
-
-            (0.5+Math.sin(time*2.0+i*1.73)*0.5)*
-
-            waterSettings.reflectionStrength*
-
-            (0.3+depth*0.7);
-
-        const sectionWidth =
-            width*(0.10+depth*0.18);
-
-        const x =
-            ((i*0.271+time*0.075)%1)*width;
-
-        const gradient = ctx.createLinearGradient(
-
-            x-sectionWidth/2,
-            y,
-
-            x+sectionWidth/2,
-            y
-
-        );
-
-        gradient.addColorStop(
-            0,"rgba(75,149,255,0)"
-        );
-
-        gradient.addColorStop(
-            0.5,`rgba(148,205,255,${brightness})`
-        );
-
-        gradient.addColorStop(
-            1,"rgba(75,149,255,0)"
-        );
-
-        ctx.strokeStyle = gradient;
-
-        ctx.lineWidth = 0.9+depth*0.85;
-
-        ctx.beginPath();
-
-        ctx.moveTo(
-            x-sectionWidth/2,
-            y
-        );
-
-        ctx.quadraticCurveTo(
-
-            x,
-
-            y+Math.sin(time+i)*depth*1.4,
-
-            x+sectionWidth/2,
-
-            y
-
-        );
-
-        ctx.stroke();
-
-    }
-
-    ctx.restore();
-
-}
-
-/* =====================================================
-   GEMEINSAME ANIMATIONSSCHLEIFE
-   ===================================================== */
-
-let visualFrame = null;
-let lastVisualFrame = 0;
-let visualStartTime = 0;
-let elapsedVisualTime = 0;
-
-const targetFPS = 24;
-const frameInterval = 1000/targetFPS;
-
-function animateVisuals(timestamp) {
-
-    visualFrame = null;
-
-    if (
-        document.hidden ||
-        reducedMotion.matches
-    ) return;
-
-    if (!visualStartTime) {
-        visualStartTime = timestamp;
-    }
-
-    const elapsed =
-        elapsedVisualTime+
-        (timestamp-visualStartTime)/1000;
-
-    if (
-        timestamp-lastVisualFrame >= frameInterval
-    ) {
-
-        lastVisualFrame = timestamp;
-
-        if (diamondReady) {
-
-            try {
-
-                renderDiamond(elapsed);
-
-            } catch (error) {
-
-                diamondReady = false;
-                diamondCanvas.hidden = true;
-
-                diamondStage.classList.remove("has-3d");
-
-                console.warn("SoundGate: Diamant",error);
-
-            }
-
+        #diamond-3d,
+        #diamond-sparkle {
+            display: none !important;
         }
 
-        if (waterReady) {
-
-            try {
-
-                renderWater(elapsed);
-
-            } catch (error) {
-
-                waterReady = false;
-                riverCanvas.hidden = true;
-
-                riverLayer.classList.remove("has-water-animation");
-
-                console.warn("SoundGate: Wasser",error);
-
-            }
-
+        .sg-gem-glints {
+            position: absolute;
+            inset: 0;
+            z-index: 5;
+            pointer-events: none;
+            mix-blend-mode: screen;
+            overflow: visible;
         }
 
-    }
-
-    visualFrame = requestAnimationFrame(animateVisuals);
-
-}
-
-function startVisualAnimations() {
-
-    if (
-        visualFrame !== null ||
-        document.hidden ||
-        reducedMotion.matches
-    ) return;
-
-    visualStartTime = 0;
-    lastVisualFrame = 0;
-
-    visualFrame = requestAnimationFrame(animateVisuals);
-
-}
-
-function stopVisualAnimations() {
-
-    if (visualFrame !== null) {
-
-        cancelAnimationFrame(visualFrame);
-
-        visualFrame = null;
-
-    }
-
-    if (visualStartTime) {
-
-        elapsedVisualTime +=
-            (performance.now()-visualStartTime)/1000;
-
-    }
-
-    visualStartTime = 0;
-
-}
-
-/* =====================================================
-   FRANKFURTER SKYLINE – BÜROBELEUCHTUNG
-   ===================================================== */
-
-const skylineImage = document.getElementById("skyline-image");
-const cityCanvas = document.getElementById("city-window-lights");
-
-const cityLighting = {
-
-    singleWindowDelayMin: 1500,
-    singleWindowDelayMax: 3000,
-
-    singleWindowCountMin: 5,
-    singleWindowCountMax: 8,
-
-    singleWindowHoldTime: 6500,
-
-    floorDelayMin: 8000,
-    floorDelayMax: 15000,
-
-    floorHoldTime: 12000,
-
-    maximumChangedRatio: 0.22,
-
-    darkWindowIntensity: 1.0,
-    brightWindowIntensity: 1.0
-
-};
-
-const referenceWidth = 941;
-const referenceHeight = 1672;
-
-const canvasWidth = 1412;
-const canvasHeight = 2508;
-
-const scaleX = canvasWidth/referenceWidth;
-const scaleY = canvasHeight/referenceHeight;
-
-const skylineOffsetY = 580;
-
-let cityContext = null;
-
-let cityReady = false;
-let cityScheduled = false;
-
-let singleWindowTimer = null;
-let floorTimer = null;
-let visibilityCache = null;
-
-const windows = [];
-const floors = [];
-
-const lightColors = {
-
-    warm: [255,229,179],
-    neutral: [235,244,255],
-    cool: [185,225,255]
-
-};
-
-/* =====================================================
-   GEBÄUDEFENSTER UND BÜROETAGEN
-   ===================================================== */
-
-const floorDefinitions = [
-
-    [87,342,137,350,10,6,"warm"],
-    [87,366,137,373,10,6,"warm"],
-    [87,384,137,393,10,6,"neutral"],
-    [87,399,137,406,10,6,"cool"],
-    [87,419,137,425,10,6,"warm"],
-    [87,433,137,439,10,6,"warm"],
-    [87,449,137,455,10,6,"warm"],
-
-    [198,375,224,380,6,6,"cool"],
-    [198,387,224,391,6,6,"cool"],
-    [198,399,224,403,6,6,"neutral"],
-    [198,421,224,425,6,6,"cool"],
-    [198,436,224,440,6,6,"neutral"],
-
-    [160,340,183,335,5,5,"warm"],
-    [160,361,183,356,5,5,"warm"],
-    [160,384,183,379,5,5,"neutral"],
-
-    [250,415,291,420,8,5,"warm"],
-    [250,438,291,443,8,5,"neutral"],
-
-    [342,358,407,352,16,5,"warm"],
-    [342,369,407,363,16,5,"neutral"],
-    [342,380,407,374,16,5,"warm"],
-    [342,391,407,385,16,5,"neutral"],
-    [342,401,407,395,16,5,"cool"],
-    [342,410,407,403,16,5,"warm"],
-    [342,420,407,413,16,5,"warm"],
-    [342,435,407,429,16,5,"neutral"],
-    [342,447,397,442,13,5,"cool"],
-
-    [414,350,450,359,8,5,"warm"],
-    [414,370,450,380,8,5,"neutral"],
-    [414,391,450,401,8,5,"cool"],
-    [414,415,450,424,8,5,"warm"],
-
-    [491,403,529,411,7,4,"warm"],
-    [491,416,529,424,7,4,"warm"],
-    [491,430,529,439,7,4,"neutral"],
-    [491,445,529,454,7,4,"warm"],
-
-    [547,211,575,204,6,5,"neutral"],
-    [547,230,575,221,6,5,"warm"],
-    [547,248,575,239,6,5,"neutral"],
-    [547,274,575,265,6,5,"warm"],
-    [547,286,575,277,6,5,"warm"],
-    [547,326,575,319,6,5,"cool"],
-    [547,340,575,333,6,5,"neutral"],
-    [547,359,575,351,6,5,"warm"],
-
-    [622,280,653,290,7,5,"warm"],
-    [622,294,653,304,7,5,"neutral"],
-    [622,310,653,320,7,5,"cool"],
-    [622,344,653,355,7,5,"warm"],
-    [622,368,653,378,7,5,"neutral"],
-    [622,392,651,401,6,5,"warm"],
-
-    [694,307,738,305,8,4,"warm"],
-    [694,334,738,332,8,4,"neutral"],
-    [694,355,738,353,8,4,"cool"],
-    [694,378,738,377,8,4,"warm"],
-    [694,400,738,399,8,4,"warm"],
-    [694,417,738,416,8,4,"neutral"],
-    [694,438,738,436,8,4,"cool"],
-
-    [755,350,783,355,5,4,"neutral"],
-    [755,379,783,384,5,4,"warm"],
-    [755,411,783,416,5,4,"cool"],
-
-    [820,386,877,374,10,4,"warm"],
-    [820,411,877,399,10,4,"neutral"],
-    [821,432,875,420,10,4,"warm"],
-    [818,450,866,450,9,4,"warm"]
-
-];
-
-/* =====================================================
-   NATÜRLICHE FENSTERBELEUCHTUNG
-   ===================================================== */
-
-function luminance(r,g,b) {
-
-    return r*0.2126+g*0.7152+b*0.0722;
-
-}
-
-function analyzeWindow(pixelData) {
-
-    let visiblePixels = 0;
-    let brightPixels = 0;
-
-    for (
-        let i=0;
-        i<pixelData.data.length;
-        i+=4
-    ) {
-
-        if (pixelData.data[i+3]<200) continue;
-
-        visiblePixels++;
-
-        const light = luminance(
-
-            pixelData.data[i],
-            pixelData.data[i+1],
-            pixelData.data[i+2]
-
-        );
-
-        if (light>115) {
-            brightPixels++;
+        .sg-gem-glints[hidden] {
+            display: none;
         }
 
-    }
+        .sg-gem-glint {
+            position: absolute;
+            width: 34%;
+            aspect-ratio: 1;
+            opacity: 0;
 
-    if (!visiblePixels) return null;
+            transform: translate(-50%, -50%);
 
-    return {
+            background:
+                url("images/logo/rmb-funkeln.webp")
+                center / contain no-repeat;
 
-        valid:
-            visiblePixels>
-            pixelData.width*pixelData.height*0.85,
-
-        initiallyLit:
-            brightPixels/visiblePixels>0.15
-
-    };
-
-}
-
-function createDarkPatch(original) {
-
-    const patch = new ImageData(
-        original.width,
-        original.height
-    );
-
-    for (
-        let i=0;
-        i<original.data.length;
-        i+=4
-    ) {
-
-        const light = luminance(
-
-            original.data[i],
-            original.data[i+1],
-            original.data[i+2]
-
-        );
-
-        const strength = clamp(
-            (light-28)/85,
-            0,1
-        );
-
-        patch.data[i] = Math.round(
-            original.data[i]*0.06
-        );
-
-        patch.data[i+1] = Math.round(
-            original.data[i+1]*0.11
-        );
-
-        patch.data[i+2] = Math.round(
-            original.data[i+2]*0.19
-        );
-
-        patch.data[i+3] = Math.round(
-
-            original.data[i+3]*
-            strength*
-            cityLighting.darkWindowIntensity
-
-        );
-
-    }
-
-    return patch;
-
-}
-
-function createBrightPatch(original,color) {
-
-    const patch = new ImageData(
-        original.width,
-        original.height
-    );
-
-    const intensity = randomBetween(0.94,1);
-
-    for (let y=0; y<original.height; y++) {
-
-        for (let x=0; x<original.width; x++) {
-
-            const i =
-                (y*original.width+x)*4;
-
-            const edgeX = Math.min(
-
-                (x+0.5)/original.width,
-
-                (original.width-x-0.5)/original.width
-
-            );
-
-            const edgeY = Math.min(
-
-                (y+0.5)/original.height,
-
-                (original.height-y-0.5)/original.height
-
-            );
-
-            const feather = clamp(
-                Math.min(edgeX,edgeY)*9,
-                0,1
-            );
-
-            const originalLight = luminance(
-
-                original.data[i],
-                original.data[i+1],
-                original.data[i+2]
-
-            );
-
-            const glassMask = clamp(
-                (230-originalLight)/110,
-                0,1
-            );
-
-            const texture = clamp(
-                0.90+originalLight/650,
-                0.90,1
-            );
-
-            patch.data[i] =
-                Math.round(color[0]*texture);
-
-            patch.data[i+1] =
-                Math.round(color[1]*texture);
-
-            patch.data[i+2] =
-                Math.round(color[2]*texture);
-
-            patch.data[i+3] = Math.round(
-
-                original.data[i+3]*
-                feather*
-                glassMask*
-                intensity*
-                cityLighting.brightWindowIntensity
-
-            );
-
+            filter:
+                brightness(1.75)
+                drop-shadow(
+                    0 0 3px rgba(115, 210, 255, .9)
+                );
         }
 
-    }
+        .sg-gem-glint::before {
+            content: "";
+            position: absolute;
+            inset: 14%;
 
-    return patch;
+            background:
 
-}
+                radial-gradient(
+                    ellipse 50% 2.6% at center,
+                    #ffffff 0%,
+                    #dff6ff 20%,
+                    rgba(130, 216, 255, .45) 55%,
+                    transparent 100%
+                ),
 
-/* =====================================================
-   FENSTERPOSITIONEN ERMITTELN
-   ===================================================== */
+                radial-gradient(
+                    ellipse 2.6% 38% at center,
+                    #ffffff 0%,
+                    #dff6ff 20%,
+                    rgba(130, 216, 255, .45) 55%,
+                    transparent 100%
+                ),
 
-function prepareWindows() {
-
-    windows.length = 0;
-    floors.length = 0;
-
-    const sourceCanvas = document.createElement("canvas");
-
-    sourceCanvas.width = canvasWidth;
-    sourceCanvas.height = canvasHeight;
-
-    const sourceContext = sourceCanvas.getContext(
-
-        "2d",
-
-        {willReadFrequently:true}
-
-    );
-
-    if (!sourceContext) return;
-
-    sourceContext.drawImage(
-        skylineImage,
-        0,0,
-        canvasWidth,
-        canvasHeight
-    );
-
-    floorDefinitions.forEach(function (definition) {
-
-        const [
-            startX,
-            startY,
-            endX,
-            endY,
-            count,
-            height,
-            colorName
-        ] = definition;
-
-        const floor = [];
-
-        const spacing =
-            Math.abs(endX-startX)/
-            Math.max(1,count-1);
-
-        for (let n=0; n<count; n++) {
-
-            const position =
-                n/Math.max(1,count-1);
-
-            const centerX =
-                startX+(endX-startX)*position;
-
-            const centerY =
-                skylineOffsetY+
-                startY+
-                (endY-startY)*position;
-
-            const width =
-                Math.max(2,spacing*0.78);
-
-            const pixelWidth = Math.max(
-                2,
-                Math.round(width*scaleX)
-            );
-
-            const pixelHeight = Math.max(
-                2,
-                Math.round(height*scaleY)
-            );
-
-            const pixelX = Math.round(
-                (centerX-width/2)*scaleX
-            );
-
-            const pixelY = Math.round(
-                (centerY-height/2)*scaleY
-            );
-
-            const original = sourceContext.getImageData(
-
-                pixelX,
-                pixelY,
-                pixelWidth,
-                pixelHeight
-
-            );
-
-            const analysis = analyzeWindow(original);
-
-            if (!analysis || !analysis.valid) continue;
-
-            const item = {
-
-                x:pixelX,
-                y:pixelY,
-
-                width:pixelWidth,
-                height:pixelHeight,
-
-                initiallyLit:analysis.initiallyLit,
-                lit:analysis.initiallyLit,
-
-                changedAt:0,
-
-                darkPatch:createDarkPatch(original),
-
-                brightPatch:createBrightPatch(
-                    original,
-                    lightColors[colorName]
-                )
-
-            };
-
-            windows.push(item);
-
-            floor.push(item);
-
+                radial-gradient(
+                    circle at center,
+                    #ffffff 0%,
+                    rgba(225, 249, 255, .95) 5%,
+                    rgba(114, 207, 255, .65) 12%,
+                    transparent 30%
+                );
         }
-
-        if (floor.length>=4) {
-
-            floors.push(floor);
-
-        }
-
-    });
-
-    sourceCanvas.width = 1;
-    sourceCanvas.height = 1;
-
-}
-
-/* =====================================================
-   SICHTBARE GEBÄUDEBEREICHE
-   ===================================================== */
-
-function updateVisibilityCache() {
-
-    const bounds = cityCanvas.getBoundingClientRect();
-
-    const landscape = window.matchMedia(
-        "(orientation: landscape) and (min-width: 768px)"
-    ).matches;
-
-    const coveringElements = document.querySelectorAll(
-
-        ".navigation-button, "+
-        ".video-container, "+
-        ".social-button, "+
-        "#logo-container, "+
-        "#soundgate-brand, "+
-        ".player-toolbar, "+
-        ".soundgate-footer"
-
-    );
-
-    const coveringRects = Array.from(
-
-        coveringElements,
-
-        element=>element.getBoundingClientRect()
-
-    ).filter(
-        rect=>rect.width>0&&rect.height>0
-    );
-
-    visibilityCache = {
-
-        bounds,
-
-        landscape,
-
-        coveringRects,
-
-        viewportWidth:window.innerWidth,
-
-        viewportHeight:window.innerHeight
-
-    };
-
-}
-
-function isWindowVisible(item) {
-
-    if (!visibilityCache) {
-        updateVisibilityCache();
-    }
-
-    const {
-
-        bounds,
-        landscape,
-        coveringRects,
-        viewportWidth,
-        viewportHeight
-
-    } = visibilityCache;
-
-    const relativeX =
-        (item.x+item.width/2)/canvasWidth;
-
-    const relativeY =
-        (item.y+item.height/2)/canvasHeight;
-
-    const centerX =
-        bounds.left+relativeX*bounds.width;
-
-    const centerY =
-        bounds.top+relativeY*bounds.height;
-
-    if (
-
-        centerX<3 ||
-        centerX>viewportWidth-3 ||
-        centerY<3 ||
-        centerY>viewportHeight-3
-
-    ) return false;
-
-    if (
-
-        landscape&&
-        (relativeX<0.075||relativeX>0.925)
-
-    ) return false;
-
-    for (const rect of coveringRects) {
-
-        if (
-
-            centerX>=rect.left-3 &&
-            centerX<=rect.right+3 &&
-            centerY>=rect.top-3 &&
-            centerY<=rect.bottom+3
-
-        ) {
-
-            return false;
-
-        }
-
-    }
-
-    return true;
-
-}
-
-/* =====================================================
-   LICHTER EIN- UND AUSSCHALTEN
-   ===================================================== */
-
-function renderCityLights() {
-
-    if (!cityContext) return;
-
-    cityContext.clearRect(
-        0,0,
-        canvasWidth,
-        canvasHeight
-    );
-
-    windows.forEach(function (item) {
-
-        if (item.lit===item.initiallyLit) return;
-
-        const patch = item.lit
-            ? item.brightPatch
-            : item.darkPatch;
-
-        cityContext.putImageData(
-            patch,
-            item.x,
-            item.y
-        );
-
-    });
-
-}
-
-function chooseDistributedWindow(items,selected) {
-
-    if (!items.length) return null;
-
-    const distributed = items.filter(
-
-        item=>selected.every(function (other) {
-
-            const distance = Math.hypot(
-
-                item.x-other.x,
-                item.y-other.y
-
-            );
-
-            return distance>32;
-
-        })
-
-    );
-
-    return randomItem(
-        distributed.length ? distributed : items
-    );
-
-}
-
-function changeSingleWindows() {
-
-    if (!windows.length) return;
-
-    updateVisibilityCache();
-
-    const now = Date.now();
-
-    const visibleWindows = windows.filter(
-        isWindowVisible
-    );
-
-    const available = visibleWindows.filter(
-
-        item=>
-            now-item.changedAt>
-            cityLighting.singleWindowHoldTime
-
-    );
-
-    if (!available.length) return;
-
-    const modified = visibleWindows.filter(
-
-        item=>item.lit!==item.initiallyLit
-
-    );
-
-    const restoreMode =
-
-        modified.length>
-        visibleWindows.length*
-        cityLighting.maximumChangedRatio;
-
-    const requestedChanges = Math.floor(
-
-        randomBetween(
-
-            cityLighting.singleWindowCountMin,
-
-            cityLighting.singleWindowCountMax+1
-
-        )
-
-    );
-
-    const numberOfChanges = Math.min(
-        requestedChanges,
-        available.length
-    );
-
-    const selected = [];
-
-    for (let n=0; n<numberOfChanges; n++) {
-
-        let candidates = available.filter(
-
-            item=>!selected.includes(item)
-
-        );
-
-        if (!candidates.length) break;
-
-        const desiredState = n%2===0;
-
-        const oppositeState = candidates.filter(
-
-            item=>item.lit!==desiredState
-
-        );
-
-        if (oppositeState.length) {
-
-            candidates = oppositeState;
-
-        }
-
-        if (restoreMode) {
-
-            const restoreCandidates = candidates.filter(
-
-                item=>item.lit!==item.initiallyLit
-
-            );
-
-            if (restoreCandidates.length) {
-
-                candidates = restoreCandidates;
-
-            }
-
-        }
-
-        const item = chooseDistributedWindow(
-            candidates,
-            selected
-        );
-
-        if (!item) break;
-
-        item.lit = !item.lit;
-
-        item.changedAt = now;
-
-        selected.push(item);
-
-    }
-
-    if (selected.length) {
-
-        renderCityLights();
-
-    }
-
-}
-
-/* =====================================================
-   GANZE BÜROETAGEN
-   ===================================================== */
-
-function changeFloor() {
-
-    if (!floors.length) return;
-
-    updateVisibilityCache();
-
-    const now = Date.now();
-
-    const candidates = floors.filter(floor=>{
-
-        const visible = floor.filter(
-            isWindowVisible
-        );
-
-        const sufficientlyVisible =
-
-            visible.length>=
-            Math.max(3,Math.ceil(floor.length*0.5));
-
-        const ready = floor.every(
-
-            item=>
-                now-item.changedAt>
-                cityLighting.floorHoldTime
-
-        );
-
-        return sufficientlyVisible&&ready;
-
-    });
-
-    if (!candidates.length) return;
-
-    const floor = randomItem(candidates);
-
-    const currentlyLit = floor.filter(
-        item=>item.lit
-    ).length;
-
-    const modifiedCount = floor.filter(
-        item=>item.lit!==item.initiallyLit
-    ).length;
-
-    const restoreOriginal =
-        modifiedCount>floor.length*0.5;
-
-    const newState =
-        currentlyLit<floor.length/2;
-
-    floor.forEach(function (item) {
-
-        item.lit = restoreOriginal
-            ? item.initiallyLit
-            : newState;
-
-        item.changedAt = now;
-
-    });
-
-    renderCityLights();
-
-}
-
-/* =====================================================
-   ZEITSTEUERUNG DER GEBÄUDEBELEUCHTUNG
-   ===================================================== */
-
-function scheduleSingleWindow(firstRun=false) {
-
-    clearTimeout(singleWindowTimer);
-
-    if (document.hidden || reducedMotion.matches) return;
-
-    const delay = firstRun
-
-        ? randomBetween(800,1400)
-
-        : randomBetween(
-
-            cityLighting.singleWindowDelayMin,
-
-            cityLighting.singleWindowDelayMax
-
-        );
-
-    singleWindowTimer = setTimeout(function () {
-
-        changeSingleWindows();
-
-        scheduleSingleWindow();
-
-    },delay);
-
-}
-
-function scheduleFloor(firstRun=false) {
-
-    clearTimeout(floorTimer);
-
-    if (document.hidden || reducedMotion.matches) return;
-
-    const delay = firstRun
-
-        ? randomBetween(5000,8000)
-
-        : randomBetween(
-
-            cityLighting.floorDelayMin,
-
-            cityLighting.floorDelayMax
-
-        );
-
-    floorTimer = setTimeout(function () {
-
-        changeFloor();
-
-        scheduleFloor();
-
-    },delay);
-
-}
-
-function startCityAnimations(firstRun=false) {
-
-    if (
-
-        !cityReady ||
-        document.hidden ||
-        reducedMotion.matches
-
-    ) return;
-
-    scheduleSingleWindow(firstRun);
-
-    scheduleFloor(firstRun);
-
-}
-
-function stopCityAnimations() {
-
-    clearTimeout(singleWindowTimer);
-    clearTimeout(floorTimer);
-
-    singleWindowTimer = null;
-    floorTimer = null;
-
-}
-
-function initializeCity() {
-
-    cityScheduled = false;
-
-    if (
-
-        cityReady ||
-        !skylineImage ||
-        !cityCanvas ||
-        !skylineImage.naturalWidth ||
-        document.hidden ||
-        reducedMotion.matches
-
-    ) return;
-
-    try {
-
-        cityCanvas.width = canvasWidth;
-        cityCanvas.height = canvasHeight;
-
-        cityContext = cityCanvas.getContext(
-            "2d",
-            {alpha:true}
-        );
-
-        if (!cityContext) return;
-
-        prepareWindows();
-
-        cityReady = true;
-
-        visibilityCache = null;
-
-        renderCityLights();
-
-        startCityAnimations(true);
-
-    } catch (error) {
-
-        console.warn(
-            "SoundGate: Fensterbeleuchtung konnte nicht initialisiert werden.",
-            error
-        );
-
-    }
-
-}
-
-function scheduleCityInitialization() {
-
-    if (
-
-        cityReady ||
-        cityScheduled ||
-        document.hidden ||
-        reducedMotion.matches ||
-        !skylineImage ||
-        !skylineImage.naturalWidth
-
-    ) return;
-
-    cityScheduled = true;
-
-    window.setTimeout(function () {
-
-        if (typeof requestIdleCallback==="function") {
-
-            requestIdleCallback(
-                initializeCity,
-                {timeout:1500}
-            );
-
-        } else {
-
-            initializeCity();
-
-        }
-
-    },650);
-
-}
-
-/* =====================================================
-   AURORA BOREALIS UND BILDSCHIRMANPASSUNG
-   ===================================================== */
-
-function updateSceneLayout() {
-
-    const root = document.documentElement;
-
-    const wide = window.matchMedia(
-
-        "(orientation: landscape) and (min-width: 768px)"
-
-    ).matches;
-
-    if (wide) {
-
-        root.style.setProperty(
-            "--shoreline",
-            "88%"
-        );
-
-    } else {
-
-        root.style.removeProperty(
-            "--shoreline"
-        );
-
-    }
-
-}
-
-const sceneStyle = document.createElement("style");
-
-sceneStyle.textContent = `
-
-    #aurora-image {
-        filter:
-            brightness(1.38)
-            saturate(1.22)
-            blur(4px);
-    }
-
-    .aurora-ribbon {
-        width: clamp(70px,26vw,390px);
-    }
-
-    #aurora-left {
-        left: -2%;
-    }
-
-    #aurora-right {
-        right: -2%;
-    }
-
-    .aurora-wave-primary {
-        filter: blur(10px) brightness(1.46);
-    }
-
-    .aurora-wave-secondary {
-        filter: blur(14px) brightness(1.4);
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
 
         #aurora-image {
-            animation-name: sgAurora;
+            filter:
+                brightness(1.48)
+                saturate(1.28)
+                blur(4px);
         }
 
-        @keyframes sgAurora {
+        .aurora-ribbon {
+            width: clamp(75px, 28vw, 410px);
+        }
 
-            0% {
-                opacity: 0.46;
+        #aurora-left {
+            left: -2%;
+        }
+
+        #aurora-right {
+            right: -2%;
+        }
+
+        .aurora-wave-primary {
+            filter:
+                blur(10px)
+                brightness(1.60);
+        }
+
+        .aurora-wave-secondary {
+            filter:
+                blur(14px)
+                brightness(1.50);
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+
+            #aurora-image {
+                animation-name: sgAurora;
             }
 
-            45% {
-                opacity: 0.79;
-            }
+            @keyframes sgAurora {
 
-            75% {
-                opacity: 0.56;
-            }
+                0% {
+                    opacity: .50;
+                }
 
-            100% {
-                opacity: 0.84;
+                45% {
+                    opacity: .85;
+                }
+
+                75% {
+                    opacity: .61;
+                }
+
+                100% {
+                    opacity: .91;
+                }
+
             }
 
         }
 
-    }
+        #river-layer.has-water-animation #river-ripples {
+            opacity: .30;
+        }
 
-    #river-layer.has-water-animation #river-ripples {
+        @media (prefers-reduced-motion: reduce) {
 
-        opacity: 0.30;
+            .sg-gem-glints {
+                display: none !important;
+            }
 
-    }
+        }
 
-`;
+    `;
 
-document.head.appendChild(sceneStyle);
+    document.head.appendChild(sceneStyle);
 
-updateSceneLayout();
+    updateSceneLayout();
 
-/* =====================================================
-   ANIMATIONEN STARTEN
-   ===================================================== */
+    /* =================================================
+       ANIMATIONEN INITIALISIEREN
+       ================================================= */
 
-function initializeVisualEffects() {
+    function initializeVisualEffects() {
 
-    if (document.hidden || reducedMotion.matches) return;
+        if (
+            document.hidden ||
+            reducedMotion.matches
+        ) return;
 
-    if (!diamondReady) {
+        if (!diamondReady) {
+            initializeDiamond();
+        }
 
-        initializeDiamond();
-
-    }
-
-    if (
-
-        !waterReady &&
-        riverImage &&
-        riverImage.naturalWidth
-
-    ) {
-
-        initializeWater();
-
-    }
-
-    startVisualAnimations();
-
-    scheduleCityInitialization();
-
-}
-
-if (!document.hidden && !reducedMotion.matches) {
-
-    initializeDiamond();
-
-}
-
-requestAnimationFrame(function () {
-
-    requestAnimationFrame(function () {
-
-        window.setTimeout(
-            initializeVisualEffects,
-            250
-        );
-
-    });
-
-});
-
-if (riverImage) {
-
-    riverImage.addEventListener("load",function () {
-
-        if (!waterReady) {
-
+        if (
+            !waterReady &&
+            riverImage &&
+            riverImage.naturalWidth
+        ) {
             initializeWater();
-
         }
 
         startVisualAnimations();
 
+        scheduleCityInitialization();
+
+    }
+
+    if (
+        !document.hidden &&
+        !reducedMotion.matches
+    ) {
+        initializeDiamond();
+    }
+
+    requestAnimationFrame(function () {
+
+        requestAnimationFrame(function () {
+
+            window.setTimeout(
+                initializeVisualEffects,
+                250
+            );
+
+        });
+
     });
 
-}
+    if (riverImage) {
 
-if (skylineImage) {
+        riverImage.addEventListener("load", function () {
 
-    skylineImage.addEventListener(
-        "load",
-        scheduleCityInitialization
-    );
-
-}
-
-/* =====================================================
-   FORMATWECHSEL
-   ===================================================== */
-
-let resizeTimer = null;
-
-function handleResize() {
-
-    updateSceneLayout();
-
-    clearTimeout(resizeTimer);
-
-    visibilityCache = null;
-
-    resizeTimer = setTimeout(function () {
-
-        if (diamondReady) {
-
-            resizeDiamond();
-
-        }
-
-        if (waterReady) {
-
-            resizeWater();
-
-        }
-
-        if (
-
-            !reducedMotion.matches &&
-            !document.hidden
-
-        ) {
+            if (!waterReady) {
+                initializeWater();
+            }
 
             startVisualAnimations();
 
+        });
+
+    }
+
+    if (skylineImage) {
+
+        skylineImage.addEventListener(
+            "load",
+            scheduleCityInitialization
+        );
+
+    }
+
+    /* =================================================
+       FORMATWECHSEL
+       ================================================= */
+
+    let resizeTimer = null;
+
+    function handleResize() {
+
+        updateSceneLayout();
+
+        clearTimeout(resizeTimer);
+
+        visibilityCache = null;
+
+        resizeTimer = setTimeout(function () {
+
+            if (waterReady) {
+                resizeWater();
+            }
+
+            if (
+                !reducedMotion.matches &&
+                !document.hidden
+            ) {
+                startVisualAnimations();
+            }
+
+        }, 120);
+
+    }
+
+    window.addEventListener("resize", handleResize);
+
+    window.addEventListener(
+        "orientationchange",
+        handleResize
+    );
+
+    /* =================================================
+       ENERGIESPAREN
+       ================================================= */
+
+    document.addEventListener(
+        "visibilitychange",
+        function () {
+
+            if (document.hidden) {
+
+                stopVisualAnimations();
+                stopCityAnimations();
+
+            } else {
+
+                initializeVisualEffects();
+                startCityAnimations(true);
+
+            }
+
+        }
+    );
+
+    window.addEventListener("pagehide", function () {
+
+        stopVisualAnimations();
+        stopCityAnimations();
+
+    });
+
+    window.addEventListener("pageshow", function () {
+
+        visibilityCache = null;
+
+        initializeVisualEffects();
+
+        if (cityReady) {
+            startCityAnimations(true);
         }
 
-    },120);
+    });
 
-}
+    /* =================================================
+       REDUZIERTE BEWEGUNG
+       ================================================= */
 
-window.addEventListener(
-    "resize",
-    handleResize
-);
+    function handleReducedMotion() {
 
-window.addEventListener(
-    "orientationchange",
-    handleResize
-);
-
-/* =====================================================
-   ENERGIESPAREN BEI INAKTIVEM TAB
-   ===================================================== */
-
-document.addEventListener(
-    "visibilitychange",
-    function () {
-
-        if (document.hidden) {
+        if (reducedMotion.matches) {
 
             stopVisualAnimations();
-
             stopCityAnimations();
+
+            showStaticDiamond();
+
+            waterReady = false;
+
+            if (riverCanvas) {
+                riverCanvas.hidden = true;
+            }
+
+            if (riverLayer) {
+                riverLayer.classList.remove("has-water-animation");
+            }
+
+            windows.forEach(function (item) {
+                item.lit = item.initiallyLit;
+            });
+
+            renderCityLights();
 
         } else {
 
@@ -2767,116 +2373,18 @@ document.addEventListener(
         }
 
     }
-);
 
-window.addEventListener(
-    "pagehide",
-    function () {
+    if (reducedMotion.addEventListener) {
 
-        stopVisualAnimations();
+        reducedMotion.addEventListener(
+            "change",
+            handleReducedMotion
+        );
 
-        stopCityAnimations();
+    } else if (reducedMotion.addListener) {
 
-    }
-);
-
-window.addEventListener(
-    "pageshow",
-    function () {
-
-        visibilityCache = null;
-
-        initializeVisualEffects();
-
-        if (cityReady) {
-
-            startCityAnimations(true);
-
-        }
+        reducedMotion.addListener(handleReducedMotion);
 
     }
-);
-
-/* =====================================================
-   REDUZIERTE BEWEGUNG
-   ===================================================== */
-
-function handleReducedMotion() {
-
-    if (reducedMotion.matches) {
-
-        stopVisualAnimations();
-
-        stopCityAnimations();
-
-        diamondReady = false;
-        waterReady = false;
-
-        if (diamondCanvas) {
-
-            diamondCanvas.hidden = true;
-
-        }
-
-        if (diamondStage) {
-
-            diamondStage.classList.remove("has-3d");
-
-        }
-
-        if (diamondSparkle) {
-
-            diamondSparkle.classList.remove("is-dynamic");
-
-        }
-
-        if (riverCanvas) {
-
-            riverCanvas.hidden = true;
-
-        }
-
-        if (riverLayer) {
-
-            riverLayer.classList.remove("has-water-animation");
-
-        }
-
-        windows.forEach(function (item) {
-
-            item.lit = item.initiallyLit;
-
-        });
-
-        renderCityLights();
-
-    } else {
-
-        initializeVisualEffects();
-
-        startCityAnimations(true);
-
-    }
-
-}
-
-if (reducedMotion.addEventListener) {
-
-    reducedMotion.addEventListener(
-        "change",
-        handleReducedMotion
-    );
-
-} else if (reducedMotion.addListener) {
-
-    reducedMotion.addListener(
-        handleReducedMotion
-    );
-
-}
 
 });
-
-/* =====================================================
-   ENDE – R.M.B. SOUNDGATE
-   ===================================================== */
