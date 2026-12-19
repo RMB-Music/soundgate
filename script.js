@@ -8,21 +8,6 @@
 document.addEventListener("DOMContentLoaded", function () {
 
     /* =================================================
-       AKTUELLES JAHR
-       ================================================= */
-
-    const copyrightYear =
-        document.getElementById("copyright-year");
-
-    if (copyrightYear) {
-
-        copyrightYear.textContent =
-            new Date().getFullYear();
-
-    }
-
-
-    /* =================================================
        ALLGEMEINE EINSTELLUNGEN
        ================================================= */
 
@@ -30,27 +15,26 @@ document.addEventListener("DOMContentLoaded", function () {
         "(prefers-reduced-motion: reduce)"
     );
 
+    const copyrightYear =
+        document.getElementById("copyright-year");
+
+    if (copyrightYear) {
+        copyrightYear.textContent =
+            new Date().getFullYear();
+    }
+
     function randomBetween(min, max) {
-
         return Math.random() * (max - min) + min;
-
     }
 
     function randomItem(items) {
-
         return items[
             Math.floor(Math.random() * items.length)
         ];
-
     }
 
     function clamp(value, min, max) {
-
-        return Math.max(
-            min,
-            Math.min(max, value)
-        );
-
+        return Math.max(min, Math.min(max, value));
     }
 
 
@@ -120,7 +104,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       SOUNDGATE – PLAYLISTS
+       R.M.B. – PLAYLISTS
        ================================================= */
 
     const playlists = {
@@ -147,92 +131,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       ERGÄNZENDE FORMATIERUNG
-       ================================================= */
-
-    const additionalStyles =
-        document.createElement("style");
-
-    additionalStyles.textContent = `
-
-        #featured-release {
-
-            display: flex;
-
-            flex-direction: column;
-
-            gap: 5px;
-
-        }
-
-        #diamond-sparkle.is-dynamic > img,
-
-        #diamond-sparkle.is-dynamic::before,
-
-        #diamond-sparkle.is-dynamic::after {
-
-            animation: none;
-
-            opacity: 0;
-
-        }
-
-        #diamond-sparkle.is-dynamic
-        .diamond-reflection {
-
-            transition:
-
-                opacity 1.65s ease-in-out,
-
-                transform 1.65s ease-in-out;
-
-        }
-
-        @media (orientation: portrait) {
-
-            @supports (height: 100svh) {
-
-                .soundgate-container {
-
-                    --gate-width:
-                        min(91vw, 45svh, 520px);
-
-                    --button-height:
-                        clamp(34px, 4.9svh, 55px);
-
-                    --logo-height:
-                        clamp(65px, 10.5svh, 125px);
-
-                    --section-gap:
-                        clamp(4px, 0.75svh, 8px);
-
-                    width: var(--gate-width);
-
-                }
-
-            }
-
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-
-            #diamond-sparkle.is-dynamic
-            .diamond-reflection {
-
-                opacity: 0 !important;
-
-                transition: none !important;
-
-            }
-
-        }
-
-    `;
-
-    document.head.appendChild(additionalStyles);
-
-
-    /* =================================================
        TASTENBELEUCHTUNG
        ================================================= */
 
@@ -246,41 +144,25 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const navigationDelay = 1000;
 
-    let activeButton = null;
-
     let navigationTimer = null;
 
     let navigationPending = false;
 
-
-    /* =================================================
-       TASTEN IDENTIFIZIEREN
-       ================================================= */
-
     function getButtonKey(button) {
 
         if (button.dataset.platform) {
-
             return button.dataset.platform;
-
         }
 
         if (button.classList.contains(
             "player-playlist-link"
         )) {
-
             return "playlist";
-
         }
 
         return "official-website";
 
     }
-
-
-    /* =================================================
-       ALLE TASTEN AUSSCHALTEN
-       ================================================= */
 
     function deactivateAllButtons() {
 
@@ -290,14 +172,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         });
 
-        activeButton = null;
-
     }
-
-
-    /* =================================================
-       AUSGEWÄHLTE TASTE EINSCHALTEN
-       ================================================= */
 
     function activateButton(button, remember = true) {
 
@@ -309,8 +184,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         button.classList.add("is-active");
 
-        activeButton = button;
-
         if (remember) {
 
             try {
@@ -318,12 +191,10 @@ document.addEventListener("DOMContentLoaded", function () {
                 history.replaceState(
 
                     {
-
                         ...history.state,
 
                         soundgateActiveButton:
                             getButtonKey(button)
-
                     },
 
                     ""
@@ -343,11 +214,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
-
-    /* =================================================
-       TASTENZUSTAND WIEDERHERSTELLEN
-       ================================================= */
-
     function restoreActiveButton() {
 
         deactivateAllButtons();
@@ -366,16 +232,14 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
         if (button) {
-
             activateButton(button, false);
-
         }
 
     }
 
 
     /* =================================================
-       VERLINKUNG MIT ZEITVERZÖGERUNG
+       VERLINKUNG MIT TASTENVERZÖGERUNG
        ================================================= */
 
     function registerDelayedNavigation(button) {
@@ -383,19 +247,12 @@ document.addEventListener("DOMContentLoaded", function () {
         button.addEventListener("click", function (event) {
 
             if (
-
                 event.metaKey ||
-
                 event.ctrlKey ||
-
                 event.shiftKey ||
-
                 event.altKey
-
             ) {
-
                 return;
-
             }
 
             if (
@@ -423,7 +280,6 @@ document.addEventListener("DOMContentLoaded", function () {
             activateButton(button);
 
             navigationTimer = window.setTimeout(
-
                 function () {
 
                     if (!navigationPending) {
@@ -439,39 +295,15 @@ document.addEventListener("DOMContentLoaded", function () {
                 },
 
                 navigationDelay
-
             );
 
         });
 
     }
 
-    lightButtons.forEach(
-        registerDelayedNavigation
-    );
+    lightButtons.forEach(registerDelayedNavigation);
 
     deactivateAllButtons();
-
-
-    /* =================================================
-       RÜCKKEHR ZUM SOUNDGATE
-       ================================================= */
-
-    window.addEventListener("pageshow", function (event) {
-
-        if (event.persisted) {
-
-            clearTimeout(navigationTimer);
-
-            navigationTimer = null;
-
-            navigationPending = false;
-
-            restoreActiveButton();
-
-        }
-
-    });
 
     window.addEventListener("pagehide", function () {
 
@@ -483,9 +315,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
+    window.addEventListener("pageshow", function (event) {
+
+        if (event.persisted) {
+            restoreActiveButton();
+        }
+
+    });
+
 
     /* =================================================
-       OFFIZIELLE YOUTUBE- UND SPOTIFY-PLAYER
+       OFFIZIELLE MUSIKPLAYER
        ================================================= */
 
     function initializePlaylistPlayer() {
@@ -531,19 +371,13 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
         if (
-
-            window.location.protocol === "https:" ||
-
-            window.location.protocol === "http:"
-
+            location.protocol === "https:" ||
+            location.protocol === "http:"
         ) {
 
             youtubeParameters.set(
-
                 "origin",
-
-                window.location.origin
-
+                location.origin
             );
 
         }
@@ -627,19 +461,13 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         const youtubeButton = createControl(
-
             "YouTube",
-
             "YouTube Playlist auswählen"
-
         );
 
         const spotifyButton = createControl(
-
             "Spotify",
-
             "Spotify Playlist auswählen"
-
         );
 
         youtubeButton.classList.add(
@@ -651,19 +479,13 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
         const previousButton = createControl(
-
             "‹",
-
             "Vorheriger YouTube-Titel"
-
         );
 
         const nextButton = createControl(
-
             "›",
-
             "Nächster YouTube-Titel"
-
         );
 
         previousButton.classList.add("player-skip");
@@ -708,57 +530,37 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
         /* =============================================
-           PLAYER-TASTENBELEUCHTUNG
+           PLAYER-BELEUCHTUNG
            ============================================= */
 
         function updatePlayerControls() {
 
             youtubeButton.classList.toggle(
-
                 "is-active",
-
                 currentMode === "youtube"
-
             );
 
             spotifyButton.classList.toggle(
-
                 "is-active",
-
                 currentMode === "spotify"
-
             );
 
             youtubeButton.setAttribute(
-
                 "aria-pressed",
-
-                currentMode === "youtube"
-                    ? "true"
-                    : "false"
-
+                String(currentMode === "youtube")
             );
 
             spotifyButton.setAttribute(
-
                 "aria-pressed",
-
-                currentMode === "spotify"
-                    ? "true"
-                    : "false"
-
+                String(currentMode === "spotify")
             );
 
             previousButton.disabled =
-
                 currentMode !== "youtube" ||
-
                 !youtubeReady;
 
             nextButton.disabled =
-
                 currentMode !== "youtube" ||
-
                 !youtubeReady;
 
             playlistLink.href =
@@ -812,48 +614,31 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         youtubeButton.addEventListener(
-
             "click",
-
             function () {
 
                 switchPlayer("youtube");
 
             }
-
         );
 
         spotifyButton.addEventListener(
-
             "click",
-
             function () {
 
                 switchPlayer("spotify");
 
             }
-
         );
 
-
-        /* =============================================
-           VORHERIGER YOUTUBE-TITEL
-           ============================================= */
-
         previousButton.addEventListener(
-
             "click",
-
             function () {
 
                 if (
-
                     youtubeReady &&
-
                     youtubePlayer &&
-
                     currentMode === "youtube"
-
                 ) {
 
                     youtubePlayer.previousVideo();
@@ -861,28 +646,16 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
 
             }
-
         );
 
-
-        /* =============================================
-           NÄCHSTER YOUTUBE-TITEL
-           ============================================= */
-
         nextButton.addEventListener(
-
             "click",
-
             function () {
 
                 if (
-
                     youtubeReady &&
-
                     youtubePlayer &&
-
                     currentMode === "youtube"
-
                 ) {
 
                     youtubePlayer.nextVideo();
@@ -890,7 +663,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
 
             }
-
         );
 
 
@@ -901,23 +673,15 @@ document.addEventListener("DOMContentLoaded", function () {
         function connectYouTubeAPI() {
 
             if (
-
                 !window.YT ||
-
                 !window.YT.Player ||
-
                 youtubePlayer
-
             ) {
-
                 return;
-
             }
 
             youtubePlayer = new window.YT.Player(
-
                 "featured-video",
-
                 {
 
                     events: {
@@ -947,7 +711,6 @@ document.addEventListener("DOMContentLoaded", function () {
                     }
 
                 }
-
             );
 
         }
@@ -983,83 +746,349 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       R.M.B. DIAMANT
-       DYNAMISCHE LICHTBRECHUNG
+       DREIDIMENSIONALER R.M.B. DIAMANT
        ================================================= */
 
-    const diamondContainer =
+    const diamondStage =
+        document.getElementById("diamond-stage");
+
+    const diamondCanvas =
+        document.getElementById("diamond-3d");
+
+    const diamondSparkle =
         document.getElementById("diamond-sparkle");
 
-    let diamondTimer = null;
+    const diamondSettings = {
 
-    let diamondGeneration = 0;
+        rotationDuration: 18,
 
-    let diamondIndex = 0;
+        tilt: 0.12,
 
-    let diamondActiveIndex = -1;
+        segments: 16,
 
-    const diamondReflections = [];
+        sparkleIntensity: 1.0,
 
+        sparkleDuration: 3.2
 
-    /* =================================================
-       DIAMANTFACETTEN
-       ================================================= */
+    };
 
-    const diamondFacets = [
+    let diamondContext = null;
 
-        { x: 34.0, y: 21.0, size: 16 },
+    let diamondReady = false;
 
-        { x: 40.0, y: 12.0, size: 19 },
+    const diamondVertices = [];
 
-        { x: 46.5, y: 7.5, size: 18 },
-
-        { x: 51.0, y: 10.0, size: 21 },
-
-        { x: 56.0, y: 17.0, size: 19 },
-
-        { x: 62.0, y: 22.0, size: 20 },
-
-        { x: 67.0, y: 20.0, size: 16 },
-
-        { x: 60.0, y: 29.0, size: 18 },
-
-        { x: 55.0, y: 36.0, size: 16 },
-
-        { x: 50.5, y: 47.0, size: 17 },
-
-        { x: 46.0, y: 36.0, size: 17 },
-
-        { x: 41.0, y: 29.0, size: 18 }
-
-    ];
+    const diamondFaces = [];
 
 
     /* =================================================
-       REFLEXE VORBEREITEN
+       VEKTORBERECHNUNGEN
        ================================================= */
 
-    if (diamondContainer) {
+    function subtract(a, b) {
 
-        diamondContainer.classList.add(
-            "is-dynamic"
+        return {
+
+            x: a.x - b.x,
+
+            y: a.y - b.y,
+
+            z: a.z - b.z
+
+        };
+
+    }
+
+    function cross(a, b) {
+
+        return {
+
+            x: a.y * b.z - a.z * b.y,
+
+            y: a.z * b.x - a.x * b.z,
+
+            z: a.x * b.y - a.y * b.x
+
+        };
+
+    }
+
+    function normalize(v) {
+
+        const length =
+            Math.hypot(v.x, v.y, v.z) || 1;
+
+        return {
+
+            x: v.x / length,
+
+            y: v.y / length,
+
+            z: v.z / length
+
+        };
+
+    }
+
+    function dot(a, b) {
+
+        return (
+
+            a.x * b.x +
+
+            a.y * b.y +
+
+            a.z * b.z
+
         );
 
-        for (let i = 0; i < 2; i++) {
+    }
 
-            const reflection =
-                document.createElement("span");
 
-            reflection.className =
-                "diamond-reflection";
+    /* =================================================
+       DIAMANT – GEOMETRIE DER FACETTEN
+       ================================================= */
 
-            reflection.setAttribute(
-                "aria-hidden",
-                "true"
+    function createDiamondGeometry() {
+
+        diamondVertices.length = 0;
+
+        diamondFaces.length = 0;
+
+        const segments = diamondSettings.segments;
+
+        function createRing(radius, height, offset = 0) {
+
+            const ring = [];
+
+            for (let i = 0; i < segments; i++) {
+
+                const angle =
+
+                    i / segments *
+
+                    Math.PI * 2 +
+
+                    offset;
+
+                ring.push(diamondVertices.length);
+
+                diamondVertices.push({
+
+                    x: Math.cos(angle) * radius,
+
+                    y: height,
+
+                    z: Math.sin(angle) * radius
+
+                });
+
+            }
+
+            return ring;
+
+        }
+
+        function addFace(indices, section) {
+
+            let faceIndices = indices.slice();
+
+            const a = diamondVertices[faceIndices[0]];
+
+            const b = diamondVertices[faceIndices[1]];
+
+            const c = diamondVertices[faceIndices[2]];
+
+            let normal = normalize(
+
+                cross(
+
+                    subtract(b, a),
+
+                    subtract(c, a)
+
+                )
+
             );
 
-            diamondContainer.appendChild(reflection);
+            const center = faceIndices.reduce(
 
-            diamondReflections.push(reflection);
+                function (result, index) {
+
+                    const v = diamondVertices[index];
+
+                    result.x += v.x;
+
+                    result.y += v.y;
+
+                    result.z += v.z;
+
+                    return result;
+
+                },
+
+                { x: 0, y: 0, z: 0 }
+
+            );
+
+            center.x /= faceIndices.length;
+
+            center.y /= faceIndices.length;
+
+            center.z /= faceIndices.length;
+
+            if (dot(normal, center) < 0) {
+
+                faceIndices.reverse();
+
+                normal = {
+
+                    x: -normal.x,
+
+                    y: -normal.y,
+
+                    z: -normal.z
+
+                };
+
+            }
+
+            diamondFaces.push({
+
+                indices: faceIndices,
+
+                section,
+
+                seed: diamondFaces.length * 1.713
+
+            });
+
+        }
+
+
+        /* Oberseite des Diamanten */
+
+        const table = createRing(
+
+            0.53,
+
+            0.40,
+
+            Math.PI / segments
+
+        );
+
+
+        /* Obere Facetten */
+
+        const crown = createRing(
+
+            0.80,
+
+            0.19
+
+        );
+
+
+        /* Breiteste Kante */
+
+        const girdle = createRing(
+
+            1.0,
+
+            0.0,
+
+            Math.PI / segments
+
+        );
+
+
+        /* Untere Facetten */
+
+        const pavilion = createRing(
+
+            0.71,
+
+            -0.29
+
+        );
+
+
+        /* Diamantspitze */
+
+        const tip = diamondVertices.length;
+
+        diamondVertices.push({
+
+            x: 0,
+
+            y: -0.93,
+
+            z: 0
+
+        });
+
+        addFace(table, "table");
+
+        for (let i = 0; i < segments; i++) {
+
+            const next = (i + 1) % segments;
+
+            addFace(
+
+                [table[i], table[next], crown[next]],
+
+                "crown"
+
+            );
+
+            addFace(
+
+                [table[i], crown[next], crown[i]],
+
+                "crown"
+
+            );
+
+            addFace(
+
+                [crown[i], crown[next], girdle[next]],
+
+                "crown"
+
+            );
+
+            addFace(
+
+                [crown[i], girdle[next], girdle[i]],
+
+                "girdle"
+
+            );
+
+            addFace(
+
+                [girdle[i], girdle[next], pavilion[next]],
+
+                "pavilion"
+
+            );
+
+            addFace(
+
+                [girdle[i], pavilion[next], pavilion[i]],
+
+                "pavilion"
+
+            );
+
+            addFace(
+
+                [pavilion[i], pavilion[next], tip],
+
+                "pavilion"
+
+            );
 
         }
 
@@ -1067,302 +1096,1512 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       DIAMANTREFLEX POSITIONIEREN
+       DIAMANT – ROTATION UM DIE SENKRECHTE ACHSE
        ================================================= */
 
-    function positionDiamondReflection(
-        reflection,
-        facet
-    ) {
+    function rotateVertex(vertex, angle) {
 
-        reflection.style.setProperty(
+        const cos = Math.cos(angle);
 
-            "--reflection-x",
+        const sin = Math.sin(angle);
 
-            `${facet.x}%`
+        const x =
 
-        );
+            vertex.x * cos +
 
-        reflection.style.setProperty(
+            vertex.z * sin;
 
-            "--reflection-y",
+        const z =
 
-            `${facet.y}%`
+            -vertex.x * sin +
 
-        );
+            vertex.z * cos;
 
-        reflection.style.setProperty(
+        const tilt = diamondSettings.tilt;
 
-            "--reflection-size",
+        return {
 
-            `${facet.size}%`
+            x,
 
-        );
+            y:
 
-        reflection.style.setProperty(
+                vertex.y * Math.cos(tilt) -
 
-            "--reflection-intensity",
+                z * Math.sin(tilt),
 
-            randomBetween(0.82, 1.0).toFixed(2)
+            z:
 
-        );
+                vertex.y * Math.sin(tilt) +
+
+                z * Math.cos(tilt)
+
+        };
 
     }
 
 
     /* =================================================
-       WANDERNDE LICHTBRECHUNG
+       DIAMANT – PERSPEKTIVISCHE PROJEKTION
        ================================================= */
 
-    function changeDiamondReflection() {
+    function projectVertex(vertex, width, height) {
 
-        if (
+        const distance = 6.5;
 
-            !diamondContainer ||
+        const perspective =
 
-            !diamondReflections.length ||
+            distance /
 
-            document.hidden ||
+            (distance - vertex.z);
 
-            reducedMotion.matches
+        const scale = Math.min(
 
-        ) {
+            width / 2.55,
 
+            height / 1.68
+
+        );
+
+        return {
+
+            x:
+
+                width / 2 +
+
+                vertex.x * scale * perspective,
+
+            y:
+
+                height * 0.39 -
+
+                vertex.y * scale * perspective,
+
+            z: vertex.z
+
+        };
+
+    }
+
+
+    /* =================================================
+       DIAMANT – FACETTENFARBEN
+       ================================================= */
+
+    function getFacetColor(normal, face, time) {
+
+        const primaryLight = normalize({
+
+            x: Math.sin(time * 0.42) * 0.45,
+
+            y: 0.78,
+
+            z: 0.95
+
+        });
+
+        const secondaryLight = normalize({
+
+            x: -0.9,
+
+            y: 0.2,
+
+            z: 0.6
+
+        });
+
+        const illumination = Math.max(
+
+            0,
+
+            dot(normal, primaryLight)
+
+        );
+
+        const secondary = Math.max(
+
+            0,
+
+            dot(normal, secondaryLight)
+
+        );
+
+        const reflection = Math.pow(
+
+            Math.max(
+
+                0,
+
+                dot(
+
+                    normal,
+
+                    normalize({
+
+                        x: primaryLight.x * 0.6,
+
+                        y: primaryLight.y * 0.6,
+
+                        z: 1.15
+
+                    })
+
+                )
+
+            ),
+
+            11
+
+        );
+
+        const variation =
+
+            0.5 +
+
+            Math.sin(
+
+                face.seed +
+
+                time * 0.24
+
+            ) * 0.5;
+
+        const purple =
+
+            face.section === "pavilion"
+
+                ? 48 * variation
+
+                : 12 * variation;
+
+        const red = clamp(
+
+            12 +
+
+            illumination * 105 +
+
+            reflection * 165 +
+
+            purple,
+
+            0,
+
+            255
+
+        );
+
+        const green = clamp(
+
+            25 +
+
+            illumination * 155 +
+
+            reflection * 130 +
+
+            secondary * 28,
+
+            0,
+
+            255
+
+        );
+
+        const blue = clamp(
+
+            65 +
+
+            illumination * 170 +
+
+            reflection * 105 +
+
+            secondary * 20,
+
+            0,
+
+            255
+
+        );
+
+        return {
+
+            r: Math.round(red),
+
+            g: Math.round(green),
+
+            b: Math.round(blue),
+
+            reflection
+
+        };
+
+    }
+
+
+    /* =================================================
+       DIAMANT – INTENSIVES FUNKELN
+       ================================================= */
+
+    function drawDiamondSparkle(ctx, point, intensity, size) {
+
+        if (intensity <= 0.01) {
             return;
-
         }
 
-        const generation = diamondGeneration;
+        const strength = clamp(
 
-        const previousIndex = diamondActiveIndex;
+            intensity *
 
-        const nextIndex =
+            diamondSettings.sparkleIntensity,
 
-            previousIndex < 0
+            0,
 
-                ? 0
-
-                : (previousIndex + 1) %
-                    diamondReflections.length;
-
-        const reflection =
-            diamondReflections[nextIndex];
-
-        const facet =
-            diamondFacets[diamondIndex];
-
-        reflection.classList.remove(
-            "is-illuminated"
-        );
-
-        positionDiamondReflection(
-
-            reflection,
-
-            facet
+            1
 
         );
 
-        if (previousIndex >= 0) {
+        ctx.save();
 
-            diamondReflections[previousIndex]
-                .classList.remove("is-illuminated");
+        ctx.globalCompositeOperation = "screen";
 
+        const glow = ctx.createRadialGradient(
+
+            point.x,
+
+            point.y,
+
+            0,
+
+            point.x,
+
+            point.y,
+
+            size
+
+        );
+
+        glow.addColorStop(
+
+            0,
+
+            `rgba(255,255,255,${strength})`
+
+        );
+
+        glow.addColorStop(
+
+            0.16,
+
+            `rgba(198,239,255,${strength * 0.95})`
+
+        );
+
+        glow.addColorStop(
+
+            0.42,
+
+            `rgba(66,180,255,${strength * 0.55})`
+
+        );
+
+        glow.addColorStop(
+
+            1,
+
+            "rgba(45,115,255,0)"
+
+        );
+
+        ctx.fillStyle = glow;
+
+        ctx.fillRect(
+
+            point.x - size,
+
+            point.y - size,
+
+            size * 2,
+
+            size * 2
+
+        );
+
+
+        /* Horizontale Lichtbrechung */
+
+        const horizontalRay = ctx.createLinearGradient(
+
+            point.x - size * 1.6,
+
+            point.y,
+
+            point.x + size * 1.6,
+
+            point.y
+
+        );
+
+        horizontalRay.addColorStop(0, "transparent");
+
+        horizontalRay.addColorStop(
+
+            0.5,
+
+            `rgba(240,253,255,${strength})`
+
+        );
+
+        horizontalRay.addColorStop(1, "transparent");
+
+        ctx.strokeStyle = horizontalRay;
+
+        ctx.lineWidth = Math.max(0.7, size * 0.045);
+
+        ctx.beginPath();
+
+        ctx.moveTo(
+
+            point.x - size * 1.6,
+
+            point.y
+
+        );
+
+        ctx.lineTo(
+
+            point.x + size * 1.6,
+
+            point.y
+
+        );
+
+        ctx.stroke();
+
+
+        /* Vertikale Lichtbrechung */
+
+        const verticalRay = ctx.createLinearGradient(
+
+            point.x,
+
+            point.y - size,
+
+            point.x,
+
+            point.y + size
+
+        );
+
+        verticalRay.addColorStop(0, "transparent");
+
+        verticalRay.addColorStop(
+
+            0.5,
+
+            `rgba(255,255,255,${strength})`
+
+        );
+
+        verticalRay.addColorStop(1, "transparent");
+
+        ctx.strokeStyle = verticalRay;
+
+        ctx.beginPath();
+
+        ctx.moveTo(point.x, point.y - size);
+
+        ctx.lineTo(point.x, point.y + size);
+
+        ctx.stroke();
+
+        ctx.restore();
+
+    }
+
+
+    /* =================================================
+       DIAMANT – BILD BERECHNEN
+       ================================================= */
+
+    function renderDiamond(time) {
+
+        if (!diamondReady || !diamondContext) {
+            return;
         }
 
-        requestAnimationFrame(function () {
+        const ctx = diamondContext;
 
-            requestAnimationFrame(function () {
+        const width = diamondCanvas.width;
 
-                if (
+        const height = diamondCanvas.height;
 
-                    generation !== diamondGeneration ||
+        ctx.clearRect(
+            0,
+            0,
+            width,
+            height
+        );
 
-                    document.hidden ||
+        const angle =
 
-                    reducedMotion.matches
+            time /
 
-                ) {
+            diamondSettings.rotationDuration *
 
-                    return;
+            Math.PI * 2;
 
-                }
+        const rotated = diamondVertices.map(
 
-                reflection.classList.add(
-                    "is-illuminated"
-                );
+            vertex => rotateVertex(vertex, angle)
+
+        );
+
+        const projected = rotated.map(
+
+            vertex => projectVertex(
+
+                vertex,
+
+                width,
+
+                height
+
+            )
+
+        );
+
+        const visibleFaces = [];
+
+        diamondFaces.forEach(function (face) {
+
+            const vertices = face.indices.map(
+
+                index => rotated[index]
+
+            );
+
+            const normal = normalize(
+
+                cross(
+
+                    subtract(vertices[1], vertices[0]),
+
+                    subtract(vertices[2], vertices[0])
+
+                )
+
+            );
+
+            if (normal.z < -0.025) {
+                return;
+            }
+
+            const depth = vertices.reduce(
+
+                (sum, vertex) => sum + vertex.z,
+
+                0
+
+            ) / vertices.length;
+
+            visibleFaces.push({
+
+                face,
+
+                normal,
+
+                depth
 
             });
 
         });
 
-        diamondActiveIndex = nextIndex;
+        visibleFaces.sort(
 
-        diamondIndex =
-
-            (diamondIndex + 1) %
-
-            diamondFacets.length;
-
-        diamondTimer = window.setTimeout(
-
-            changeDiamondReflection,
-
-            randomBetween(2300, 3200)
+            (a, b) => a.depth - b.depth
 
         );
 
-    }
+        visibleFaces.forEach(function (entry) {
 
+            const points = entry.face.indices.map(
 
-    /* =================================================
-       DIAMANTANIMATION STARTEN
-       ================================================= */
+                index => projected[index]
 
-    function startDiamondAnimation() {
-
-        if (
-
-            !diamondContainer ||
-
-            diamondTimer !== null ||
-
-            document.hidden ||
-
-            reducedMotion.matches
-
-        ) {
-
-            return;
-
-        }
-
-        diamondTimer = window.setTimeout(
-
-            changeDiamondReflection,
-
-            700
-
-        );
-
-    }
-
-
-    /* =================================================
-       DIAMANTANIMATION PAUSIEREN
-       ================================================= */
-
-    function stopDiamondAnimation() {
-
-        clearTimeout(diamondTimer);
-
-        diamondTimer = null;
-
-        diamondGeneration++;
-
-        diamondActiveIndex = -1;
-
-        diamondReflections.forEach(function (reflection) {
-
-            reflection.classList.remove(
-                "is-illuminated"
             );
+
+            const color = getFacetColor(
+
+                entry.normal,
+
+                entry.face,
+
+                time
+
+            );
+
+            const gradient = ctx.createLinearGradient(
+
+                points[0].x,
+
+                points[0].y,
+
+                points[2].x,
+
+                points[2].y
+
+            );
+
+            gradient.addColorStop(
+
+                0,
+
+                `rgb(${color.r},${color.g},${color.b})`
+
+            );
+
+            gradient.addColorStop(
+
+                0.55,
+
+                `rgb(${
+                    Math.round(color.r * 0.52)
+                },${
+                    Math.round(color.g * 0.56)
+                },${
+                    Math.round(color.b * 0.68)
+                })`
+
+            );
+
+            gradient.addColorStop(
+
+                1,
+
+                `rgb(${
+                    clamp(color.r + 48, 0, 255)
+                },${
+                    clamp(color.g + 55, 0, 255)
+                },${
+                    clamp(color.b + 50, 0, 255)
+                })`
+
+            );
+
+            ctx.beginPath();
+
+            ctx.moveTo(
+
+                points[0].x,
+
+                points[0].y
+
+            );
+
+            for (let i = 1; i < points.length; i++) {
+
+                ctx.lineTo(
+
+                    points[i].x,
+
+                    points[i].y
+
+                );
+
+            }
+
+            ctx.closePath();
+
+            ctx.fillStyle = gradient;
+
+            ctx.fill();
+
+            ctx.strokeStyle =
+
+                `rgba(191,228,255,${
+                    0.30 + color.reflection * 0.50
+                })`;
+
+            ctx.lineWidth = Math.max(
+
+                0.6,
+
+                height * 0.005
+
+            );
+
+            ctx.stroke();
 
         });
 
+
+        /* =============================================
+           WANDERNDE FACETTENREFLEXE
+           ============================================= */
+
+        const sparkleTime =
+
+            time / diamondSettings.sparkleDuration;
+
+        const sparkleIndex = Math.floor(sparkleTime);
+
+        const phase = sparkleTime - sparkleIndex;
+
+        const frontPoints = projected
+
+            .filter(
+
+                (point, index) =>
+
+                    index < diamondSettings.segments * 3 &&
+
+                    point.z > 0.05
+
+            )
+
+            .sort(
+
+                (a, b) => a.x - b.x
+
+            );
+
+        if (frontPoints.length) {
+
+            const indexA =
+
+                (sparkleIndex * 3) %
+
+                frontPoints.length;
+
+            const indexB =
+
+                (indexA + 4) %
+
+                frontPoints.length;
+
+            const intensityA = Math.pow(
+
+                Math.sin(Math.PI * phase),
+
+                1.15
+
+            );
+
+            const intensityB = Math.pow(
+
+                Math.sin(
+
+                    Math.PI *
+
+                    ((phase + 0.52) % 1)
+
+                ),
+
+                1.4
+
+            ) * 0.78;
+
+            const sparkleSize =
+
+                Math.min(width, height) * 0.17;
+
+            drawDiamondSparkle(
+
+                ctx,
+
+                frontPoints[indexA],
+
+                intensityA,
+
+                sparkleSize
+
+            );
+
+            drawDiamondSparkle(
+
+                ctx,
+
+                frontPoints[indexB],
+
+                intensityB,
+
+                sparkleSize * 0.8
+
+            );
+
+        }
+
     }
 
-    startDiamondAnimation();
 
-    document.addEventListener(
-        "visibilitychange",
-        function () {
+    /* =================================================
+       DIAMANT – CANVAS INITIALISIEREN
+       ================================================= */
 
-            if (document.hidden) {
+    function initializeDiamond() {
 
-                stopDiamondAnimation();
+        if (
+            !diamondStage ||
+            !diamondCanvas ||
+            reducedMotion.matches
+        ) {
+            return;
+        }
 
-            } else {
+        try {
 
-                startDiamondAnimation();
+            diamondContext =
+                diamondCanvas.getContext("2d", {
+
+                    alpha: true
+
+                });
+
+            if (!diamondContext) {
+                return;
+            }
+
+            createDiamondGeometry();
+
+            diamondCanvas.hidden = false;
+
+            diamondStage.classList.add("has-3d");
+
+            if (diamondSparkle) {
+
+                diamondSparkle.classList.add(
+                    "is-dynamic"
+                );
+
+            }
+
+            resizeDiamond();
+
+            diamondReady = true;
+
+        } catch (error) {
+
+            diamondReady = false;
+
+            diamondCanvas.hidden = true;
+
+            diamondStage.classList.remove("has-3d");
+
+            if (diamondSparkle) {
+
+                diamondSparkle.classList.remove(
+                    "is-dynamic"
+                );
+
+            }
+
+            console.warn(
+                "SoundGate: Diamant-Ersatzdarstellung aktiv.",
+                error
+            );
+
+        }
+
+    }
+
+    function resizeDiamond() {
+
+        if (!diamondCanvas || diamondCanvas.hidden) {
+            return;
+        }
+
+        const bounds =
+            diamondCanvas.getBoundingClientRect();
+
+        const pixelRatio = Math.min(
+
+            window.devicePixelRatio || 1,
+
+            2
+
+        );
+
+        diamondCanvas.width = Math.max(
+
+            1,
+
+            Math.round(bounds.width * pixelRatio)
+
+        );
+
+        diamondCanvas.height = Math.max(
+
+            1,
+
+            Math.round(bounds.height * pixelRatio)
+
+        );
+
+    }
+
+
+    /* =================================================
+       MAIN – DYNAMISCHE WASSEROBERFLÄCHE
+       ================================================= */
+
+    const riverLayer =
+        document.getElementById("river-layer");
+
+    const riverImage =
+        document.getElementById("river-image");
+
+    const riverCanvas =
+        document.getElementById("river-surface");
+
+    const waterSettings = {
+
+        waveAmplitude: 3.8,
+
+        waveSpeed: 1.7,
+
+        waveFrequency: 0.17,
+
+        secondaryAmplitude: 1.6,
+
+        flowSpeed: 0.85,
+
+        maximumWidth: 1200,
+
+        maximumHeight: 420,
+
+        reflectionStrength: 0.27
+
+    };
+
+    let riverContext = null;
+
+    let waterReady = false;
+
+    let waterBuffer = null;
+
+    let waterBufferContext = null;
+
+    const waterPadding = 12;
+
+
+    /* =================================================
+       WASSER – ORIGINALGRAFIK VORBEREITEN
+       ================================================= */
+
+    function initializeWater() {
+
+        if (
+            !riverLayer ||
+            !riverImage ||
+            !riverCanvas ||
+            !riverImage.naturalWidth ||
+            reducedMotion.matches
+        ) {
+            return;
+        }
+
+        try {
+
+            riverContext =
+                riverCanvas.getContext("2d", {
+
+                    alpha: true
+
+                });
+
+            if (!riverContext) {
+                return;
+            }
+
+            waterBuffer =
+                document.createElement("canvas");
+
+            waterBufferContext =
+                waterBuffer.getContext("2d", {
+
+                    alpha: true
+
+                });
+
+            if (!waterBufferContext) {
+                return;
+            }
+
+            riverCanvas.hidden = false;
+
+            resizeWater();
+
+            riverLayer.classList.add(
+                "has-water-animation"
+            );
+
+            waterReady = true;
+
+        } catch (error) {
+
+            waterReady = false;
+
+            riverCanvas.hidden = true;
+
+            riverLayer.classList.remove(
+                "has-water-animation"
+            );
+
+            console.warn(
+                "SoundGate: Wasseranimation nicht verfügbar.",
+                error
+            );
+
+        }
+
+    }
+
+
+    /* =================================================
+       WASSER – BILDSCHIRMFORMAT UND BILDMASS
+       ================================================= */
+
+    function resizeWater() {
+
+        if (
+            !waterBuffer ||
+            !waterBufferContext ||
+            !riverImage.naturalWidth
+        ) {
+            return;
+        }
+
+        const layerBounds =
+            riverLayer.getBoundingClientRect();
+
+        const imageBounds =
+            riverImage.getBoundingClientRect();
+
+        if (
+            layerBounds.width <= 0 ||
+            layerBounds.height <= 0
+        ) {
+            return;
+        }
+
+        const ratio = Math.min(
+
+            window.devicePixelRatio || 1,
+
+            1.5,
+
+            waterSettings.maximumWidth /
+                layerBounds.width,
+
+            waterSettings.maximumHeight /
+                layerBounds.height
+
+        );
+
+        const width = Math.max(
+
+            1,
+
+            Math.round(layerBounds.width * ratio)
+
+        );
+
+        const height = Math.max(
+
+            1,
+
+            Math.round(layerBounds.height * ratio)
+
+        );
+
+        riverCanvas.width = width;
+
+        riverCanvas.height = height;
+
+        waterBuffer.width =
+
+            width + waterPadding * 2;
+
+        waterBuffer.height = height;
+
+        waterBufferContext.clearRect(
+
+            0,
+
+            0,
+
+            waterBuffer.width,
+
+            waterBuffer.height
+
+        );
+
+        const imageX =
+
+            (imageBounds.left - layerBounds.left) *
+
+            ratio +
+
+            waterPadding;
+
+        const imageY =
+
+            (imageBounds.top - layerBounds.top) *
+
+            ratio;
+
+        waterBufferContext.drawImage(
+
+            riverImage,
+
+            imageX,
+
+            imageY,
+
+            imageBounds.width * ratio,
+
+            imageBounds.height * ratio
+
+        );
+
+
+        /* Bildränder gegen transparente Spalten absichern */
+
+        waterBufferContext.drawImage(
+
+            waterBuffer,
+
+            waterPadding,
+
+            0,
+
+            1,
+
+            height,
+
+            0,
+
+            0,
+
+            waterPadding,
+
+            height
+
+        );
+
+        waterBufferContext.drawImage(
+
+            waterBuffer,
+
+            waterPadding + width - 1,
+
+            0,
+
+            1,
+
+            height,
+
+            waterPadding + width,
+
+            0,
+
+            waterPadding,
+
+            height
+
+        );
+
+    }
+
+
+    /* =================================================
+       MAIN – FEINE STRÖMUNGSWELLEN
+       ================================================= */
+
+    function renderWater(time) {
+
+        if (
+            !waterReady ||
+            !riverContext ||
+            !waterBuffer
+        ) {
+            return;
+        }
+
+        const ctx = riverContext;
+
+        const width = riverCanvas.width;
+
+        const height = riverCanvas.height;
+
+        ctx.clearRect(0, 0, width, height);
+
+        const bandHeight =
+
+            Math.max(1, Math.round(height / 160));
+
+        for (
+
+            let y = 0;
+
+            y < height;
+
+            y += bandHeight
+
+        ) {
+
+            const depth =
+
+                y / Math.max(1, height);
+
+            const amplitude =
+
+                waterSettings.waveAmplitude *
+
+                (0.25 + depth * 0.75);
+
+            const primaryWave = Math.sin(
+
+                y * waterSettings.waveFrequency -
+
+                time * waterSettings.waveSpeed
+
+            ) * amplitude;
+
+            const secondaryWave = Math.sin(
+
+                y * 0.39 -
+
+                time * waterSettings.flowSpeed +
+
+                depth * 3
+
+            ) * waterSettings.secondaryAmplitude;
+
+            const displacement =
+
+                primaryWave + secondaryWave;
+
+            const sourceY = clamp(
+
+                y +
+
+                Math.sin(
+
+                    y * 0.21 -
+
+                    time * 1.45
+
+                ) * depth * 1.4,
+
+                0,
+
+                Math.max(0, height - bandHeight)
+
+            );
+
+            const actualHeight = Math.min(
+
+                bandHeight,
+
+                height - y
+
+            );
+
+            ctx.drawImage(
+
+                waterBuffer,
+
+                waterPadding + displacement,
+
+                sourceY,
+
+                width,
+
+                actualHeight,
+
+                0,
+
+                y,
+
+                width,
+
+                actualHeight
+
+            );
+
+        }
+
+
+        /* =============================================
+           FEINE WELLENLICHTREFLEXE
+           ============================================= */
+
+        ctx.save();
+
+        ctx.globalCompositeOperation = "screen";
+
+        const lineCount = Math.max(
+
+            5,
+
+            Math.round(height / 8)
+
+        );
+
+        for (let i = 0; i < lineCount; i++) {
+
+            const baseDepth =
+
+                (i + 1) /
+
+                (lineCount + 1);
+
+            const depth = Math.pow(baseDepth, 1.35);
+
+            const y =
+
+                depth * height +
+
+                Math.sin(time * 0.7 + i * 0.8) *
+
+                (0.5 + depth * 1.7);
+
+            const brightness =
+
+                (
+
+                    0.5 +
+
+                    Math.sin(
+
+                        time * 1.15 +
+
+                        i * 1.73
+
+                    ) * 0.5
+
+                ) *
+
+                waterSettings.reflectionStrength *
+
+                (0.3 + depth * 0.7);
+
+            const sectionWidth =
+
+                width *
+
+                (0.10 + depth * 0.18);
+
+            const x =
+
+                (
+
+                    (i * 0.271 +
+
+                    time * 0.018) % 1
+
+                ) * width;
+
+            const gradient = ctx.createLinearGradient(
+
+                x - sectionWidth / 2,
+
+                y,
+
+                x + sectionWidth / 2,
+
+                y
+
+            );
+
+            gradient.addColorStop(
+
+                0,
+
+                "rgba(75,149,255,0)"
+
+            );
+
+            gradient.addColorStop(
+
+                0.5,
+
+                `rgba(148,205,255,${brightness})`
+
+            );
+
+            gradient.addColorStop(
+
+                1,
+
+                "rgba(75,149,255,0)"
+
+            );
+
+            ctx.strokeStyle = gradient;
+
+            ctx.lineWidth =
+
+                0.55 + depth * 0.65;
+
+            ctx.beginPath();
+
+            ctx.moveTo(
+
+                x - sectionWidth / 2,
+
+                y
+
+            );
+
+            ctx.quadraticCurveTo(
+
+                x,
+
+                y +
+
+                Math.sin(time + i) *
+
+                depth * 1.4,
+
+                x + sectionWidth / 2,
+
+                y
+
+            );
+
+            ctx.stroke();
+
+        }
+
+        ctx.restore();
+
+    }
+
+
+    /* =================================================
+       GEMEINSAME ANIMATIONSSCHLEIFE
+       ================================================= */
+
+    let visualFrame = null;
+
+    let lastVisualFrame = 0;
+
+    let visualStartTime = 0;
+
+    let elapsedVisualTime = 0;
+
+    const targetFPS = 24;
+
+    const frameInterval = 1000 / targetFPS;
+
+    function animateVisuals(timestamp) {
+
+        visualFrame = null;
+
+        if (
+            document.hidden ||
+            reducedMotion.matches
+        ) {
+            return;
+        }
+
+        if (!visualStartTime) {
+
+            visualStartTime = timestamp;
+
+        }
+
+        const elapsed =
+
+            elapsedVisualTime +
+
+            (timestamp - visualStartTime) / 1000;
+
+        if (
+            timestamp - lastVisualFrame >=
+            frameInterval
+        ) {
+
+            lastVisualFrame = timestamp;
+
+            if (diamondReady) {
+
+                renderDiamond(elapsed);
+
+            }
+
+            if (waterReady) {
+
+                renderWater(elapsed);
 
             }
 
         }
-    );
 
-    window.addEventListener(
-        "pagehide",
-        stopDiamondAnimation
-    );
+        visualFrame = requestAnimationFrame(
 
-    window.addEventListener(
-        "pageshow",
-        startDiamondAnimation
-    );
+            animateVisuals
 
-    function handleDiamondReducedMotion() {
-
-        if (reducedMotion.matches) {
-
-            stopDiamondAnimation();
-
-        } else {
-
-            startDiamondAnimation();
-
-        }
+        );
 
     }
 
-    if (reducedMotion.addEventListener) {
+    function startVisualAnimations() {
 
-        reducedMotion.addEventListener(
+        if (
+            visualFrame !== null ||
+            document.hidden ||
+            reducedMotion.matches
+        ) {
+            return;
+        }
 
-            "change",
+        visualStartTime = 0;
 
-            handleDiamondReducedMotion
+        lastVisualFrame = 0;
+
+        visualFrame = requestAnimationFrame(
+
+            animateVisuals
 
         );
 
-    } else if (reducedMotion.addListener) {
+    }
 
-        reducedMotion.addListener(
-            handleDiamondReducedMotion
-        );
+    function stopVisualAnimations() {
+
+        if (visualFrame !== null) {
+
+            cancelAnimationFrame(visualFrame);
+
+            visualFrame = null;
+
+        }
+
+        if (visualStartTime) {
+
+            elapsedVisualTime +=
+
+                (performance.now() - visualStartTime) /
+
+                1000;
+
+        }
+
+        visualStartTime = 0;
 
     }
 
 
     /* =================================================
-       FRANKFURTER SKYLINE
-       DYNAMISCHE BÜROBELEUCHTUNG
+       FRANKFURTER SKYLINE – BÜROBELEUCHTUNG
        ================================================= */
 
     const skylineImage =
         document.getElementById("skyline-image");
 
-    const canvas =
+    const cityCanvas =
         document.getElementById("city-window-lights");
-
-    if (!skylineImage || !canvas) {
-        return;
-    }
-
-    const context = canvas.getContext("2d", {
-
-        alpha: true
-
-    });
-
-    if (!context) {
-        return;
-    }
-
-
-    /* =================================================
-       EINSTELLUNGEN DER FENSTERBELEUCHTUNG
-       ================================================= */
 
     const cityLighting = {
 
@@ -1390,11 +2629,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     };
 
-
-    /* =================================================
-       REFERENZABMESSUNGEN
-       ================================================= */
-
     const referenceWidth = 941;
 
     const referenceHeight = 1672;
@@ -1403,40 +2637,27 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const canvasHeight = 2508;
 
-    const scaleX =
-        canvasWidth / referenceWidth;
+    const scaleX = canvasWidth / referenceWidth;
 
-    const scaleY =
-        canvasHeight / referenceHeight;
+    const scaleY = canvasHeight / referenceHeight;
 
     const skylineOffsetY = 580;
 
-    canvas.width = canvasWidth;
+    let cityContext = null;
 
-    canvas.height = canvasHeight;
+    let cityReady = false;
 
+    let cityScheduled = false;
 
-    /* =================================================
-       ANALYSE DER ORIGINALGRAFIK
-       ================================================= */
+    let singleWindowTimer = null;
 
-    const sourceCanvas =
-        document.createElement("canvas");
+    let floorTimer = null;
 
-    sourceCanvas.width = canvasWidth;
+    let visibilityCache = null;
 
-    sourceCanvas.height = canvasHeight;
+    const windows = [];
 
-    const sourceContext =
-        sourceCanvas.getContext("2d", {
-
-            willReadFrequently: true
-
-        });
-
-    if (!sourceContext) {
-        return;
-    }
+    const floors = [];
 
 
     /* =================================================
@@ -1455,7 +2676,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       DEFINIERTE BÜROFENSTER UND ETAGEN
+       BÜROFENSTER UND ETAGEN
        ================================================= */
 
     const floorDefinitions = [
@@ -1489,7 +2710,7 @@ document.addEventListener("DOMContentLoaded", function () {
         [250, 438, 291, 443, 8, 5, "neutral"],
 
 
-        // Mittleres großes Bürogebäude
+        // Mittleres Bürogebäude
 
         [342, 358, 407, 352, 16, 5, "warm"],
         [342, 369, 407, 363, 16, 5, "neutral"],
@@ -1518,7 +2739,7 @@ document.addEventListener("DOMContentLoaded", function () {
         [491, 445, 529, 454, 7, 4, "warm"],
 
 
-        // Commerzbank Tower – westliche Büroseite
+        // Commerzbank Tower – Westseite
 
         [547, 211, 575, 204, 6, 5, "neutral"],
         [547, 230, 575, 221, 6, 5, "warm"],
@@ -1530,7 +2751,7 @@ document.addEventListener("DOMContentLoaded", function () {
         [547, 359, 575, 351, 6, 5, "warm"],
 
 
-        // Commerzbank Tower – östliche Büroseite
+        // Commerzbank Tower – Ostseite
 
         [622, 280, 653, 290, 7, 5, "warm"],
         [622, 294, 653, 304, 7, 5, "neutral"],
@@ -1551,7 +2772,7 @@ document.addEventListener("DOMContentLoaded", function () {
         [694, 438, 738, 436, 8, 4, "cool"],
 
 
-        // Weitere östliche Bürogebäude
+        // Weitere östliche Gebäude
 
         [755, 350, 783, 355, 5, 4, "neutral"],
         [755, 379, 783, 384, 5, 4, "warm"],
@@ -1562,25 +2783,6 @@ document.addEventListener("DOMContentLoaded", function () {
         [818, 450, 866, 450, 9, 4, "warm"]
 
     ];
-
-
-    /* =================================================
-       VERWALTUNG DER FENSTER
-       ================================================= */
-
-    const windows = [];
-
-    const floors = [];
-
-    let singleWindowTimer = null;
-
-    let floorTimer = null;
-
-    let initialized = false;
-
-    let initializationScheduled = false;
-
-    let visibilityCache = null;
 
 
     /* =================================================
@@ -1618,9 +2820,7 @@ document.addEventListener("DOMContentLoaded", function () {
         ) {
 
             if (pixelData.data[i + 3] < 200) {
-
                 continue;
-
             }
 
             visiblePixels++;
@@ -1661,7 +2861,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
             initiallyLit:
 
-                brightPixels / visiblePixels > 0.15
+                brightPixels /
+
+                visiblePixels > 0.15
 
         };
 
@@ -1669,7 +2871,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       BÜROLICHT AUSSCHALTEN
+       BÜROFENSTER – LICHT AUS
        ================================================= */
 
     function createDarkPatch(original) {
@@ -1748,7 +2950,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       BÜROLICHT EINSCHALTEN
+       BÜROFENSTER – LICHT AN
        ================================================= */
 
     function createBrightPatch(original, color) {
@@ -1762,7 +2964,7 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
         const intensity =
-            randomBetween(0.94, 1.0);
+            randomBetween(0.94, 1);
 
         for (
 
@@ -1785,6 +2987,7 @@ document.addEventListener("DOMContentLoaded", function () {
             ) {
 
                 const i =
+
                     (y * original.width + x) * 4;
 
                 const edgeX = Math.min(
@@ -1792,6 +2995,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     (x + 0.5) / original.width,
 
                     (original.width - x - 0.5) /
+
                     original.width
 
                 );
@@ -1801,6 +3005,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     (y + 0.5) / original.height,
 
                     (original.height - y - 0.5) /
+
                     original.height
 
                 );
@@ -1887,7 +3092,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       BÜROFENSTER POSITIONIEREN
+       BÜROFENSTER VORBEREITEN
        ================================================= */
 
     function prepareWindows() {
@@ -1896,17 +3101,23 @@ document.addEventListener("DOMContentLoaded", function () {
 
         floors.length = 0;
 
-        sourceContext.clearRect(
+        const sourceCanvas =
+            document.createElement("canvas");
 
-            0,
+        sourceCanvas.width = canvasWidth;
 
-            0,
+        sourceCanvas.height = canvasHeight;
 
-            canvasWidth,
+        const sourceContext =
+            sourceCanvas.getContext("2d", {
 
-            canvasHeight
+                willReadFrequently: true
 
-        );
+            });
+
+        if (!sourceContext) {
+            return;
+        }
 
         sourceContext.drawImage(
 
@@ -2022,10 +3233,11 @@ document.addEventListener("DOMContentLoaded", function () {
                 const analysis =
                     analyzeWindow(original);
 
-                if (!analysis || !analysis.valid) {
-
+                if (
+                    !analysis ||
+                    !analysis.valid
+                ) {
                     continue;
-
                 }
 
                 const item = {
@@ -2039,14 +3251,17 @@ document.addEventListener("DOMContentLoaded", function () {
                     height: pixelHeight,
 
                     initiallyLit:
+
                         analysis.initiallyLit,
 
                     lit:
+
                         analysis.initiallyLit,
 
                     changedAt: 0,
 
                     darkPatch:
+
                         createDarkPatch(original),
 
                     brightPatch:
@@ -2075,17 +3290,21 @@ document.addEventListener("DOMContentLoaded", function () {
 
         });
 
+        sourceCanvas.width = 1;
+
+        sourceCanvas.height = 1;
+
     }
 
 
     /* =================================================
-       SICHTBARKEITSBERECHNUNG OPTIMIEREN
+       SICHTBARKEITSBERECHNUNG
        ================================================= */
 
     function updateVisibilityCache() {
 
         const bounds =
-            canvas.getBoundingClientRect();
+            cityCanvas.getBoundingClientRect();
 
         const landscape = window.matchMedia(
 
@@ -2104,7 +3323,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 "#logo-container, " +
 
-                ".soundgate-slogan, " +
+                "#soundgate-brand, " +
 
                 ".player-toolbar, " +
 
@@ -2141,11 +3360,6 @@ document.addEventListener("DOMContentLoaded", function () {
         };
 
     }
-
-
-    /* =================================================
-       FREIE SICHT AUF DIE SKYLINE ERMITTELN
-       ================================================= */
 
     function isWindowVisible(item) {
 
@@ -2253,29 +3467,16 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       SICHTBARKEIT BEI FORMATWECHSEL
+       FENSTERBELEUCHTUNG DARSTELLEN
        ================================================= */
 
-    window.addEventListener("resize", function () {
+    function renderCityLights() {
 
-        visibilityCache = null;
+        if (!cityContext) {
+            return;
+        }
 
-    });
-
-    window.addEventListener("orientationchange", function () {
-
-        visibilityCache = null;
-
-    });
-
-
-    /* =================================================
-       FENSTER AKTUALISIEREN
-       ================================================= */
-
-    function renderLights() {
-
-        context.clearRect(
+        cityContext.clearRect(
 
             0,
 
@@ -2301,7 +3502,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 : item.darkPatch;
 
-            context.putImageData(
+            cityContext.putImageData(
 
                 patch,
 
@@ -2374,7 +3575,9 @@ document.addEventListener("DOMContentLoaded", function () {
         const now = Date.now();
 
         const visibleWindows = windows.filter(
+
             isWindowVisible
+
         );
 
         const available = visibleWindows.filter(
@@ -2388,9 +3591,7 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
         if (!available.length) {
-
             return;
-
         }
 
         const modified = visibleWindows.filter(
@@ -2446,9 +3647,7 @@ document.addEventListener("DOMContentLoaded", function () {
             );
 
             if (!candidates.length) {
-
                 break;
-
             }
 
             const desiredState = n % 2 === 0;
@@ -2471,6 +3670,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     candidates.filter(
 
                         item =>
+
                             item.lit !== item.initiallyLit
 
                     );
@@ -2493,9 +3693,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 );
 
             if (!item) {
-
                 break;
-
             }
 
             item.lit = !item.lit;
@@ -2508,7 +3706,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (selected.length) {
 
-            renderLights();
+            renderCityLights();
 
         }
 
@@ -2516,7 +3714,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       KOMPLETTE BÜROETAGEN WECHSELN
+       GANZE BÜROETAGEN WECHSELN
        ================================================= */
 
     function changeFloor() {
@@ -2565,13 +3763,10 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
         if (!candidates.length) {
-
             return;
-
         }
 
-        const floor =
-            randomItem(candidates);
+        const floor = randomItem(candidates);
 
         const currentlyLit = floor.filter(
 
@@ -2605,13 +3800,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
         });
 
-        renderLights();
+        renderCityLights();
 
     }
 
 
     /* =================================================
-       ZEITSTEUERUNG EINZELNER BÜROS
+       ZEITSTEUERUNG DER BÜROFENSTER
        ================================================= */
 
     function scheduleSingleWindow(firstRun = false) {
@@ -2619,15 +3814,10 @@ document.addEventListener("DOMContentLoaded", function () {
         clearTimeout(singleWindowTimer);
 
         if (
-
             document.hidden ||
-
             reducedMotion.matches
-
         ) {
-
             return;
-
         }
 
         const delay = firstRun
@@ -2660,7 +3850,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       ZEITSTEUERUNG GANZER BÜROETAGEN
+       ZEITSTEUERUNG DER BÜROETAGEN
        ================================================= */
 
     function scheduleFloor(firstRun = false) {
@@ -2668,15 +3858,10 @@ document.addEventListener("DOMContentLoaded", function () {
         clearTimeout(floorTimer);
 
         if (
-
             document.hidden ||
-
             reducedMotion.matches
-
         ) {
-
             return;
-
         }
 
         const delay = firstRun
@@ -2709,23 +3894,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       ANIMATIONEN STARTEN
+       STADTANIMATION STARTEN UND PAUSIEREN
        ================================================= */
 
-    function startAnimations(firstRun = false) {
+    function startCityAnimations(firstRun = false) {
 
         if (
-
-            !initialized ||
-
+            !cityReady ||
             document.hidden ||
-
             reducedMotion.matches
-
         ) {
-
             return;
-
         }
 
         scheduleSingleWindow(firstRun);
@@ -2734,12 +3913,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
-
-    /* =================================================
-       ANIMATIONEN PAUSIEREN
-       ================================================= */
-
-    function stopAnimations() {
+    function stopCityAnimations() {
 
         clearTimeout(singleWindowTimer);
 
@@ -2753,16 +3927,20 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       SKYLINE INITIALISIEREN
+       STADTBELEUCHTUNG INITIALISIEREN
        ================================================= */
 
     function initializeCity() {
 
-        initializationScheduled = false;
+        cityScheduled = false;
 
         if (
 
-            initialized ||
+            cityReady ||
+
+            !skylineImage ||
+
+            !cityCanvas ||
 
             !skylineImage.naturalWidth ||
 
@@ -2778,15 +3956,30 @@ document.addEventListener("DOMContentLoaded", function () {
 
         try {
 
+            cityCanvas.width = canvasWidth;
+
+            cityCanvas.height = canvasHeight;
+
+            cityContext =
+                cityCanvas.getContext("2d", {
+
+                    alpha: true
+
+                });
+
+            if (!cityContext) {
+                return;
+            }
+
             prepareWindows();
 
-            initialized = true;
+            cityReady = true;
 
             visibilityCache = null;
 
-            renderLights();
+            renderCityLights();
 
-            startAnimations(true);
+            startCityAnimations(true);
 
         } catch (error) {
 
@@ -2804,22 +3997,19 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
-
-    /* =================================================
-       SKYLINE – VERZÖGERTER START NACH SEITENAUFBAU
-       ================================================= */
-
     function scheduleCityInitialization() {
 
         if (
 
-            initialized ||
+            cityReady ||
 
-            initializationScheduled ||
+            cityScheduled ||
 
             document.hidden ||
 
             reducedMotion.matches ||
+
+            !skylineImage ||
 
             !skylineImage.naturalWidth
 
@@ -2829,75 +4019,185 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
-        initializationScheduled = true;
+        cityScheduled = true;
 
-        requestAnimationFrame(function () {
+        window.setTimeout(function () {
 
-            requestAnimationFrame(function () {
+            if (typeof requestIdleCallback === "function") {
 
-                window.setTimeout(function () {
+                requestIdleCallback(
 
-                    if (
+                    initializeCity,
 
-                        typeof window.requestIdleCallback ===
-                        "function"
+                    { timeout: 1500 }
 
-                    ) {
+                );
 
-                        window.requestIdleCallback(
+            } else {
 
-                            initializeCity,
+                initializeCity();
 
-                            {
+            }
 
-                                timeout: 1500
-
-                            }
-
-                        );
-
-                    } else {
-
-                        initializeCity();
-
-                    }
-
-                }, 650);
-
-            });
-
-        });
+        }, 650);
 
     }
 
 
     /* =================================================
-       SKYLINE-BILD ÜBERPRÜFEN
+       ANIMATIONEN NACH DEM SEITENAUFBAU STARTEN
        ================================================= */
 
-    if (
+    function initializeVisualEffects() {
 
-        skylineImage.complete &&
+        if (
+            document.hidden ||
+            reducedMotion.matches
+        ) {
+            return;
+        }
 
-        skylineImage.naturalWidth
+        if (!diamondReady) {
 
-    ) {
+            initializeDiamond();
+
+        }
+
+        if (
+            !waterReady &&
+            riverImage &&
+            riverImage.naturalWidth
+        ) {
+
+            initializeWater();
+
+        }
+
+        startVisualAnimations();
 
         scheduleCityInitialization();
 
-    } else {
+    }
+
+    requestAnimationFrame(function () {
+
+        requestAnimationFrame(function () {
+
+            window.setTimeout(
+
+                initializeVisualEffects,
+
+                250
+
+            );
+
+        });
+
+    });
+
+
+    /* =================================================
+       WASSERGRAFIK VOLLSTÄNDIG GELADEN
+       ================================================= */
+
+    if (riverImage) {
+
+        riverImage.addEventListener(
+
+            "load",
+
+            function () {
+
+                if (!waterReady) {
+
+                    initializeWater();
+
+                }
+
+                startVisualAnimations();
+
+            }
+
+        );
+
+    }
+
+    if (skylineImage) {
 
         skylineImage.addEventListener(
 
             "load",
 
-            scheduleCityInitialization,
-
-            { once: true }
+            scheduleCityInitialization
 
         );
 
     }
+
+
+    /* =================================================
+       FORMATWECHSEL UND BILDSCHIRMGRÖSSE
+       ================================================= */
+
+    let resizeTimer = null;
+
+    function handleResize() {
+
+        clearTimeout(resizeTimer);
+
+        visibilityCache = null;
+
+        resizeTimer = setTimeout(
+
+            function () {
+
+                if (diamondReady) {
+
+                    resizeDiamond();
+
+                }
+
+                if (waterReady) {
+
+                    resizeWater();
+
+                }
+
+                if (
+
+                    !reducedMotion.matches &&
+
+                    !document.hidden
+
+                ) {
+
+                    startVisualAnimations();
+
+                }
+
+            },
+
+            120
+
+        );
+
+    }
+
+    window.addEventListener(
+
+        "resize",
+
+        handleResize
+
+    );
+
+    window.addEventListener(
+
+        "orientationchange",
+
+        handleResize
+
+    );
 
 
     /* =================================================
@@ -2912,19 +4212,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (document.hidden) {
 
-                stopAnimations();
+                stopVisualAnimations();
+
+                stopCityAnimations();
 
             } else {
 
-                if (!initialized) {
+                initializeVisualEffects();
 
-                    scheduleCityInitialization();
-
-                } else {
-
-                    startAnimations(true);
-
-                }
+                startCityAnimations(true);
 
             }
 
@@ -2932,16 +4228,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
     );
 
-
-    /* =================================================
-       RÜCKKEHR AUS DEM BROWSER-VERLAUF
-       ================================================= */
-
     window.addEventListener(
 
         "pagehide",
 
-        stopAnimations
+        function () {
+
+            stopVisualAnimations();
+
+            stopCityAnimations();
+
+        }
 
     );
 
@@ -2953,13 +4250,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
             visibilityCache = null;
 
-            if (!initialized) {
+            initializeVisualEffects();
 
-                scheduleCityInitialization();
+            if (cityReady) {
 
-            } else {
-
-                startAnimations(true);
+                startCityAnimations(true);
 
             }
 
@@ -2976,7 +4271,47 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (reducedMotion.matches) {
 
-            stopAnimations();
+            stopVisualAnimations();
+
+            stopCityAnimations();
+
+            diamondReady = false;
+
+            waterReady = false;
+
+            if (diamondCanvas) {
+
+                diamondCanvas.hidden = true;
+
+            }
+
+            if (diamondStage) {
+
+                diamondStage.classList.remove("has-3d");
+
+            }
+
+            if (diamondSparkle) {
+
+                diamondSparkle.classList.remove(
+                    "is-dynamic"
+                );
+
+            }
+
+            if (riverCanvas) {
+
+                riverCanvas.hidden = true;
+
+            }
+
+            if (riverLayer) {
+
+                riverLayer.classList.remove(
+                    "has-water-animation"
+                );
+
+            }
 
             windows.forEach(function (item) {
 
@@ -2984,19 +4319,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
             });
 
-            renderLights();
+            renderCityLights();
 
         } else {
 
-            if (!initialized) {
+            initializeVisualEffects();
 
-                scheduleCityInitialization();
-
-            } else {
-
-                startAnimations(true);
-
-            }
+            startCityAnimations(true);
 
         }
 
@@ -3015,7 +4344,9 @@ document.addEventListener("DOMContentLoaded", function () {
     } else if (reducedMotion.addListener) {
 
         reducedMotion.addListener(
+
             handleReducedMotion
+
         );
 
     }
