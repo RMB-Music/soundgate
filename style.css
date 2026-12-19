@@ -1085,7 +1085,7 @@ a[aria-disabled="true"] {
     z-index: 0;
 
     background-image:
-        url("images/buttons/navigation-button.png");
+        url("images/buttons/navigation-button.webp");
 
     background-repeat: no-repeat;
     background-position: center;
@@ -1607,6 +1607,7 @@ a[aria-disabled="true"] {
     *::before,
     *::after {
         animation: none !important;
+
         transition: none !important;
     }
 
