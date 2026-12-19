@@ -23,6 +23,38 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
+       ALLGEMEINE EINSTELLUNGEN
+       ================================================= */
+
+    const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    );
+
+    function randomBetween(min, max) {
+
+        return Math.random() * (max - min) + min;
+
+    }
+
+    function randomItem(items) {
+
+        return items[
+            Math.floor(Math.random() * items.length)
+        ];
+
+    }
+
+    function clamp(value, min, max) {
+
+        return Math.max(
+            min,
+            Math.min(max, value)
+        );
+
+    }
+
+
+    /* =================================================
        DIREKTE R.M.B. KÜNSTLERLINKS
        ================================================= */
 
@@ -115,7 +147,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       PLAYER-STEUERUNG – FORMATIERUNG
+       ERGÄNZENDE FORMATIERUNG
        ================================================= */
 
     const additionalStyles =
@@ -133,101 +165,26 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
-        .player-toolbar {
+        #diamond-sparkle.is-dynamic > img,
 
-            display: flex;
+        #diamond-sparkle.is-dynamic::before,
 
-            justify-content: center;
+        #diamond-sparkle.is-dynamic::after {
 
-            align-items: center;
+            animation: none;
 
-            gap: 5px;
-
-            width: 100%;
+            opacity: 0;
 
         }
 
-        .player-control {
-
-            display: inline-flex;
-
-            justify-content: center;
-
-            align-items: center;
-
-            min-height: 28px;
-
-            padding: 5px 10px;
-
-            border-radius: 6px;
-
-            border:
-                1px solid rgba(151, 190, 225, 0.35);
-
-            background:
-                rgba(9, 17, 31, 0.85);
-
-            color: #dbe8f9;
-
-            font: inherit;
-
-            font-size: 9px;
-
-            white-space: nowrap;
-
-            cursor: pointer;
-
-            touch-action: manipulation;
+        #diamond-sparkle.is-dynamic
+        .diamond-reflection {
 
             transition:
-                background 0.2s ease,
-                box-shadow 0.2s ease;
 
-        }
+                opacity 1.65s ease-in-out,
 
-        .player-control.is-active {
-
-            border-color: #57c8ff;
-
-            box-shadow:
-                0 2px 8px rgba(62, 187, 255, 0.36);
-
-            background:
-                rgba(25, 55, 85, 0.95);
-
-        }
-
-        .player-control:disabled {
-
-            opacity: 0.36;
-
-            cursor: default;
-
-        }
-
-        .player-control:focus-visible {
-
-            outline: 2px solid #45d9ff;
-
-            outline-offset: 2px;
-
-        }
-
-        .player-skip {
-
-            min-width: 32px;
-
-            padding: 2px 8px;
-
-            font-family: Arial, sans-serif;
-
-            font-size: 20px;
-
-        }
-
-        .player-playlist-link {
-
-            font-size: 9px;
+                transform 1.65s ease-in-out;
 
         }
 
@@ -257,19 +214,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
-        @media (max-width: 380px) {
+        @media (prefers-reduced-motion: reduce) {
 
-            .player-control {
+            #diamond-sparkle.is-dynamic
+            .diamond-reflection {
 
-                padding: 5px 7px;
+                opacity: 0 !important;
 
-                font-size: 8px;
-
-            }
-
-            .player-toolbar {
-
-                gap: 4px;
+                transition: none !important;
 
             }
 
@@ -431,10 +383,15 @@ document.addEventListener("DOMContentLoaded", function () {
         button.addEventListener("click", function (event) {
 
             if (
+
                 event.metaKey ||
+
                 event.ctrlKey ||
+
                 event.shiftKey ||
+
                 event.altKey
+
             ) {
 
                 return;
@@ -500,15 +457,19 @@ document.addEventListener("DOMContentLoaded", function () {
        RÜCKKEHR ZUM SOUNDGATE
        ================================================= */
 
-    window.addEventListener("pageshow", function () {
+    window.addEventListener("pageshow", function (event) {
 
-        clearTimeout(navigationTimer);
+        if (event.persisted) {
 
-        navigationTimer = null;
+            clearTimeout(navigationTimer);
 
-        navigationPending = false;
+            navigationTimer = null;
 
-        restoreActiveButton();
+            navigationPending = false;
+
+            restoreActiveButton();
+
+        }
 
     });
 
@@ -570,8 +531,11 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
         if (
+
             window.location.protocol === "https:" ||
+
             window.location.protocol === "http:"
+
         ) {
 
             youtubeParameters.set(
@@ -588,7 +552,11 @@ document.addEventListener("DOMContentLoaded", function () {
             "https://www.youtube-nocookie.com/embed/videoseries?" +
             youtubeParameters.toString();
 
-        youtubeFrame.src = youtubeEmbedURL;
+        if (youtubeFrame.src !== youtubeEmbedURL) {
+
+            youtubeFrame.src = youtubeEmbedURL;
+
+        }
 
         youtubeFrame.title =
             "R.M.B. – YouTube Playlist";
@@ -659,23 +627,43 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         const youtubeButton = createControl(
+
             "YouTube",
+
             "YouTube Playlist auswählen"
+
         );
 
         const spotifyButton = createControl(
+
             "Spotify",
+
             "Spotify Playlist auswählen"
+
+        );
+
+        youtubeButton.classList.add(
+            "player-mode-button"
+        );
+
+        spotifyButton.classList.add(
+            "player-mode-button"
         );
 
         const previousButton = createControl(
+
             "‹",
+
             "Vorheriger YouTube-Titel"
+
         );
 
         const nextButton = createControl(
+
             "›",
+
             "Nächster YouTube-Titel"
+
         );
 
         previousButton.classList.add("player-skip");
@@ -720,41 +708,57 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
         /* =============================================
-           PLAYER-TASTEN AKTUALISIEREN
+           PLAYER-TASTENBELEUCHTUNG
            ============================================= */
 
         function updatePlayerControls() {
 
             youtubeButton.classList.toggle(
+
                 "is-active",
+
                 currentMode === "youtube"
+
             );
 
             spotifyButton.classList.toggle(
+
                 "is-active",
+
                 currentMode === "spotify"
+
             );
 
             youtubeButton.setAttribute(
+
                 "aria-pressed",
+
                 currentMode === "youtube"
                     ? "true"
                     : "false"
+
             );
 
             spotifyButton.setAttribute(
+
                 "aria-pressed",
+
                 currentMode === "spotify"
                     ? "true"
                     : "false"
+
             );
 
             previousButton.disabled =
+
                 currentMode !== "youtube" ||
+
                 !youtubeReady;
 
             nextButton.disabled =
+
                 currentMode !== "youtube" ||
+
                 !youtubeReady;
 
             playlistLink.href =
@@ -774,6 +778,8 @@ document.addEventListener("DOMContentLoaded", function () {
             }
 
             currentMode = mode;
+
+            updatePlayerControls();
 
             if (mode === "spotify") {
 
@@ -803,26 +809,30 @@ document.addEventListener("DOMContentLoaded", function () {
 
             }
 
-            updatePlayerControls();
-
         }
 
         youtubeButton.addEventListener(
+
             "click",
+
             function () {
 
                 switchPlayer("youtube");
 
             }
+
         );
 
         spotifyButton.addEventListener(
+
             "click",
+
             function () {
 
                 switchPlayer("spotify");
 
             }
+
         );
 
 
@@ -831,13 +841,19 @@ document.addEventListener("DOMContentLoaded", function () {
            ============================================= */
 
         previousButton.addEventListener(
+
             "click",
+
             function () {
 
                 if (
+
                     youtubeReady &&
+
                     youtubePlayer &&
+
                     currentMode === "youtube"
+
                 ) {
 
                     youtubePlayer.previousVideo();
@@ -845,6 +861,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
 
             }
+
         );
 
 
@@ -853,13 +870,19 @@ document.addEventListener("DOMContentLoaded", function () {
            ============================================= */
 
         nextButton.addEventListener(
+
             "click",
+
             function () {
 
                 if (
+
                     youtubeReady &&
+
                     youtubePlayer &&
+
                     currentMode === "youtube"
+
                 ) {
 
                     youtubePlayer.nextVideo();
@@ -867,6 +890,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
 
             }
+
         );
 
 
@@ -877,9 +901,13 @@ document.addEventListener("DOMContentLoaded", function () {
         function connectYouTubeAPI() {
 
             if (
+
                 !window.YT ||
+
                 !window.YT.Player ||
+
                 youtubePlayer
+
             ) {
 
                 return;
@@ -955,30 +983,352 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       ZUFALLSGENERATOR
+       R.M.B. DIAMANT
+       DYNAMISCHE LICHTBRECHUNG
        ================================================= */
 
-    function randomBetween(min, max) {
+    const diamondContainer =
+        document.getElementById("diamond-sparkle");
 
-        return Math.random() * (max - min) + min;
+    let diamondTimer = null;
+
+    let diamondGeneration = 0;
+
+    let diamondIndex = 0;
+
+    let diamondActiveIndex = -1;
+
+    const diamondReflections = [];
+
+
+    /* =================================================
+       DIAMANTFACETTEN
+       ================================================= */
+
+    const diamondFacets = [
+
+        { x: 34.0, y: 21.0, size: 16 },
+
+        { x: 40.0, y: 12.0, size: 19 },
+
+        { x: 46.5, y: 7.5, size: 18 },
+
+        { x: 51.0, y: 10.0, size: 21 },
+
+        { x: 56.0, y: 17.0, size: 19 },
+
+        { x: 62.0, y: 22.0, size: 20 },
+
+        { x: 67.0, y: 20.0, size: 16 },
+
+        { x: 60.0, y: 29.0, size: 18 },
+
+        { x: 55.0, y: 36.0, size: 16 },
+
+        { x: 50.5, y: 47.0, size: 17 },
+
+        { x: 46.0, y: 36.0, size: 17 },
+
+        { x: 41.0, y: 29.0, size: 18 }
+
+    ];
+
+
+    /* =================================================
+       REFLEXE VORBEREITEN
+       ================================================= */
+
+    if (diamondContainer) {
+
+        diamondContainer.classList.add(
+            "is-dynamic"
+        );
+
+        for (let i = 0; i < 2; i++) {
+
+            const reflection =
+                document.createElement("span");
+
+            reflection.className =
+                "diamond-reflection";
+
+            reflection.setAttribute(
+                "aria-hidden",
+                "true"
+            );
+
+            diamondContainer.appendChild(reflection);
+
+            diamondReflections.push(reflection);
+
+        }
 
     }
 
-    function randomItem(items) {
 
-        return items[
+    /* =================================================
+       DIAMANTREFLEX POSITIONIEREN
+       ================================================= */
 
-            Math.floor(Math.random() * items.length)
+    function positionDiamondReflection(
+        reflection,
+        facet
+    ) {
 
-        ];
+        reflection.style.setProperty(
+
+            "--reflection-x",
+
+            `${facet.x}%`
+
+        );
+
+        reflection.style.setProperty(
+
+            "--reflection-y",
+
+            `${facet.y}%`
+
+        );
+
+        reflection.style.setProperty(
+
+            "--reflection-size",
+
+            `${facet.size}%`
+
+        );
+
+        reflection.style.setProperty(
+
+            "--reflection-intensity",
+
+            randomBetween(0.82, 1.0).toFixed(2)
+
+        );
 
     }
 
-    function clamp(value, min, max) {
 
-        return Math.max(
-            min,
-            Math.min(max, value)
+    /* =================================================
+       WANDERNDE LICHTBRECHUNG
+       ================================================= */
+
+    function changeDiamondReflection() {
+
+        if (
+
+            !diamondContainer ||
+
+            !diamondReflections.length ||
+
+            document.hidden ||
+
+            reducedMotion.matches
+
+        ) {
+
+            return;
+
+        }
+
+        const generation = diamondGeneration;
+
+        const previousIndex = diamondActiveIndex;
+
+        const nextIndex =
+
+            previousIndex < 0
+
+                ? 0
+
+                : (previousIndex + 1) %
+                    diamondReflections.length;
+
+        const reflection =
+            diamondReflections[nextIndex];
+
+        const facet =
+            diamondFacets[diamondIndex];
+
+        reflection.classList.remove(
+            "is-illuminated"
+        );
+
+        positionDiamondReflection(
+
+            reflection,
+
+            facet
+
+        );
+
+        if (previousIndex >= 0) {
+
+            diamondReflections[previousIndex]
+                .classList.remove("is-illuminated");
+
+        }
+
+        requestAnimationFrame(function () {
+
+            requestAnimationFrame(function () {
+
+                if (
+
+                    generation !== diamondGeneration ||
+
+                    document.hidden ||
+
+                    reducedMotion.matches
+
+                ) {
+
+                    return;
+
+                }
+
+                reflection.classList.add(
+                    "is-illuminated"
+                );
+
+            });
+
+        });
+
+        diamondActiveIndex = nextIndex;
+
+        diamondIndex =
+
+            (diamondIndex + 1) %
+
+            diamondFacets.length;
+
+        diamondTimer = window.setTimeout(
+
+            changeDiamondReflection,
+
+            randomBetween(2300, 3200)
+
+        );
+
+    }
+
+
+    /* =================================================
+       DIAMANTANIMATION STARTEN
+       ================================================= */
+
+    function startDiamondAnimation() {
+
+        if (
+
+            !diamondContainer ||
+
+            diamondTimer !== null ||
+
+            document.hidden ||
+
+            reducedMotion.matches
+
+        ) {
+
+            return;
+
+        }
+
+        diamondTimer = window.setTimeout(
+
+            changeDiamondReflection,
+
+            700
+
+        );
+
+    }
+
+
+    /* =================================================
+       DIAMANTANIMATION PAUSIEREN
+       ================================================= */
+
+    function stopDiamondAnimation() {
+
+        clearTimeout(diamondTimer);
+
+        diamondTimer = null;
+
+        diamondGeneration++;
+
+        diamondActiveIndex = -1;
+
+        diamondReflections.forEach(function (reflection) {
+
+            reflection.classList.remove(
+                "is-illuminated"
+            );
+
+        });
+
+    }
+
+    startDiamondAnimation();
+
+    document.addEventListener(
+        "visibilitychange",
+        function () {
+
+            if (document.hidden) {
+
+                stopDiamondAnimation();
+
+            } else {
+
+                startDiamondAnimation();
+
+            }
+
+        }
+    );
+
+    window.addEventListener(
+        "pagehide",
+        stopDiamondAnimation
+    );
+
+    window.addEventListener(
+        "pageshow",
+        startDiamondAnimation
+    );
+
+    function handleDiamondReducedMotion() {
+
+        if (reducedMotion.matches) {
+
+            stopDiamondAnimation();
+
+        } else {
+
+            startDiamondAnimation();
+
+        }
+
+    }
+
+    if (reducedMotion.addEventListener) {
+
+        reducedMotion.addEventListener(
+
+            "change",
+
+            handleDiamondReducedMotion
+
+        );
+
+    } else if (reducedMotion.addListener) {
+
+        reducedMotion.addListener(
+            handleDiamondReducedMotion
         );
 
     }
@@ -994,10 +1344,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const canvas =
         document.getElementById("city-window-lights");
-
-    const reducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-    );
 
     if (!skylineImage || !canvas) {
         return;
@@ -1232,6 +1578,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
     let initialized = false;
 
+    let initializationScheduled = false;
+
+    let visibilityCache = null;
+
 
     /* =================================================
        HELLIGKEITSANALYSE
@@ -1300,12 +1650,17 @@ document.addEventListener("DOMContentLoaded", function () {
         return {
 
             valid:
+
                 visiblePixels >
+
                 pixelData.width *
+
                 pixelData.height *
+
                 0.85,
 
             initiallyLit:
+
                 brightPixels / visiblePixels > 0.15
 
         };
@@ -1590,21 +1945,29 @@ document.addEventListener("DOMContentLoaded", function () {
             const floor = [];
 
             const spacing =
+
                 Math.abs(endX - startX) /
+
                 Math.max(1, count - 1);
 
             for (let n = 0; n < count; n++) {
 
                 const position =
+
                     n / Math.max(1, count - 1);
 
                 const centerX =
+
                     startX +
+
                     (endX - startX) * position;
 
                 const centerY =
+
                     skylineOffsetY +
+
                     startY +
+
                     (endY - startY) * position;
 
                 const width = Math.max(
@@ -1687,6 +2050,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         createDarkPatch(original),
 
                     brightPatch:
+
                         createBrightPatch(
 
                             original,
@@ -1715,72 +2079,21 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       FREIE SICHT AUF DIE SKYLINE ERMITTELN
+       SICHTBARKEITSBERECHNUNG OPTIMIEREN
        ================================================= */
 
-    function isWindowVisible(item) {
+    function updateVisibilityCache() {
 
         const bounds =
             canvas.getBoundingClientRect();
 
-        const centerX =
+        const landscape = window.matchMedia(
 
-            bounds.left +
+            "(orientation: landscape) and (min-width: 768px)"
 
-            (
-                (item.x + item.width / 2) /
-                canvasWidth
-            ) * bounds.width;
-
-        const centerY =
-
-            bounds.top +
-
-            (
-                (item.y + item.height / 2) /
-                canvasHeight
-            ) * bounds.height;
-
-        if (
-
-            centerX < 3 ||
-
-            centerX > window.innerWidth - 3 ||
-
-            centerY < 3 ||
-
-            centerY > window.innerHeight - 3
-
-        ) {
-
-            return false;
-
-        }
-
-        const relativeX =
-
-            (item.x + item.width / 2) /
-            canvasWidth;
-
-        if (
-
-            window.matchMedia(
-                "(orientation: landscape) and (min-width: 768px)"
-            ).matches &&
-
-            (
-                relativeX < 0.075 ||
-                relativeX > 0.925
-            )
-
-        ) {
-
-            return false;
-
-        }
+        ).matches;
 
         const coveringElements =
-
             document.querySelectorAll(
 
                 ".navigation-button, " +
@@ -1799,10 +2112,122 @@ document.addEventListener("DOMContentLoaded", function () {
 
             );
 
-        for (const element of coveringElements) {
+        const coveringRects = Array.from(
 
-            const rect =
-                element.getBoundingClientRect();
+            coveringElements,
+
+            element => element.getBoundingClientRect()
+
+        ).filter(
+
+            rect => rect.width > 0 && rect.height > 0
+
+        );
+
+        visibilityCache = {
+
+            bounds,
+
+            landscape,
+
+            coveringRects,
+
+            viewportWidth:
+                window.innerWidth,
+
+            viewportHeight:
+                window.innerHeight
+
+        };
+
+    }
+
+
+    /* =================================================
+       FREIE SICHT AUF DIE SKYLINE ERMITTELN
+       ================================================= */
+
+    function isWindowVisible(item) {
+
+        if (!visibilityCache) {
+
+            updateVisibilityCache();
+
+        }
+
+        const {
+
+            bounds,
+
+            landscape,
+
+            coveringRects,
+
+            viewportWidth,
+
+            viewportHeight
+
+        } = visibilityCache;
+
+        const relativeX =
+
+            (item.x + item.width / 2) /
+
+            canvasWidth;
+
+        const relativeY =
+
+            (item.y + item.height / 2) /
+
+            canvasHeight;
+
+        const centerX =
+
+            bounds.left +
+
+            relativeX * bounds.width;
+
+        const centerY =
+
+            bounds.top +
+
+            relativeY * bounds.height;
+
+        if (
+
+            centerX < 3 ||
+
+            centerX > viewportWidth - 3 ||
+
+            centerY < 3 ||
+
+            centerY > viewportHeight - 3
+
+        ) {
+
+            return false;
+
+        }
+
+        if (
+
+            landscape &&
+
+            (
+
+                relativeX < 0.075 ||
+
+                relativeX > 0.925
+
+            )
+
+        ) {
+
+            return false;
+
+        }
+
+        for (const rect of coveringRects) {
 
             if (
 
@@ -1825,6 +2250,23 @@ document.addEventListener("DOMContentLoaded", function () {
         return true;
 
     }
+
+
+    /* =================================================
+       SICHTBARKEIT BEI FORMATWECHSEL
+       ================================================= */
+
+    window.addEventListener("resize", function () {
+
+        visibilityCache = null;
+
+    });
+
+    window.addEventListener("orientationchange", function () {
+
+        visibilityCache = null;
+
+    });
 
 
     /* =================================================
@@ -1866,27 +2308,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 item.x,
 
                 item.y
-
-            );
-
-        });
-
-    }
-
-
-    /* =================================================
-       SICHTBARE FENSTER AUSWÄHLEN
-       ================================================= */
-
-    function selectVisibleWindows(now, holdTime) {
-
-        return windows.filter(function (item) {
-
-            return (
-
-                now - item.changedAt > holdTime &&
-
-                isWindowVisible(item)
 
             );
 
@@ -1948,13 +2369,21 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
+        updateVisibilityCache();
+
         const now = Date.now();
 
-        let available = selectVisibleWindows(
+        const visibleWindows = windows.filter(
+            isWindowVisible
+        );
 
-            now,
+        const available = visibleWindows.filter(
 
-            cityLighting.singleWindowHoldTime
+            item =>
+
+                now - item.changedAt >
+
+                cityLighting.singleWindowHoldTime
 
         );
 
@@ -1963,10 +2392,6 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
 
         }
-
-        const visibleWindows = windows.filter(
-            isWindowVisible
-        );
 
         const modified = visibleWindows.filter(
 
@@ -2099,6 +2524,8 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!floors.length) {
             return;
         }
+
+        updateVisibilityCache();
 
         const now = Date.now();
 
@@ -2331,11 +2758,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function initializeCity() {
 
+        initializationScheduled = false;
+
         if (
 
             initialized ||
 
-            !skylineImage.naturalWidth
+            !skylineImage.naturalWidth ||
+
+            document.hidden ||
+
+            reducedMotion.matches
 
         ) {
 
@@ -2348,6 +2781,8 @@ document.addEventListener("DOMContentLoaded", function () {
             prepareWindows();
 
             initialized = true;
+
+            visibilityCache = null;
 
             renderLights();
 
@@ -2369,6 +2804,77 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
+
+    /* =================================================
+       SKYLINE – VERZÖGERTER START NACH SEITENAUFBAU
+       ================================================= */
+
+    function scheduleCityInitialization() {
+
+        if (
+
+            initialized ||
+
+            initializationScheduled ||
+
+            document.hidden ||
+
+            reducedMotion.matches ||
+
+            !skylineImage.naturalWidth
+
+        ) {
+
+            return;
+
+        }
+
+        initializationScheduled = true;
+
+        requestAnimationFrame(function () {
+
+            requestAnimationFrame(function () {
+
+                window.setTimeout(function () {
+
+                    if (
+
+                        typeof window.requestIdleCallback ===
+                        "function"
+
+                    ) {
+
+                        window.requestIdleCallback(
+
+                            initializeCity,
+
+                            {
+
+                                timeout: 1500
+
+                            }
+
+                        );
+
+                    } else {
+
+                        initializeCity();
+
+                    }
+
+                }, 650);
+
+            });
+
+        });
+
+    }
+
+
+    /* =================================================
+       SKYLINE-BILD ÜBERPRÜFEN
+       ================================================= */
+
     if (
 
         skylineImage.complete &&
@@ -2377,7 +2883,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     ) {
 
-        initializeCity();
+        scheduleCityInitialization();
 
     } else {
 
@@ -2385,7 +2891,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             "load",
 
-            initializeCity,
+            scheduleCityInitialization,
 
             { once: true }
 
@@ -2410,7 +2916,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
             } else {
 
-                startAnimations(true);
+                if (!initialized) {
+
+                    scheduleCityInitialization();
+
+                } else {
+
+                    startAnimations(true);
+
+                }
 
             }
 
@@ -2437,7 +2951,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
         function () {
 
-            startAnimations(true);
+            visibilityCache = null;
+
+            if (!initialized) {
+
+                scheduleCityInitialization();
+
+            } else {
+
+                startAnimations(true);
+
+            }
 
         }
 
@@ -2464,7 +2988,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
         } else {
 
-            startAnimations(true);
+            if (!initialized) {
+
+                scheduleCityInitialization();
+
+            } else {
+
+                startAnimations(true);
+
+            }
 
         }
 
@@ -2483,9 +3015,7 @@ document.addEventListener("DOMContentLoaded", function () {
     } else if (reducedMotion.addListener) {
 
         reducedMotion.addListener(
-
             handleReducedMotion
-
         );
 
     }
