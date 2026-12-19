@@ -119,79 +119,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       PLAYER- UND TASTENLICHT-CSS
+       PLAYER-STEUERUNG – FORMATIERUNG
        ================================================= */
 
     const additionalStyles =
+
         document.createElement("style");
 
     additionalStyles.textContent = `
-
-        .navigation-button.is-active {
-
-            filter:
-
-                brightness(1.16)
-
-                drop-shadow(
-                    0 0 5px rgba(65, 189, 255, 0.28)
-                );
-
-        }
-
-        .navigation-button.is-active::before {
-
-            filter: brightness(1.14);
-
-        }
-
-        .navigation-button.is-active::after {
-
-            content: "";
-
-            position: absolute;
-
-            left: 8%;
-            right: 8%;
-            bottom: -3px;
-
-            height: 8px;
-
-            background:
-
-                linear-gradient(
-                    90deg,
-
-                    transparent,
-
-                    rgba(53, 209, 255, 0.65) 30%,
-
-                    rgba(100, 145, 255, 0.75) 58%,
-
-                    rgba(160, 90, 255, 0.45) 82%,
-
-                    transparent
-                );
-
-            filter: blur(5px);
-
-            pointer-events: none;
-
-            z-index: -1;
-
-        }
-
-        .social-button.is-active {
-
-            filter:
-
-                brightness(1.14)
-
-                drop-shadow(
-                    0 4px 8px rgba(65, 207, 255, 0.60)
-                );
-
-        }
 
         #featured-release {
 
@@ -264,6 +199,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 0 2px 8px rgba(62, 187, 255, 0.36);
 
             background:
+
                 rgba(25, 55, 85, 0.95);
 
         }
@@ -352,7 +288,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       AKTIVE TASTE MIT UNTERGRUNDBELEUCHTUNG
+       TASTENBELEUCHTUNG
        ================================================= */
 
     const lightButtons = Array.from(
@@ -365,21 +301,33 @@ document.addEventListener("DOMContentLoaded", function () {
 
     );
 
-    function getButtonKey(button) {
+    let activeButton = null;
 
-        return button.dataset.platform ||
 
-            "official-website";
+    /* =================================================
+       ALLE TASTEN AUS
+       ================================================= */
+
+    function deactivateAllButtons() {
+
+        lightButtons.forEach(function (button) {
+
+            button.classList.remove("is-active");
+
+        });
+
+        activeButton = null;
 
     }
 
+    deactivateAllButtons();
+
+
+    /* =================================================
+       AUSGEWÄHLTE TASTE EINSCHALTEN
+       ================================================= */
+
     function activateButton(button) {
-
-        lightButtons.forEach(function (item) {
-
-            item.classList.remove("is-active");
-
-        });
 
         if (!button) {
 
@@ -387,70 +335,33 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
-        button.classList.add("is-active");
+        if (activeButton && activeButton !== button) {
 
-        try {
-
-            sessionStorage.setItem(
-
-                "rmb-soundgate-active-button",
-
-                getButtonKey(button)
-
-            );
-
-        } catch (error) {
-
-            // Seite funktioniert auch ohne Session Storage.
+            activeButton.classList.remove("is-active");
 
         }
+
+        button.classList.add("is-active");
+
+        activeButton = button;
 
     }
 
     lightButtons.forEach(function (button) {
 
-        button.addEventListener("click", function () {
+        button.addEventListener(
 
-            activateButton(button);
+            "click",
 
-        });
-
-    });
-
-
-    /* =================================================
-       LETZTE AKTIVE TASTE WIEDERHERSTELLEN
-       ================================================= */
-
-    try {
-
-        const savedButton = sessionStorage.getItem(
-
-            "rmb-soundgate-active-button"
-
-        );
-
-        if (savedButton) {
-
-            const button = lightButtons.find(
-
-                item => getButtonKey(item) === savedButton
-
-            );
-
-            if (button) {
+            function () {
 
                 activateButton(button);
 
             }
 
-        }
+        );
 
-    } catch (error) {
-
-        // Keine Wiederherstellung erforderlich.
-
-    }
+    });
 
 
     /* =================================================
@@ -741,7 +652,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
         /* =============================================
-           WECHSEL ZWISCHEN YOUTUBE UND SPOTIFY
+           PLAYER WECHSELN
            ============================================= */
 
         function switchPlayer(mode) {
@@ -812,7 +723,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
         /* =============================================
-           YOUTUBE – VORHERIGER TITEL
+           VORHERIGER YOUTUBE-TITEL
            ============================================= */
 
         previousButton.addEventListener(
@@ -841,7 +752,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
         /* =============================================
-           YOUTUBE – NÄCHSTER TITEL
+           NÄCHSTER YOUTUBE-TITEL
            ============================================= */
 
         nextButton.addEventListener(
@@ -1025,7 +936,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       REFERENZABMESSUNGEN DER MASTERGRAFIK
+       REFERENZABMESSUNGEN
        ================================================= */
 
     const referenceWidth = 941;
@@ -1048,7 +959,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       INTERNE ANALYSE DER SKYLINE
+       ANALYSE DER ORIGINALGRAFIK
        ================================================= */
 
     const sourceCanvas =
@@ -1075,7 +986,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       NATÜRLICHE FENSTERFARBEN
+       NATÜRLICHE LICHTFARBEN
        ================================================= */
 
     const lightColors = {
@@ -1090,7 +1001,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       FENSTERREIHEN UND BÜROETAGEN
+       FEST DEFINIERTE BÜROFENSTER UND ETAGEN
        ================================================= */
 
     const floorDefinitions = [
@@ -1191,7 +1102,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       VERWALTUNG DER FENSTER UND ETAGEN
+       VERWALTUNG DER FENSTER
        ================================================= */
 
     const windows = [];
@@ -1257,7 +1168,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             );
 
-            if (light > 145) {
+            if (light > 125) {
 
                 brightPixels++;
 
@@ -1285,7 +1196,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             initiallyLit:
 
-                brightPixels / visiblePixels > 0.19
+                brightPixels / visiblePixels > 0.15
 
         };
 
@@ -1328,7 +1239,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const strength = clamp(
 
-                (light - 65) / 125,
+                (light - 40) / 100,
 
                 0,
 
@@ -1338,19 +1249,19 @@ document.addEventListener("DOMContentLoaded", function () {
 
             patch.data[i] = Math.round(
 
-                original.data[i] * 0.17
+                original.data[i] * 0.10
 
             );
 
             patch.data[i + 1] = Math.round(
 
-                original.data[i + 1] * 0.24
+                original.data[i + 1] * 0.16
 
             );
 
             patch.data[i + 2] = Math.round(
 
-                original.data[i + 2] * 0.38
+                original.data[i + 2] * 0.28
 
             );
 
@@ -1360,7 +1271,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 strength *
 
-                0.94
+                0.98
 
             );
 
@@ -1387,7 +1298,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const intensity =
 
-            randomBetween(0.65, 0.90);
+            randomBetween(0.86, 0.98);
 
         for (
 
@@ -1435,7 +1346,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 const feather = clamp(
 
-                    Math.min(edgeX, edgeY) * 5,
+                    Math.min(edgeX, edgeY) * 7,
 
                     0,
 
@@ -1455,7 +1366,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 const glassMask = clamp(
 
-                    (180 - originalLight) / 135,
+                    (210 - originalLight) / 125,
 
                     0,
 
@@ -1465,9 +1376,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 const texture = clamp(
 
-                    0.77 + originalLight / 600,
+                    0.85 + originalLight / 700,
 
-                    0.77,
+                    0.85,
 
                     1
 
@@ -1596,7 +1507,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                     2,
 
-                    spacing * 0.70
+                    spacing * 0.78
 
                 );
 
@@ -1658,6 +1569,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
                     y: pixelY,
 
+                    width: pixelWidth,
+
+                    height: pixelHeight,
+
                     initiallyLit:
 
                         analysis.initiallyLit,
@@ -1697,6 +1612,83 @@ document.addEventListener("DOMContentLoaded", function () {
             }
 
         });
+
+    }
+
+
+    /* =================================================
+       SICHTBARE BÜROFENSTER ERMITTELN
+       ================================================= */
+
+    function isWindowVisible(item) {
+
+        const bounds = canvas.getBoundingClientRect();
+
+        const centerX =
+
+            bounds.left +
+
+            (
+
+                (item.x + item.width / 2) /
+
+                canvasWidth
+
+            ) * bounds.width;
+
+        const centerY =
+
+            bounds.top +
+
+            (
+
+                (item.y + item.height / 2) /
+
+                canvasHeight
+
+            ) * bounds.height;
+
+        if (
+
+            centerX < 0 ||
+
+            centerX > window.innerWidth ||
+
+            centerY < 0 ||
+
+            centerY > window.innerHeight
+
+        ) {
+
+            return false;
+
+        }
+
+        const element =
+
+            document.elementFromPoint(centerX, centerY);
+
+        if (!element) {
+
+            return false;
+
+        }
+
+        const covered = element.closest(
+
+            ".navigation-button, " +
+
+            ".video-container, " +
+
+            ".social-button, " +
+
+            "#logo-container, " +
+
+            ".player-toolbar"
+
+        );
+
+        return !covered;
 
     }
 
@@ -1747,10 +1739,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       EINZELNE BÜRORÄUME
+       EINZELNE BÜRORÄUME WECHSELN
        ================================================= */
 
-    function changeSingleWindow() {
+    function changeSingleWindows() {
 
         if (!windows.length) {
 
@@ -1760,51 +1752,154 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const now = Date.now();
 
-        const available = windows.filter(
+        let available = windows.filter(
 
-            item => now - item.changedAt > 25000
-
-        );
-
-        const modified = available.filter(
-
-            item => item.lit !== item.initiallyLit
+            item => now - item.changedAt > 18000
 
         );
 
-        let candidates = available;
+        const visible = available.filter(
 
-        if (
+            isWindowVisible
 
-            modified.length > windows.length * 0.05 &&
+        );
 
-            Math.random() < 0.65
+        if (visible.length >= 4) {
 
-        ) {
-
-            candidates = modified;
+            available = visible;
 
         }
 
-        if (!candidates.length) {
+        if (!available.length) {
 
             return;
 
         }
 
-        const selected = randomItem(candidates);
+        const modified = windows.filter(
 
-        selected.lit = !selected.lit;
+            item => item.lit !== item.initiallyLit
 
-        selected.changedAt = now;
+        );
 
-        renderLights();
+        const restoreMode =
+
+            modified.length > windows.length * 0.12;
+
+        let changes = 0;
+
+
+        /* Beleuchtete Büros ausschalten */
+
+        let illuminated = available.filter(
+
+            item => item.lit
+
+        );
+
+        if (restoreMode) {
+
+            const restored = illuminated.filter(
+
+                item => !item.initiallyLit
+
+            );
+
+            if (restored.length) {
+
+                illuminated = restored;
+
+            }
+
+        }
+
+        if (illuminated.length) {
+
+            const item = randomItem(illuminated);
+
+            item.lit = false;
+
+            item.changedAt = now;
+
+            changes++;
+
+        }
+
+
+        /* Dunkle Büros einschalten */
+
+        let dark = available.filter(
+
+            item => !item.lit &&
+
+                    item.changedAt !== now
+
+        );
+
+        if (restoreMode) {
+
+            const restored = dark.filter(
+
+                item => item.initiallyLit
+
+            );
+
+            if (restored.length) {
+
+                dark = restored;
+
+            }
+
+        }
+
+        if (dark.length) {
+
+            const item = randomItem(dark);
+
+            item.lit = true;
+
+            item.changedAt = now;
+
+            changes++;
+
+        }
+
+
+        /* Gelegentlich weitere einzelne Büroräume */
+
+        if (Math.random() < 0.45) {
+
+            const remaining = available.filter(
+
+                item => item.changedAt !== now
+
+            );
+
+            if (remaining.length) {
+
+                const item = randomItem(remaining);
+
+                item.lit = !item.lit;
+
+                item.changedAt = now;
+
+                changes++;
+
+            }
+
+        }
+
+        if (changes > 0) {
+
+            renderLights();
+
+        }
 
     }
 
 
     /* =================================================
-       KOMPLETTE BÜROETAGEN
+       KOMPLETTE BÜROETAGEN WECHSELN
        ================================================= */
 
     function changeFloor() {
@@ -1817,15 +1912,37 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const now = Date.now();
 
-        const candidates = floors.filter(
+        let candidates = floors.filter(
 
             floor => floor.every(
 
-                item => now - item.changedAt > 35000
+                item => now - item.changedAt > 22000
 
             )
 
         );
+
+        const visibleFloors = candidates.filter(
+
+            floor =>
+
+                floor.filter(isWindowVisible).length >=
+
+                Math.max(
+
+                    2,
+
+                    Math.ceil(floor.length / 2)
+
+                )
+
+        );
+
+        if (visibleFloors.length) {
+
+            candidates = visibleFloors;
+
+        }
 
         if (!candidates.length) {
 
@@ -1873,10 +1990,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       LANGSAME UND ZUFÄLLIGE ZEITSTEUERUNG
+       ZEITSTEUERUNG EINZELNER BÜROS
        ================================================= */
 
-    function scheduleSingleWindow() {
+    function scheduleSingleWindow(firstRun = false) {
 
         clearTimeout(singleWindowTimer);
 
@@ -1892,23 +2009,34 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
+        const delay = firstRun
+
+            ? randomBetween(1200, 2200)
+
+            : randomBetween(3500, 8500);
+
         singleWindowTimer = setTimeout(
 
             function () {
 
-                changeSingleWindow();
+                changeSingleWindows();
 
                 scheduleSingleWindow();
 
             },
 
-            randomBetween(4500, 13000)
+            delay
 
         );
 
     }
 
-    function scheduleFloor() {
+
+    /* =================================================
+       ZEITSTEUERUNG GANZER BÜROETAGEN
+       ================================================= */
+
+    function scheduleFloor(firstRun = false) {
 
         clearTimeout(floorTimer);
 
@@ -1924,6 +2052,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
+        const delay = firstRun
+
+            ? randomBetween(6500, 10000)
+
+            : randomBetween(18000, 42000);
+
         floorTimer = setTimeout(
 
             function () {
@@ -1934,7 +2068,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             },
 
-            randomBetween(35000, 95000)
+            delay
 
         );
 
@@ -1945,7 +2079,7 @@ document.addEventListener("DOMContentLoaded", function () {
        ANIMATIONEN STARTEN
        ================================================= */
 
-    function startAnimations() {
+    function startAnimations(firstRun = false) {
 
         if (
 
@@ -1961,9 +2095,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
-        scheduleSingleWindow();
+        scheduleSingleWindow(firstRun);
 
-        scheduleFloor();
+        scheduleFloor(firstRun);
 
     }
 
@@ -2011,7 +2145,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             renderLights();
 
-            startAnimations();
+            startAnimations(true);
 
         } catch (error) {
 
@@ -2070,7 +2204,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             } else {
 
-                startAnimations();
+                startAnimations(true);
 
             }
 
@@ -2099,7 +2233,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         } else {
 
-            startAnimations();
+            startAnimations(true);
 
         }
 
