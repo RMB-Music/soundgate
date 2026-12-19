@@ -48,7 +48,11 @@
 
     <link rel="preload"
           as="image"
-          href="images/logo/rmb-logo.webp">
+          href="images/logo/rmb-wordmark.webp">
+
+    <link rel="preload"
+          as="image"
+          href="images/logo/rmb-diamond.webp">
 
     <link rel="preload"
           as="image"
@@ -60,9 +64,9 @@
          ================================================= -->
 
     <link rel="stylesheet"
-          href="style.css?v=7">
+          href="style.css?v=8">
 
-    <script src="script.js?v=7"
+    <script src="script.js?v=8"
             defer>
     </script>
 
@@ -88,6 +92,7 @@
          class="scene-layer">
 
         <img
+            id="sky-image"
             src="images/background/RMB_Master_01_Himmel.webp"
             alt=""
             fetchpriority="high">
@@ -105,12 +110,33 @@
          class="scene-layer">
 
         <img
+            id="river-image"
             src="images/background/RMB_Master_02_Main.webp"
             alt="">
 
+
+        <!-- Dynamische Wasseroberfläche -->
+
+        <canvas id="river-surface"
+                aria-hidden="true"
+                hidden>
+        </canvas>
+
+
+        <!-- Kleine Wasserwellen -->
+
+        <div id="river-ripples"
+             aria-hidden="true">
+        </div>
+
     </div>
 
-    <div id="river-reflections"></div>
+
+    <!-- Lichtspiegelungen -->
+
+    <div id="river-reflections"
+         aria-hidden="true">
+    </div>
 
 
     <!-- =================================================
@@ -123,9 +149,12 @@
         <img
             id="skyline-image"
             src="images/background/RMB_Master_03_Skyline.webp"
-            alt="">
+            alt=""
+            fetchpriority="high">
 
-        <canvas id="city-window-lights"></canvas>
+        <canvas id="city-window-lights"
+                aria-hidden="true">
+        </canvas>
 
     </div>
 
@@ -138,8 +167,33 @@
          class="scene-layer">
 
         <img
+            id="aurora-image"
             src="images/background/RMB_Master_04_Lichteffekte.webp"
             alt="">
+
+
+        <!-- Linke seitliche Polarlichter -->
+
+        <div id="aurora-left"
+             class="aurora-ribbon">
+
+            <div class="aurora-wave aurora-wave-primary"></div>
+
+            <div class="aurora-wave aurora-wave-secondary"></div>
+
+        </div>
+
+
+        <!-- Rechte seitliche Polarlichter -->
+
+        <div id="aurora-right"
+             class="aurora-ribbon">
+
+            <div class="aurora-wave aurora-wave-primary"></div>
+
+            <div class="aurora-wave aurora-wave-secondary"></div>
+
+        </div>
 
     </div>
 
@@ -155,7 +209,7 @@
 
 
     <!-- =================================================
-         R.M.B. LOGO
+         R.M.B. LOGO UND DIAMANT
          ================================================= -->
 
     <header class="soundgate-header">
@@ -164,46 +218,109 @@
             R.M.B. SoundGate
         </h1>
 
+
+        <!-- =================================================
+             LOGO-GESAMTBEREICH
+             ================================================= -->
+
         <div id="logo-container">
 
 
-            <!-- Untergrundbeleuchtung des Logos -->
+            <!-- Umgebungslicht -->
 
             <div id="logo-glow"
                  aria-hidden="true">
             </div>
 
 
-            <!-- R.M.B. Logo mit Diamant -->
+            <!-- =================================================
+                 EIGENSTÄNDIGER DIAMANT
+                 ================================================= -->
+
+            <div id="diamond-stage"
+                 aria-hidden="true">
+
+
+                <!-- Lichtschein hinter dem Diamanten -->
+
+                <div id="diamond-glow"></div>
+
+
+                <!-- Diamantgrafik -->
+
+                <div id="diamond-rotor">
+
+                    <img
+                        id="rmb-diamond"
+                        src="images/logo/rmb-diamond.webp"
+                        width="960"
+                        height="530"
+                        alt=""
+                        fetchpriority="high">
+
+                </div>
+
+
+                <!-- Dreidimensionale Diamantdarstellung -->
+
+                <canvas
+                    id="diamond-3d"
+                    aria-hidden="true"
+                    hidden>
+                </canvas>
+
+
+                <!-- Dynamische Lichtbrechung -->
+
+                <div id="diamond-sparkle"
+                     aria-hidden="true">
+
+                    <img
+                        src="images/logo/rmb-funkeln.webp"
+                        alt="">
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 FESTSTEHENDER R.M.B. SCHRIFTZUG
+                 ================================================= -->
 
             <img
                 id="rmb-logo"
-                src="images/logo/rmb-logo.webp"
+                class="rmb-wordmark"
+                src="images/logo/rmb-wordmark.webp"
                 width="1942"
-                height="809"
+                height="409"
                 alt="R.M.B."
                 fetchpriority="high">
-
-
-            <!-- Dynamisches Diamantfunkeln -->
-
-            <div id="diamond-sparkle"
-                 aria-hidden="true">
-
-                <img
-                    src="images/logo/rmb-funkeln.webp"
-                    alt="">
-
-            </div>
 
         </div>
 
 
-        <!-- R.M.B. Slogan -->
+        <!-- =================================================
+             SOUNDGATE – SCHRIFTZUG
+             ================================================= -->
 
-        <p class="soundgate-slogan">
-            The sound of R.M.B.
-        </p>
+        <div id="soundgate-brand"
+             class="soundgate-brand">
+
+            <div id="soundgate-title"
+                 class="soundgate-title">
+
+                SoundGate
+
+            </div>
+
+            <p class="soundgate-slogan">
+
+                The sound of R.M.B.
+
+            </p>
+
+        </div>
 
     </header>
 
