@@ -7,6 +7,7 @@
 
 document.addEventListener("DOMContentLoaded", function () {
 
+
     /* =================================================
        AKTUELLES JAHR
        ================================================= */
@@ -23,29 +24,43 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       MUSIKPLATTFORMEN UND SOCIAL MEDIA
+       DIREKTE R.M.B. KÜNSTLERLINKS
        ================================================= */
 
     const platformLinks = {
 
-        "youtube": "",
-        "youtube-music": "",
-        "spotify": "",
-        "amazon-music": "",
-        "apple-music": "",
-        "itunes": "",
-        "deezer": "",
-        "soundcloud": "",
-        "tiktok-music": "",
-        "bandcamp": "",
+        "facebook":
+            "https://www.facebook.com/profile.php?id=61573345348508",
 
-        "youtube-playlist": "",
-        "spotify-playlist": "",
+        "tiktok":
+            "https://www.tiktok.com/@r.m.b2240",
 
-        "facebook": "",
-        "instagram": "",
-        "tiktok": "",
-        "youtube-social": ""
+        "instagram":
+            "https://instagram.com/ronny.m.b",
+
+        "youtube-social":
+            "https://youtube.com/@r1xlmb",
+
+        "youtube":
+            "https://youtube.com/channel/UCnSoQAhL4tsvkq_j8N7UATw",
+
+        "spotify":
+            "https://open.spotify.com/artist/6dj271I9iX2SNRuQ5QL2iV",
+
+        "amazon-music":
+            "https://music.amazon.de/artists/B0GTWVM9XX/r-m-b?marketplaceId=A1PA6795UKMFR9&musicTerritory=DE",
+
+        "soundcloud":
+            "https://soundcloud.com/ronny-bausys",
+
+        "kibeats":
+            "https://kibeats.com/artist/371/rmb",
+
+        "apple-music":
+            "https://music.apple.com/de/artist/r-m-b/1886133179",
+
+        "itunes":
+            "https://itunes.apple.com/de/artist/r-m-b/id1886133179"
 
     };
 
@@ -54,15 +69,893 @@ document.addEventListener("DOMContentLoaded", function () {
         .forEach(function (button) {
 
             const platform = button.dataset.platform;
+
             const url = platformLinks[platform];
 
-            if (url && url.startsWith("https://")) {
+            if (!url) {
 
-                button.href = url;
+                return;
 
             }
 
+            button.href = url;
+
+            button.target = "_blank";
+
+            button.rel = "noopener noreferrer";
+
+            button.removeAttribute("aria-disabled");
+
+            button.removeAttribute("role");
+
         });
+
+
+    /* =================================================
+       SOUNDGATE – PLAYLISTS
+       ================================================= */
+
+    const playlists = {
+
+        youtube: {
+
+            id: "PLQjsa7gzDLGg",
+
+            url:
+                "https://youtube.com/playlist?list=PLQjsa7gzDLGg"
+
+        },
+
+        spotify: {
+
+            id: "4zhrYDbNuLSR6iaGz1DsRV",
+
+            url:
+                "https://open.spotify.com/playlist/4zhrYDbNuLSR6iaGz1DsRV"
+
+        }
+
+    };
+
+
+    /* =================================================
+       PLAYER- UND TASTENLICHT-CSS
+       ================================================= */
+
+    const additionalStyles =
+        document.createElement("style");
+
+    additionalStyles.textContent = `
+
+        .navigation-button.is-active {
+
+            filter:
+
+                brightness(1.16)
+
+                drop-shadow(
+                    0 0 5px rgba(65, 189, 255, 0.28)
+                );
+
+        }
+
+        .navigation-button.is-active::before {
+
+            filter: brightness(1.14);
+
+        }
+
+        .navigation-button.is-active::after {
+
+            content: "";
+
+            position: absolute;
+
+            left: 8%;
+            right: 8%;
+            bottom: -3px;
+
+            height: 8px;
+
+            background:
+
+                linear-gradient(
+                    90deg,
+
+                    transparent,
+
+                    rgba(53, 209, 255, 0.65) 30%,
+
+                    rgba(100, 145, 255, 0.75) 58%,
+
+                    rgba(160, 90, 255, 0.45) 82%,
+
+                    transparent
+                );
+
+            filter: blur(5px);
+
+            pointer-events: none;
+
+            z-index: -1;
+
+        }
+
+        .social-button.is-active {
+
+            filter:
+
+                brightness(1.14)
+
+                drop-shadow(
+                    0 4px 8px rgba(65, 207, 255, 0.60)
+                );
+
+        }
+
+        #featured-release {
+
+            display: flex;
+
+            flex-direction: column;
+
+            gap: 5px;
+
+        }
+
+        .player-toolbar {
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            gap: 5px;
+
+            width: 100%;
+
+        }
+
+        .player-control {
+
+            display: inline-flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            min-height: 28px;
+
+            padding: 5px 10px;
+
+            border-radius: 6px;
+
+            border:
+                1px solid rgba(151, 190, 225, 0.35);
+
+            background:
+                rgba(9, 17, 31, 0.85);
+
+            color: #dbe8f9;
+
+            font: inherit;
+
+            font-size: 9px;
+
+            white-space: nowrap;
+
+            cursor: pointer;
+
+            transition:
+
+                background 0.2s ease,
+
+                box-shadow 0.2s ease;
+
+        }
+
+        .player-control.is-active {
+
+            border-color: #57c8ff;
+
+            box-shadow:
+
+                0 2px 8px rgba(62, 187, 255, 0.36);
+
+            background:
+                rgba(25, 55, 85, 0.95);
+
+        }
+
+        .player-control:disabled {
+
+            opacity: 0.36;
+
+            cursor: default;
+
+        }
+
+        .player-control:focus-visible {
+
+            outline: 2px solid #45d9ff;
+
+            outline-offset: 2px;
+
+        }
+
+        .player-skip {
+
+            min-width: 32px;
+
+            padding: 2px 8px;
+
+            font-family: Arial, sans-serif;
+
+            font-size: 20px;
+
+        }
+
+        .player-playlist-link {
+
+            font-size: 9px;
+
+        }
+
+        @media (orientation: portrait) {
+
+            @supports (height: 100svh) {
+
+                .soundgate-container {
+
+                    --gate-width:
+                        min(91vw, 45svh, 520px);
+
+                    --button-height:
+                        clamp(34px, 4.9svh, 55px);
+
+                    --logo-height:
+                        clamp(65px, 10.5svh, 125px);
+
+                    --section-gap:
+                        clamp(4px, 0.75svh, 8px);
+
+                    width: var(--gate-width);
+
+                }
+
+            }
+
+        }
+
+        @media (max-width: 380px) {
+
+            .player-control {
+
+                padding: 5px 7px;
+
+                font-size: 8px;
+
+            }
+
+            .player-toolbar {
+
+                gap: 4px;
+
+            }
+
+        }
+
+    `;
+
+    document.head.appendChild(additionalStyles);
+
+
+    /* =================================================
+       AKTIVE TASTE MIT UNTERGRUNDBELEUCHTUNG
+       ================================================= */
+
+    const lightButtons = Array.from(
+
+        document.querySelectorAll(
+
+            ".navigation-button, .social-button"
+
+        )
+
+    );
+
+    function getButtonKey(button) {
+
+        return button.dataset.platform ||
+
+            "official-website";
+
+    }
+
+    function activateButton(button) {
+
+        lightButtons.forEach(function (item) {
+
+            item.classList.remove("is-active");
+
+        });
+
+        if (!button) {
+
+            return;
+
+        }
+
+        button.classList.add("is-active");
+
+        try {
+
+            sessionStorage.setItem(
+
+                "rmb-soundgate-active-button",
+
+                getButtonKey(button)
+
+            );
+
+        } catch (error) {
+
+            // Seite funktioniert auch ohne Session Storage.
+
+        }
+
+    }
+
+    lightButtons.forEach(function (button) {
+
+        button.addEventListener("click", function () {
+
+            activateButton(button);
+
+        });
+
+    });
+
+
+    /* =================================================
+       LETZTE AKTIVE TASTE WIEDERHERSTELLEN
+       ================================================= */
+
+    try {
+
+        const savedButton = sessionStorage.getItem(
+
+            "rmb-soundgate-active-button"
+
+        );
+
+        if (savedButton) {
+
+            const button = lightButtons.find(
+
+                item => getButtonKey(item) === savedButton
+
+            );
+
+            if (button) {
+
+                activateButton(button);
+
+            }
+
+        }
+
+    } catch (error) {
+
+        // Keine Wiederherstellung erforderlich.
+
+    }
+
+
+    /* =================================================
+       OFFIZIELLE YOUTUBE- UND SPOTIFY-PLAYER
+       ================================================= */
+
+    function initializePlaylistPlayer() {
+
+        const releaseSection =
+
+            document.getElementById("featured-release");
+
+        const youtubeFrame =
+
+            document.getElementById("featured-video");
+
+        if (!releaseSection || !youtubeFrame) {
+
+            return;
+
+        }
+
+        const videoContainer =
+
+            youtubeFrame.parentElement;
+
+        let currentMode = "youtube";
+
+        let youtubePlayer = null;
+
+        let youtubeReady = false;
+
+
+        /* =============================================
+           YOUTUBE-PLAYLIST
+           ============================================= */
+
+        const youtubeParameters = new URLSearchParams({
+
+            list: playlists.youtube.id,
+
+            enablejsapi: "1",
+
+            autoplay: "0",
+
+            playsinline: "1",
+
+            controls: "1",
+
+            rel: "0"
+
+        });
+
+        if (
+
+            window.location.protocol === "https:" ||
+
+            window.location.protocol === "http:"
+
+        ) {
+
+            youtubeParameters.set(
+
+                "origin",
+
+                window.location.origin
+
+            );
+
+        }
+
+        const youtubeEmbedURL =
+
+            "https://www.youtube-nocookie.com/embed/videoseries?" +
+
+            youtubeParameters.toString();
+
+        youtubeFrame.src = youtubeEmbedURL;
+
+        youtubeFrame.title =
+
+            "R.M.B. – YouTube Playlist";
+
+
+        /* =============================================
+           SPOTIFY-PLAYLIST
+           ============================================= */
+
+        const spotifyFrame =
+
+            document.createElement("iframe");
+
+        spotifyFrame.id = "spotify-playlist-frame";
+
+        spotifyFrame.title =
+
+            "R.M.B. – Spotify Playlist";
+
+        spotifyFrame.allow =
+
+            "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+
+        spotifyFrame.allowFullscreen = true;
+
+        spotifyFrame.loading = "lazy";
+
+        spotifyFrame.hidden = true;
+
+        videoContainer.appendChild(spotifyFrame);
+
+        const spotifyEmbedURL =
+
+            "https://open.spotify.com/embed/playlist/" +
+
+            playlists.spotify.id +
+
+            "?theme=0";
+
+
+        /* =============================================
+           PLAYER-STEUERUNG
+           ============================================= */
+
+        const toolbar =
+
+            document.createElement("div");
+
+        toolbar.className = "player-toolbar";
+
+        toolbar.setAttribute(
+
+            "aria-label",
+
+            "Playlist-Steuerung"
+
+        );
+
+        function createControl(text, label) {
+
+            const button =
+
+                document.createElement("button");
+
+            button.type = "button";
+
+            button.className = "player-control";
+
+            button.textContent = text;
+
+            button.setAttribute("aria-label", label);
+
+            return button;
+
+        }
+
+        const youtubeButton = createControl(
+
+            "YouTube",
+
+            "YouTube Playlist auswählen"
+
+        );
+
+        const spotifyButton = createControl(
+
+            "Spotify",
+
+            "Spotify Playlist auswählen"
+
+        );
+
+        const previousButton = createControl(
+
+            "‹",
+
+            "Vorheriger YouTube-Titel"
+
+        );
+
+        const nextButton = createControl(
+
+            "›",
+
+            "Nächster YouTube-Titel"
+
+        );
+
+        previousButton.classList.add("player-skip");
+
+        nextButton.classList.add("player-skip");
+
+        const playlistLink =
+
+            document.createElement("a");
+
+        playlistLink.className =
+
+            "player-control player-playlist-link";
+
+        playlistLink.textContent = "Playlist";
+
+        playlistLink.href = playlists.youtube.url;
+
+        playlistLink.target = "_blank";
+
+        playlistLink.rel = "noopener noreferrer";
+
+        toolbar.append(
+
+            youtubeButton,
+
+            spotifyButton,
+
+            previousButton,
+
+            nextButton,
+
+            playlistLink
+
+        );
+
+        releaseSection.appendChild(toolbar);
+
+
+        /* =============================================
+           PLAYER-TASTEN AKTUALISIEREN
+           ============================================= */
+
+        function updatePlayerControls() {
+
+            youtubeButton.classList.toggle(
+
+                "is-active",
+
+                currentMode === "youtube"
+
+            );
+
+            spotifyButton.classList.toggle(
+
+                "is-active",
+
+                currentMode === "spotify"
+
+            );
+
+            youtubeButton.setAttribute(
+
+                "aria-pressed",
+
+                currentMode === "youtube"
+
+                    ? "true"
+
+                    : "false"
+
+            );
+
+            spotifyButton.setAttribute(
+
+                "aria-pressed",
+
+                currentMode === "spotify"
+
+                    ? "true"
+
+                    : "false"
+
+            );
+
+            previousButton.disabled =
+
+                currentMode !== "youtube" ||
+
+                !youtubeReady;
+
+            nextButton.disabled =
+
+                currentMode !== "youtube" ||
+
+                !youtubeReady;
+
+            playlistLink.href =
+
+                playlists[currentMode].url;
+
+        }
+
+
+        /* =============================================
+           WECHSEL ZWISCHEN YOUTUBE UND SPOTIFY
+           ============================================= */
+
+        function switchPlayer(mode) {
+
+            if (mode === currentMode) {
+
+                return;
+
+            }
+
+            currentMode = mode;
+
+            if (mode === "spotify") {
+
+                if (youtubeReady && youtubePlayer) {
+
+                    youtubePlayer.pauseVideo();
+
+                } else {
+
+                    youtubeFrame.src = youtubeEmbedURL;
+
+                }
+
+                youtubeFrame.hidden = true;
+
+                spotifyFrame.hidden = false;
+
+                spotifyFrame.src = spotifyEmbedURL;
+
+            } else {
+
+                spotifyFrame.hidden = true;
+
+                spotifyFrame.removeAttribute("src");
+
+                youtubeFrame.hidden = false;
+
+            }
+
+            updatePlayerControls();
+
+        }
+
+        youtubeButton.addEventListener(
+
+            "click",
+
+            function () {
+
+                switchPlayer("youtube");
+
+            }
+
+        );
+
+        spotifyButton.addEventListener(
+
+            "click",
+
+            function () {
+
+                switchPlayer("spotify");
+
+            }
+
+        );
+
+
+        /* =============================================
+           YOUTUBE – VORHERIGER TITEL
+           ============================================= */
+
+        previousButton.addEventListener(
+
+            "click",
+
+            function () {
+
+                if (
+
+                    youtubeReady &&
+
+                    youtubePlayer &&
+
+                    currentMode === "youtube"
+
+                ) {
+
+                    youtubePlayer.previousVideo();
+
+                }
+
+            }
+
+        );
+
+
+        /* =============================================
+           YOUTUBE – NÄCHSTER TITEL
+           ============================================= */
+
+        nextButton.addEventListener(
+
+            "click",
+
+            function () {
+
+                if (
+
+                    youtubeReady &&
+
+                    youtubePlayer &&
+
+                    currentMode === "youtube"
+
+                ) {
+
+                    youtubePlayer.nextVideo();
+
+                }
+
+            }
+
+        );
+
+
+        /* =============================================
+           OFFIZIELLE YOUTUBE IFRAME API
+           ============================================= */
+
+        function connectYouTubeAPI() {
+
+            if (
+
+                !window.YT ||
+
+                !window.YT.Player ||
+
+                youtubePlayer
+
+            ) {
+
+                return;
+
+            }
+
+            youtubePlayer = new window.YT.Player(
+
+                "featured-video",
+
+                {
+
+                    events: {
+
+                        onReady: function () {
+
+                            youtubeReady = true;
+
+                            if (currentMode !== "youtube") {
+
+                                youtubePlayer.pauseVideo();
+
+                            }
+
+                            updatePlayerControls();
+
+                        },
+
+                        onError: function () {
+
+                            youtubeReady = false;
+
+                            updatePlayerControls();
+
+                        }
+
+                    }
+
+                }
+
+            );
+
+        }
+
+        if (window.YT && window.YT.Player) {
+
+            connectYouTubeAPI();
+
+        } else {
+
+            window.onYouTubeIframeAPIReady =
+
+                connectYouTubeAPI;
+
+            const apiScript =
+
+                document.createElement("script");
+
+            apiScript.src =
+
+                "https://www.youtube.com/iframe_api";
+
+            apiScript.async = true;
+
+            document.head.appendChild(apiScript);
+
+        }
+
+        updatePlayerControls();
+
+    }
+
+    initializePlaylistPlayer();
 
 
     /* =================================================
@@ -78,7 +971,9 @@ document.addEventListener("DOMContentLoaded", function () {
     function randomItem(items) {
 
         return items[
+
             Math.floor(Math.random() * items.length)
+
         ];
 
     }
@@ -92,17 +987,23 @@ document.addEventListener("DOMContentLoaded", function () {
 
     /* =================================================
        FRANKFURTER SKYLINE
+
        DYNAMISCHE BÜROBELEUCHTUNG
        ================================================= */
 
     const skylineImage =
+
         document.getElementById("skyline-image");
 
     const canvas =
+
         document.getElementById("city-window-lights");
 
-    const reducedMotion =
-        window.matchMedia("(prefers-reduced-motion: reduce)");
+    const reducedMotion = window.matchMedia(
+
+        "(prefers-reduced-motion: reduce)"
+
+    );
 
     if (!skylineImage || !canvas) {
 
@@ -110,8 +1011,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
-    const context =
-        canvas.getContext("2d", { alpha: true });
+    const context = canvas.getContext("2d", {
+
+        alpha: true
+
+    });
 
     if (!context) {
 
@@ -121,21 +1025,25 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       REFERENZABMESSUNGEN
+       REFERENZABMESSUNGEN DER MASTERGRAFIK
        ================================================= */
 
     const referenceWidth = 941;
+
     const referenceHeight = 1672;
 
     const canvasWidth = 1412;
+
     const canvasHeight = 2508;
 
     const scaleX = canvasWidth / referenceWidth;
+
     const scaleY = canvasHeight / referenceHeight;
 
     const skylineOffsetY = 580;
 
     canvas.width = canvasWidth;
+
     canvas.height = canvasHeight;
 
 
@@ -144,12 +1052,15 @@ document.addEventListener("DOMContentLoaded", function () {
        ================================================= */
 
     const sourceCanvas =
+
         document.createElement("canvas");
 
     sourceCanvas.width = canvasWidth;
+
     sourceCanvas.height = canvasHeight;
 
     const sourceContext =
+
         sourceCanvas.getContext("2d", {
 
             willReadFrequently: true
@@ -164,7 +1075,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       FENSTERFARBEN
+       NATÜRLICHE FENSTERFARBEN
        ================================================= */
 
     const lightColors = {
@@ -180,19 +1091,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     /* =================================================
        FENSTERREIHEN UND BÜROETAGEN
-
-       Aufbau je Etage:
-
-       Start-X
-       Start-Y
-       Ende-X
-       Ende-Y
-       Fensteranzahl
-       Fensterhöhe
-       Lichtfarbe
-
-       Die Positionen beziehen sich auf die
-       Skyline-Mastergrafik.
        ================================================= */
 
     const floorDefinitions = [
@@ -223,7 +1121,7 @@ document.addEventListener("DOMContentLoaded", function () {
         [250, 415, 291, 420, 8, 5, "warm"],
         [250, 438, 291, 443, 8, 5, "neutral"],
 
-        // Großes mittleres Bürogebäude
+        // Mittleres großes Bürogebäude
 
         [342, 358, 407, 352, 16, 5, "warm"],
         [342, 369, 407, 363, 16, 5, "neutral"],
@@ -235,14 +1133,14 @@ document.addEventListener("DOMContentLoaded", function () {
         [342, 435, 407, 429, 16, 5, "neutral"],
         [342, 447, 397, 442, 13, 5, "cool"],
 
-        // Rechte Gebäudeseite des mittleren Hochhauses
+        // Rechte Gebäudeseite
 
         [414, 350, 450, 359, 8, 5, "warm"],
         [414, 370, 450, 380, 8, 5, "neutral"],
         [414, 391, 450, 401, 8, 5, "cool"],
         [414, 415, 450, 424, 8, 5, "warm"],
 
-        // Bürogebäude zwischen den Haupttürmen
+        // Gebäude zwischen den Haupttürmen
 
         [491, 403, 529, 411, 7, 4, "warm"],
         [491, 416, 529, 424, 7, 4, "warm"],
@@ -293,13 +1191,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       VERWALTUNG DER FENSTER
+       VERWALTUNG DER FENSTER UND ETAGEN
        ================================================= */
 
     const windows = [];
+
     const floors = [];
 
     let singleWindowTimer = null;
+
     let floorTimer = null;
 
     let initialized = false;
@@ -312,48 +1212,50 @@ document.addEventListener("DOMContentLoaded", function () {
     function luminance(r, g, b) {
 
         return (
+
             r * 0.2126 +
+
             g * 0.7152 +
+
             b * 0.0722
+
         );
 
     }
 
-
-    /* =================================================
-       ORIGINALFENSTER ANALYSIEREN
-       ================================================= */
-
     function analyzeWindow(pixelData) {
 
         let visiblePixels = 0;
+
         let brightPixels = 0;
-        let totalBrightness = 0;
 
         for (
+
             let i = 0;
+
             i < pixelData.data.length;
+
             i += 4
+
         ) {
 
-            const alpha = pixelData.data[i + 3];
-
-            if (alpha < 200) {
+            if (pixelData.data[i + 3] < 200) {
 
                 continue;
 
             }
 
+            visiblePixels++;
+
             const light = luminance(
 
                 pixelData.data[i],
+
                 pixelData.data[i + 1],
+
                 pixelData.data[i + 2]
 
             );
-
-            totalBrightness += light;
-            visiblePixels++;
 
             if (light > 145) {
 
@@ -374,17 +1276,16 @@ document.addEventListener("DOMContentLoaded", function () {
             valid:
 
                 visiblePixels >
+
                 pixelData.width *
+
                 pixelData.height *
+
                 0.85,
 
             initiallyLit:
 
-                brightPixels / visiblePixels > 0.19,
-
-            averageBrightness:
-
-                totalBrightness / visiblePixels
+                brightPixels / visiblePixels > 0.19
 
         };
 
@@ -392,7 +1293,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       FENSTERLICHT AUSSCHALTEN
+       BÜROLICHT AUSSCHALTEN
        ================================================= */
 
     function createDarkPatch(original) {
@@ -400,20 +1301,27 @@ document.addEventListener("DOMContentLoaded", function () {
         const patch = new ImageData(
 
             original.width,
+
             original.height
 
         );
 
         for (
+
             let i = 0;
+
             i < original.data.length;
+
             i += 4
+
         ) {
 
             const light = luminance(
 
                 original.data[i],
+
                 original.data[i + 1],
+
                 original.data[i + 2]
 
             );
@@ -421,7 +1329,9 @@ document.addEventListener("DOMContentLoaded", function () {
             const strength = clamp(
 
                 (light - 65) / 125,
+
                 0,
+
                 1
 
             );
@@ -447,7 +1357,9 @@ document.addEventListener("DOMContentLoaded", function () {
             patch.data[i + 3] = Math.round(
 
                 original.data[i + 3] *
+
                 strength *
+
                 0.94
 
             );
@@ -460,7 +1372,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       FENSTERLICHT EINSCHALTEN
+       BÜROLICHT EINSCHALTEN
        ================================================= */
 
     function createBrightPatch(original, color) {
@@ -468,22 +1380,33 @@ document.addEventListener("DOMContentLoaded", function () {
         const patch = new ImageData(
 
             original.width,
+
             original.height
 
         );
 
-        const intensity = randomBetween(0.65, 0.90);
+        const intensity =
+
+            randomBetween(0.65, 0.90);
 
         for (
+
             let y = 0;
+
             y < original.height;
+
             y++
+
         ) {
 
             for (
+
                 let x = 0;
+
                 x < original.width;
+
                 x++
+
             ) {
 
                 const i =
@@ -493,7 +1416,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 const edgeX = Math.min(
 
                     (x + 0.5) / original.width,
+
                     (original.width - x - 0.5) /
+
                     original.width
 
                 );
@@ -501,7 +1426,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 const edgeY = Math.min(
 
                     (y + 0.5) / original.height,
+
                     (original.height - y - 0.5) /
+
                     original.height
 
                 );
@@ -509,7 +1436,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 const feather = clamp(
 
                     Math.min(edgeX, edgeY) * 5,
+
                     0,
+
                     1
 
                 );
@@ -517,7 +1446,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 const originalLight = luminance(
 
                     original.data[i],
+
                     original.data[i + 1],
+
                     original.data[i + 2]
 
                 );
@@ -525,7 +1456,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 const glassMask = clamp(
 
                     (180 - originalLight) / 135,
+
                     0,
+
                     1
 
                 );
@@ -533,7 +1466,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 const texture = clamp(
 
                     0.77 + originalLight / 600,
+
                     0.77,
+
                     1
 
                 );
@@ -559,8 +1494,11 @@ document.addEventListener("DOMContentLoaded", function () {
                 patch.data[i + 3] = Math.round(
 
                     original.data[i + 3] *
+
                     feather *
+
                     glassMask *
+
                     intensity
 
                 );
@@ -575,18 +1513,21 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       FENSTER AN DER SKYLINE POSITIONIEREN
+       BÜROFENSTER POSITIONIEREN
        ================================================= */
 
     function prepareWindows() {
 
         windows.length = 0;
+
         floors.length = 0;
 
         sourceContext.clearRect(
 
             0, 0,
+
             canvasWidth,
+
             canvasHeight
 
         );
@@ -594,8 +1535,11 @@ document.addEventListener("DOMContentLoaded", function () {
         sourceContext.drawImage(
 
             skylineImage,
+
             0, 0,
+
             canvasWidth,
+
             canvasHeight
 
         );
@@ -605,11 +1549,17 @@ document.addEventListener("DOMContentLoaded", function () {
             const [
 
                 startX,
+
                 startY,
+
                 endX,
+
                 endY,
+
                 count,
+
                 height,
+
                 colorName
 
             ] = definition;
@@ -619,6 +1569,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const spacing =
 
                 Math.abs(endX - startX) /
+
                 Math.max(1, count - 1);
 
             for (let n = 0; n < count; n++) {
@@ -630,17 +1581,21 @@ document.addEventListener("DOMContentLoaded", function () {
                 const centerX =
 
                     startX +
+
                     (endX - startX) * position;
 
                 const centerY =
 
                     skylineOffsetY +
+
                     startY +
+
                     (endY - startY) * position;
 
                 const width = Math.max(
 
                     2,
+
                     spacing * 0.70
 
                 );
@@ -648,6 +1603,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 const pixelWidth = Math.max(
 
                     2,
+
                     Math.round(width * scaleX)
 
                 );
@@ -655,6 +1611,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 const pixelHeight = Math.max(
 
                     2,
+
                     Math.round(height * scaleY)
 
                 );
@@ -676,8 +1633,11 @@ document.addEventListener("DOMContentLoaded", function () {
                     sourceContext.getImageData(
 
                         pixelX,
+
                         pixelY,
+
                         pixelWidth,
+
                         pixelHeight
 
                     );
@@ -717,6 +1677,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         createBrightPatch(
 
                             original,
+
                             lightColors[colorName]
 
                         )
@@ -724,6 +1685,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 };
 
                 windows.push(item);
+
                 floor.push(item);
 
             }
@@ -740,7 +1702,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       AKTUALISIERUNG DER FENSTERBELEUCHTUNG
+       FENSTER AKTUALISIEREN
        ================================================= */
 
     function renderLights() {
@@ -748,7 +1710,9 @@ document.addEventListener("DOMContentLoaded", function () {
         context.clearRect(
 
             0, 0,
+
             canvasWidth,
+
             canvasHeight
 
         );
@@ -831,6 +1795,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const selected = randomItem(candidates);
 
         selected.lit = !selected.lit;
+
         selected.changedAt = now;
 
         renderLights();
@@ -908,7 +1873,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       ZEITSTEUERUNG EINZELNER BÜROS
+       LANGSAME UND ZUFÄLLIGE ZEITSTEUERUNG
        ================================================= */
 
     function scheduleSingleWindow() {
@@ -942,11 +1907,6 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
     }
-
-
-    /* =================================================
-       ZEITSTEUERUNG KOMPLETTER ETAGEN
-       ================================================= */
 
     function scheduleFloor() {
 
@@ -982,7 +1942,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       ANIMATIONEN STARTEN UND PAUSIEREN
+       ANIMATIONEN STARTEN
        ================================================= */
 
     function startAnimations() {
@@ -1002,23 +1962,31 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         scheduleSingleWindow();
+
         scheduleFloor();
 
     }
 
+
+    /* =================================================
+       ANIMATIONEN PAUSIEREN
+       ================================================= */
+
     function stopAnimations() {
 
         clearTimeout(singleWindowTimer);
+
         clearTimeout(floorTimer);
 
         singleWindowTimer = null;
+
         floorTimer = null;
 
     }
 
 
     /* =================================================
-       INITIALISIERUNG
+       SKYLINE INITIALISIEREN
        ================================================= */
 
     function initializeCity() {
@@ -1050,6 +2018,7 @@ document.addEventListener("DOMContentLoaded", function () {
             console.warn(
 
                 "SoundGate: Fensterbeleuchtung konnte " +
+
                 "nicht initialisiert werden.",
 
                 error
@@ -1086,7 +2055,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       ENERGIESPAREN BEI INAKTIVEM TAB
+       ENERGIESPAREN BEI INAKTIVEM BROWSER-TAB
        ================================================= */
 
     document.addEventListener(
@@ -1114,32 +2083,46 @@ document.addEventListener("DOMContentLoaded", function () {
        REDUZIERTE BEWEGUNG
        ================================================= */
 
-    reducedMotion.addEventListener(
+    function handleReducedMotion() {
 
-        "change",
+        if (reducedMotion.matches) {
 
-        function () {
+            stopAnimations();
 
-            if (reducedMotion.matches) {
+            windows.forEach(function (item) {
 
-                stopAnimations();
+                item.lit = item.initiallyLit;
 
-                windows.forEach(function (item) {
+            });
 
-                    item.lit = item.initiallyLit;
+            renderLights();
 
-                });
+        } else {
 
-                renderLights();
-
-            } else {
-
-                startAnimations();
-
-            }
+            startAnimations();
 
         }
 
-    );
+    }
+
+    if (reducedMotion.addEventListener) {
+
+        reducedMotion.addEventListener(
+
+            "change",
+
+            handleReducedMotion
+
+        );
+
+    } else if (reducedMotion.addListener) {
+
+        reducedMotion.addListener(
+
+            handleReducedMotion
+
+        );
+
+    }
 
 });
