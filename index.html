@@ -29,9 +29,21 @@
     <link href="https://fonts.googleapis.com/css2?family=Michroma&display=swap"
           rel="stylesheet">
 
-    <link rel="stylesheet" href="style.css?v=3">
+    <link rel="preload"
+          as="image"
+          href="images/background/RMB_Master_01_Himmel.webp">
 
-    <script src="script.js?v=3" defer></script>
+    <link rel="preload"
+          as="image"
+          href="images/background/RMB_Master_03_Skyline.webp">
+
+    <link rel="preload"
+          as="image"
+          href="images/buttons/navigation-button.webp">
+
+    <link rel="stylesheet" href="style.css?v=6">
+
+    <script src="script.js?v=6" defer></script>
 
 </head>
 
@@ -52,7 +64,7 @@
     <div id="sky-layer" class="scene-layer">
 
         <img
-            src="images/background/RMB_Master_01_Himmel.png"
+            src="images/background/RMB_Master_01_Himmel.webp"
             alt=""
             fetchpriority="high">
 
@@ -66,7 +78,7 @@
     <div id="river-layer" class="scene-layer">
 
         <img
-            src="images/background/RMB_Master_02_Main.png"
+            src="images/background/RMB_Master_02_Main.webp"
             alt="">
 
     </div>
@@ -80,7 +92,7 @@
 
         <img
             id="skyline-image"
-            src="images/background/RMB_Master_03_Skyline.png"
+            src="images/background/RMB_Master_03_Skyline.webp"
             alt="">
 
         <canvas id="city-window-lights"></canvas>
@@ -93,7 +105,7 @@
     <div id="aurora-layer" class="scene-layer">
 
         <img
-            src="images/background/RMB_Master_04_Lichteffekte.png"
+            src="images/background/RMB_Master_04_Lichteffekte.webp"
             alt="">
 
     </div>
@@ -223,19 +235,19 @@
 
 
     <!-- =================================================
-         YOUTUBE-PLAYER
+         YOUTUBE- UND SPOTIFY-PLAYER
          ================================================= -->
 
     <section id="featured-release"
              class="featured-release"
-             aria-label="Aktuelle Veröffentlichung">
+             aria-label="Musik-Playlist">
 
         <div class="video-container">
 
             <iframe
                 id="featured-video"
-                src="https://www.youtube-nocookie.com/embed/cqRoSpEF-LY"
-                title="R.M.B. – Are here! (Electro Club Mix)"
+                src="https://www.youtube-nocookie.com/embed/videoseries?list=PLQjsa7gzDLGg&amp;enablejsapi=1&amp;autoplay=0&amp;playsinline=1&amp;controls=1&amp;rel=0&amp;origin=https%3A%2F%2Frmb-music.github.io"
+                title="R.M.B. – YouTube Playlist"
                 loading="lazy"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 referrerpolicy="strict-origin-when-cross-origin"
