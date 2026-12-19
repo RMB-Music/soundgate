@@ -33,7 +33,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Michroma&display=swap"
           rel="stylesheet">
 
-
     <!-- =================================================
          PRIORISIERTE BILDGRAFIKEN
          ================================================= -->
@@ -52,12 +51,12 @@
 
     <link rel="preload"
           as="image"
-          href="images/logo/rmb-diamond.webp">
+          href="images/logo/rmb-diamond-animated.webp"
+          media="(prefers-reduced-motion: no-preference)">
 
     <link rel="preload"
           as="image"
           href="images/buttons/navigation-button.webp">
-
 
     <!-- =================================================
          CSS UND JAVASCRIPT
@@ -66,14 +65,119 @@
     <link rel="stylesheet"
           href="style.css?v=8">
 
-    <script src="script.js?v=8"
+    <script src="script.js?v=9"
             defer>
     </script>
+
+    <!-- =================================================
+         R.M.B. – LOGOPROPORTIONEN
+         ================================================= -->
+
+    <style>
+
+        .soundgate-header #logo-container {
+            height: auto;
+            justify-content: flex-start;
+        }
+
+        #logo-container > #diamond-stage {
+
+            position: relative;
+
+            width: 40%;
+
+            height: auto;
+
+            aspect-ratio: 720 / 398;
+
+            flex-shrink: 0;
+
+            overflow: visible;
+
+        }
+
+        #logo-container #diamond-rotor {
+
+            position: absolute;
+
+            inset: 0;
+
+            width: 100%;
+
+            height: 100%;
+
+            animation: none !important;
+
+            transform: none !important;
+
+            visibility: visible;
+
+        }
+
+        #diamond-rotor picture {
+
+            display: block;
+
+            width: 100%;
+
+            height: 100%;
+
+        }
+
+        #diamond-rotor #rmb-diamond {
+
+            display: block;
+
+            width: 100%;
+
+            height: 100%;
+
+            object-fit: contain;
+
+            animation: none !important;
+
+            transform: none !important;
+
+            filter: drop-shadow(
+                0 0 4px rgba(100, 203, 255, 0.36)
+            );
+
+        }
+
+        #logo-container > #rmb-logo {
+
+            width: 100%;
+
+            height: auto;
+
+            margin-top: -1.1%;
+
+            margin-left: auto;
+
+            margin-right: auto;
+
+            flex-shrink: 0;
+
+            object-fit: contain;
+
+            animation: none;
+
+            transform: none;
+
+        }
+
+        #diamond-3d,
+        #diamond-sparkle {
+
+            display: none !important;
+
+        }
+
+    </style>
 
 </head>
 
 <body>
-
 
 <!-- =====================================================
      FRANKFURTER NACHTKULISSE
@@ -83,10 +187,7 @@
      class="background-scene"
      aria-hidden="true">
 
-
-    <!-- =================================================
-         EBENE 1 – NACHTHIMMEL
-         ================================================= -->
+    <!-- NACHTHIMMEL -->
 
     <div id="sky-layer"
          class="scene-layer">
@@ -101,10 +202,7 @@
 
     <div id="sky-glow"></div>
 
-
-    <!-- =================================================
-         EBENE 2 – MAIN
-         ================================================= -->
+    <!-- MAIN -->
 
     <div id="river-layer"
          class="scene-layer">
@@ -114,16 +212,10 @@
             src="images/background/RMB_Master_02_Main.webp"
             alt="">
 
-
-        <!-- Dynamische Wasseroberfläche -->
-
         <canvas id="river-surface"
                 aria-hidden="true"
                 hidden>
         </canvas>
-
-
-        <!-- Kleine Wasserwellen -->
 
         <div id="river-ripples"
              aria-hidden="true">
@@ -131,17 +223,11 @@
 
     </div>
 
-
-    <!-- Lichtspiegelungen -->
-
     <div id="river-reflections"
          aria-hidden="true">
     </div>
 
-
-    <!-- =================================================
-         EBENE 3 – FRANKFURTER SKYLINE
-         ================================================= -->
+    <!-- FRANKFURTER SKYLINE -->
 
     <div id="skyline-layer"
          class="scene-layer">
@@ -158,10 +244,7 @@
 
     </div>
 
-
-    <!-- =================================================
-         EBENE 4 – AURORA BOREALIS
-         ================================================= -->
+    <!-- AURORA BOREALIS -->
 
     <div id="aurora-layer"
          class="scene-layer">
@@ -171,9 +254,6 @@
             src="images/background/RMB_Master_04_Lichteffekte.webp"
             alt="">
 
-
-        <!-- Linke seitliche Polarlichter -->
-
         <div id="aurora-left"
              class="aurora-ribbon">
 
@@ -182,9 +262,6 @@
             <div class="aurora-wave aurora-wave-secondary"></div>
 
         </div>
-
-
-        <!-- Rechte seitliche Polarlichter -->
 
         <div id="aurora-right"
              class="aurora-ribbon">
@@ -199,7 +276,6 @@
 
 </div>
 
-
 <!-- =====================================================
      R.M.B. SOUNDGATE
      ===================================================== -->
@@ -207,9 +283,8 @@
 <main id="soundgate"
       class="soundgate-container">
 
-
     <!-- =================================================
-         R.M.B. LOGO UND DIAMANT
+         R.M.B. LOGO
          ================================================= -->
 
     <header class="soundgate-header">
@@ -218,75 +293,42 @@
             R.M.B. SoundGate
         </h1>
 
-
-        <!-- =================================================
-             LOGO-GESAMTBEREICH
-             ================================================= -->
-
         <div id="logo-container">
-
-
-            <!-- Umgebungslicht -->
 
             <div id="logo-glow"
                  aria-hidden="true">
             </div>
 
-
-            <!-- =================================================
-                 EIGENSTÄNDIGER DIAMANT
-                 ================================================= -->
+            <!-- ANIMIERTER 3D-DIAMANT -->
 
             <div id="diamond-stage"
                  aria-hidden="true">
 
-
-                <!-- Lichtschein hinter dem Diamanten -->
-
                 <div id="diamond-glow"></div>
-
-
-                <!-- Diamantgrafik -->
 
                 <div id="diamond-rotor">
 
-                    <img
-                        id="rmb-diamond"
-                        src="images/logo/rmb-diamond.webp"
-                        width="960"
-                        height="530"
-                        alt=""
-                        fetchpriority="high">
+                    <picture>
 
-                </div>
+                        <source
+                            media="(prefers-reduced-motion: reduce)"
+                            srcset="images/logo/rmb-diamond.webp">
 
+                        <img
+                            id="rmb-diamond"
+                            src="images/logo/rmb-diamond-animated.webp"
+                            width="720"
+                            height="398"
+                            alt=""
+                            fetchpriority="high">
 
-                <!-- Dreidimensionale Diamantdarstellung -->
-
-                <canvas
-                    id="diamond-3d"
-                    aria-hidden="true"
-                    hidden>
-                </canvas>
-
-
-                <!-- Dynamische Lichtbrechung -->
-
-                <div id="diamond-sparkle"
-                     aria-hidden="true">
-
-                    <img
-                        src="images/logo/rmb-funkeln.webp"
-                        alt="">
+                    </picture>
 
                 </div>
 
             </div>
 
-
-            <!-- =================================================
-                 FESTSTEHENDER R.M.B. SCHRIFTZUG
-                 ================================================= -->
+            <!-- FESTSTEHENDER R.M.B. SCHRIFTZUG -->
 
             <img
                 id="rmb-logo"
@@ -299,10 +341,7 @@
 
         </div>
 
-
-        <!-- =================================================
-             SOUNDGATE – SCHRIFTZUG
-             ================================================= -->
+        <!-- SOUNDGATE -->
 
         <div id="soundgate-brand"
              class="soundgate-brand">
@@ -324,7 +363,6 @@
 
     </header>
 
-
     <!-- =================================================
          SOCIAL-MEDIA-BUTTONS
          ================================================= -->
@@ -332,7 +370,6 @@
     <nav id="social-media"
          class="social-buttons"
          aria-label="Social Media">
-
 
         <!-- FACEBOOK -->
 
@@ -348,7 +385,6 @@
 
         </a>
 
-
         <!-- TIKTOK -->
 
         <a class="social-button"
@@ -363,7 +399,6 @@
 
         </a>
 
-
         <!-- YOUTUBE -->
 
         <a class="social-button"
@@ -377,7 +412,6 @@
                 alt="YouTube">
 
         </a>
-
 
         <!-- INSTAGRAM -->
 
@@ -394,7 +428,6 @@
         </a>
 
     </nav>
-
 
     <!-- =================================================
          OFFIZIELLER MUSIKPLAYER
@@ -420,7 +453,6 @@
 
     </section>
 
-
     <!-- =================================================
          SOUNDGATE – NAVIGATIONSTASTEN
          ================================================= -->
@@ -429,10 +461,7 @@
          class="navigation-buttons"
          aria-label="Musikplattformen">
 
-
-        <!-- =================================================
-             OFFICIAL WEBSITE
-             ================================================= -->
+        <!-- OFFICIAL WEBSITE -->
 
         <a class="navigation-button"
            href="https://rmb-music.github.io/"
@@ -465,10 +494,7 @@
 
         </a>
 
-
-        <!-- =================================================
-             YOUTUBE
-             ================================================= -->
+        <!-- YOUTUBE -->
 
         <a class="navigation-button"
            data-platform="youtube"
@@ -501,10 +527,7 @@
 
         </a>
 
-
-        <!-- =================================================
-             SPOTIFY
-             ================================================= -->
+        <!-- SPOTIFY -->
 
         <a class="navigation-button"
            data-platform="spotify"
@@ -537,10 +560,7 @@
 
         </a>
 
-
-        <!-- =================================================
-             AMAZON MUSIC
-             ================================================= -->
+        <!-- AMAZON MUSIC -->
 
         <a class="navigation-button"
            data-platform="amazon-music"
@@ -573,10 +593,7 @@
 
         </a>
 
-
-        <!-- =================================================
-             SOUNDCLOUD
-             ================================================= -->
+        <!-- SOUNDCLOUD -->
 
         <a class="navigation-button"
            data-platform="soundcloud"
@@ -609,10 +626,7 @@
 
         </a>
 
-
-        <!-- =================================================
-             KIBEATS
-             ================================================= -->
+        <!-- KIBEATS -->
 
         <a class="navigation-button"
            data-platform="kibeats"
@@ -645,10 +659,7 @@
 
         </a>
 
-
-        <!-- =================================================
-             APPLE MUSIC
-             ================================================= -->
+        <!-- APPLE MUSIC -->
 
         <a class="navigation-button"
            data-platform="apple-music"
@@ -681,10 +692,7 @@
 
         </a>
 
-
-        <!-- =================================================
-             ITUNES
-             ================================================= -->
+        <!-- ITUNES -->
 
         <a class="navigation-button"
            data-platform="itunes"
@@ -718,7 +726,6 @@
         </a>
 
     </nav>
-
 
     <!-- =================================================
          FUSSZEILE
