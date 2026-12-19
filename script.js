@@ -15,8 +15,10 @@ document.addEventListener("DOMContentLoaded", function () {
         document.getElementById("copyright-year");
 
     if (copyrightYear) {
+
         copyrightYear.textContent =
             new Date().getFullYear();
+
     }
 
 
@@ -122,23 +124,35 @@ document.addEventListener("DOMContentLoaded", function () {
     additionalStyles.textContent = `
 
         #featured-release {
+
             display: flex;
+
             flex-direction: column;
+
             gap: 5px;
+
         }
 
         .player-toolbar {
+
             display: flex;
+
             justify-content: center;
+
             align-items: center;
+
             gap: 5px;
+
             width: 100%;
+
         }
 
         .player-control {
+
             display: inline-flex;
 
             justify-content: center;
+
             align-items: center;
 
             min-height: 28px;
@@ -156,6 +170,7 @@ document.addEventListener("DOMContentLoaded", function () {
             color: #dbe8f9;
 
             font: inherit;
+
             font-size: 9px;
 
             white-space: nowrap;
@@ -167,9 +182,11 @@ document.addEventListener("DOMContentLoaded", function () {
             transition:
                 background 0.2s ease,
                 box-shadow 0.2s ease;
+
         }
 
         .player-control.is-active {
+
             border-color: #57c8ff;
 
             box-shadow:
@@ -177,29 +194,41 @@ document.addEventListener("DOMContentLoaded", function () {
 
             background:
                 rgba(25, 55, 85, 0.95);
+
         }
 
         .player-control:disabled {
+
             opacity: 0.36;
+
             cursor: default;
+
         }
 
         .player-control:focus-visible {
+
             outline: 2px solid #45d9ff;
+
             outline-offset: 2px;
+
         }
 
         .player-skip {
+
             min-width: 32px;
 
             padding: 2px 8px;
 
             font-family: Arial, sans-serif;
+
             font-size: 20px;
+
         }
 
         .player-playlist-link {
+
             font-size: 9px;
+
         }
 
         @media (orientation: portrait) {
@@ -223,18 +252,25 @@ document.addEventListener("DOMContentLoaded", function () {
                     width: var(--gate-width);
 
                 }
+
             }
+
         }
 
         @media (max-width: 380px) {
 
             .player-control {
+
                 padding: 5px 7px;
+
                 font-size: 8px;
+
             }
 
             .player-toolbar {
+
                 gap: 4px;
+
             }
 
         }
@@ -249,9 +285,11 @@ document.addEventListener("DOMContentLoaded", function () {
        ================================================= */
 
     const lightButtons = Array.from(
+
         document.querySelectorAll(
             ".navigation-button, .social-button"
         )
+
     );
 
     const navigationDelay = 1000;
@@ -270,13 +308,17 @@ document.addEventListener("DOMContentLoaded", function () {
     function getButtonKey(button) {
 
         if (button.dataset.platform) {
+
             return button.dataset.platform;
+
         }
 
         if (button.classList.contains(
             "player-playlist-link"
         )) {
+
             return "playlist";
+
         }
 
         return "official-website";
@@ -291,7 +333,9 @@ document.addEventListener("DOMContentLoaded", function () {
     function deactivateAllButtons() {
 
         lightButtons.forEach(function (button) {
+
             button.classList.remove("is-active");
+
         });
 
         activeButton = null;
@@ -320,13 +364,18 @@ document.addEventListener("DOMContentLoaded", function () {
             try {
 
                 history.replaceState(
+
                     {
+
                         ...history.state,
 
                         soundgateActiveButton:
                             getButtonKey(button)
+
                     },
+
                     ""
+
                 );
 
             } catch (error) {
@@ -337,6 +386,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 );
 
             }
+
         }
 
     }
@@ -358,7 +408,9 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         const button = lightButtons.find(
+
             item => getButtonKey(item) === savedButton
+
         );
 
         if (button) {
@@ -384,7 +436,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 event.shiftKey ||
                 event.altKey
             ) {
+
                 return;
+
             }
 
             if (
@@ -412,6 +466,7 @@ document.addEventListener("DOMContentLoaded", function () {
             activateButton(button);
 
             navigationTimer = window.setTimeout(
+
                 function () {
 
                     if (!navigationPending) {
@@ -434,7 +489,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
-    lightButtons.forEach(registerDelayedNavigation);
+    lightButtons.forEach(
+        registerDelayedNavigation
+    );
 
     deactivateAllButtons();
 
@@ -518,8 +575,11 @@ document.addEventListener("DOMContentLoaded", function () {
         ) {
 
             youtubeParameters.set(
+
                 "origin",
+
                 window.location.origin
+
             );
 
         }
@@ -783,6 +843,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     youtubePlayer.previousVideo();
 
                 }
+
             }
         );
 
@@ -804,6 +865,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     youtubePlayer.nextVideo();
 
                 }
+
             }
         );
 
@@ -819,11 +881,15 @@ document.addEventListener("DOMContentLoaded", function () {
                 !window.YT.Player ||
                 youtubePlayer
             ) {
+
                 return;
+
             }
 
             youtubePlayer = new window.YT.Player(
+
                 "featured-video",
+
                 {
 
                     events: {
@@ -853,6 +919,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     }
 
                 }
+
             );
 
         }
@@ -900,7 +967,9 @@ document.addEventListener("DOMContentLoaded", function () {
     function randomItem(items) {
 
         return items[
+
             Math.floor(Math.random() * items.length)
+
         ];
 
     }
@@ -935,12 +1004,45 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     const context = canvas.getContext("2d", {
+
         alpha: true
+
     });
 
     if (!context) {
         return;
     }
+
+
+    /* =================================================
+       EINSTELLUNGEN DER FENSTERBELEUCHTUNG
+       ================================================= */
+
+    const cityLighting = {
+
+        singleWindowDelayMin: 1500,
+
+        singleWindowDelayMax: 3000,
+
+        singleWindowCountMin: 5,
+
+        singleWindowCountMax: 8,
+
+        singleWindowHoldTime: 6500,
+
+        floorDelayMin: 8000,
+
+        floorDelayMax: 15000,
+
+        floorHoldTime: 12000,
+
+        maximumChangedRatio: 0.22,
+
+        darkWindowIntensity: 1.0,
+
+        brightWindowIntensity: 1.0
+
+    };
 
 
     /* =================================================
@@ -981,7 +1083,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const sourceContext =
         sourceCanvas.getContext("2d", {
+
             willReadFrequently: true
+
         });
 
     if (!sourceContext) {
@@ -995,11 +1099,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const lightColors = {
 
-        warm: [255, 221, 165],
+        warm: [255, 229, 179],
 
-        neutral: [220, 232, 240],
+        neutral: [235, 244, 255],
 
-        cool: [161, 213, 244]
+        cool: [185, 225, 255]
 
     };
 
@@ -1136,9 +1240,13 @@ document.addEventListener("DOMContentLoaded", function () {
     function luminance(r, g, b) {
 
         return (
+
             r * 0.2126 +
+
             g * 0.7152 +
+
             b * 0.0722
+
         );
 
     }
@@ -1150,13 +1258,19 @@ document.addEventListener("DOMContentLoaded", function () {
         let brightPixels = 0;
 
         for (
+
             let i = 0;
+
             i < pixelData.data.length;
+
             i += 4
+
         ) {
 
             if (pixelData.data[i + 3] < 200) {
+
                 continue;
+
             }
 
             visiblePixels++;
@@ -1171,7 +1285,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             );
 
-            if (light > 125) {
+            if (light > 115) {
 
                 brightPixels++;
 
@@ -1214,9 +1328,13 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
         for (
+
             let i = 0;
+
             i < original.data.length;
+
             i += 4
+
         ) {
 
             const light = luminance(
@@ -1230,21 +1348,31 @@ document.addEventListener("DOMContentLoaded", function () {
             );
 
             const strength = clamp(
-                (light - 40) / 100,
+
+                (light - 28) / 85,
+
                 0,
+
                 1
+
             );
 
             patch.data[i] = Math.round(
-                original.data[i] * 0.10
+
+                original.data[i] * 0.06
+
             );
 
             patch.data[i + 1] = Math.round(
-                original.data[i + 1] * 0.16
+
+                original.data[i + 1] * 0.11
+
             );
 
             patch.data[i + 2] = Math.round(
-                original.data[i + 2] * 0.28
+
+                original.data[i + 2] * 0.19
+
             );
 
             patch.data[i + 3] = Math.round(
@@ -1253,7 +1381,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 strength *
 
-                0.98
+                cityLighting.darkWindowIntensity
 
             );
 
@@ -1279,18 +1407,26 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
         const intensity =
-            randomBetween(0.86, 0.98);
+            randomBetween(0.94, 1.0);
 
         for (
+
             let y = 0;
+
             y < original.height;
+
             y++
+
         ) {
 
             for (
+
                 let x = 0;
+
                 x < original.width;
+
                 x++
+
             ) {
 
                 const i =
@@ -1316,7 +1452,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 const feather = clamp(
 
-                    Math.min(edgeX, edgeY) * 7,
+                    Math.min(edgeX, edgeY) * 9,
 
                     0,
 
@@ -1336,7 +1472,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 const glassMask = clamp(
 
-                    (210 - originalLight) / 125,
+                    (230 - originalLight) / 110,
 
                     0,
 
@@ -1346,24 +1482,30 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 const texture = clamp(
 
-                    0.85 + originalLight / 700,
+                    0.90 + originalLight / 650,
 
-                    0.85,
+                    0.90,
 
                     1
 
                 );
 
                 patch.data[i] = Math.round(
+
                     color[0] * texture
+
                 );
 
                 patch.data[i + 1] = Math.round(
+
                     color[1] * texture
+
                 );
 
                 patch.data[i + 2] = Math.round(
+
                     color[2] * texture
+
                 );
 
                 patch.data[i + 3] = Math.round(
@@ -1374,7 +1516,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
                     glassMask *
 
-                    intensity
+                    intensity *
+
+                    cityLighting.brightWindowIntensity
 
                 );
 
@@ -1398,10 +1542,15 @@ document.addEventListener("DOMContentLoaded", function () {
         floors.length = 0;
 
         sourceContext.clearRect(
+
             0,
+
             0,
+
             canvasWidth,
+
             canvasHeight
+
         );
 
         sourceContext.drawImage(
@@ -1459,26 +1608,39 @@ document.addEventListener("DOMContentLoaded", function () {
                     (endY - startY) * position;
 
                 const width = Math.max(
+
                     2,
+
                     spacing * 0.78
+
                 );
 
                 const pixelWidth = Math.max(
+
                     2,
+
                     Math.round(width * scaleX)
+
                 );
 
                 const pixelHeight = Math.max(
+
                     2,
+
                     Math.round(height * scaleY)
+
                 );
 
                 const pixelX = Math.round(
+
                     (centerX - width / 2) * scaleX
+
                 );
 
                 const pixelY = Math.round(
+
                     (centerY - height / 2) * scaleY
+
                 );
 
                 const original =
@@ -1498,7 +1660,9 @@ document.addEventListener("DOMContentLoaded", function () {
                     analyzeWindow(original);
 
                 if (!analysis || !analysis.valid) {
+
                     continue;
+
                 }
 
                 const item = {
@@ -1551,7 +1715,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
-       SICHTBARE BÜROFENSTER ERMITTELN
+       FREIE SICHT AUF DIE SKYLINE ERMITTELN
        ================================================= */
 
     function isWindowVisible(item) {
@@ -1579,13 +1743,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (
 
-            centerX < 0 ||
+            centerX < 3 ||
 
-            centerX > window.innerWidth ||
+            centerX > window.innerWidth - 3 ||
 
-            centerY < 0 ||
+            centerY < 3 ||
 
-            centerY > window.innerHeight
+            centerY > window.innerHeight - 3
 
         ) {
 
@@ -1593,31 +1757,72 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
-        const element =
-            document.elementFromPoint(
-                centerX,
-                centerY
-            );
+        const relativeX =
 
-        if (!element) {
+            (item.x + item.width / 2) /
+            canvasWidth;
+
+        if (
+
+            window.matchMedia(
+                "(orientation: landscape) and (min-width: 768px)"
+            ).matches &&
+
+            (
+                relativeX < 0.075 ||
+                relativeX > 0.925
+            )
+
+        ) {
+
             return false;
+
         }
 
-        const covered = element.closest(
+        const coveringElements =
 
-            ".navigation-button, " +
+            document.querySelectorAll(
 
-            ".video-container, " +
+                ".navigation-button, " +
 
-            ".social-button, " +
+                ".video-container, " +
 
-            "#logo-container, " +
+                ".social-button, " +
 
-            ".player-toolbar"
+                "#logo-container, " +
 
-        );
+                ".soundgate-slogan, " +
 
-        return !covered;
+                ".player-toolbar, " +
+
+                ".soundgate-footer"
+
+            );
+
+        for (const element of coveringElements) {
+
+            const rect =
+                element.getBoundingClientRect();
+
+            if (
+
+                centerX >= rect.left - 3 &&
+
+                centerX <= rect.right + 3 &&
+
+                centerY >= rect.top - 3 &&
+
+                centerY <= rect.bottom + 3
+
+            ) {
+
+                return false;
+
+            }
+
+        }
+
+        return true;
 
     }
 
@@ -1629,16 +1834,23 @@ document.addEventListener("DOMContentLoaded", function () {
     function renderLights() {
 
         context.clearRect(
+
             0,
+
             0,
+
             canvasWidth,
+
             canvasHeight
+
         );
 
         windows.forEach(function (item) {
 
             if (item.lit === item.initiallyLit) {
+
                 return;
+
             }
 
             const patch = item.lit
@@ -1663,6 +1875,70 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
+       SICHTBARE FENSTER AUSWÄHLEN
+       ================================================= */
+
+    function selectVisibleWindows(now, holdTime) {
+
+        return windows.filter(function (item) {
+
+            return (
+
+                now - item.changedAt > holdTime &&
+
+                isWindowVisible(item)
+
+            );
+
+        });
+
+    }
+
+
+    /* =================================================
+       VERTEILTE BÜRORÄUME AUSWÄHLEN
+       ================================================= */
+
+    function chooseDistributedWindow(items, selected) {
+
+        if (!items.length) {
+
+            return null;
+
+        }
+
+        const distributed = items.filter(
+
+            item => selected.every(function (other) {
+
+                const distance = Math.hypot(
+
+                    item.x - other.x,
+
+                    item.y - other.y
+
+                );
+
+                return distance > 32;
+
+            })
+
+        );
+
+        return randomItem(
+
+            distributed.length
+
+                ? distributed
+
+                : items
+
+        );
+
+    }
+
+
+    /* =================================================
        EINZELNE BÜRORÄUME WECHSELN
        ================================================= */
 
@@ -1674,128 +1950,138 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const now = Date.now();
 
-        let available = windows.filter(
-            item => now - item.changedAt > 18000
+        let available = selectVisibleWindows(
+
+            now,
+
+            cityLighting.singleWindowHoldTime
+
         );
 
-        const visible = available.filter(
+        if (!available.length) {
+
+            return;
+
+        }
+
+        const visibleWindows = windows.filter(
             isWindowVisible
         );
 
-        if (visible.length >= 4) {
+        const modified = visibleWindows.filter(
 
-            available = visible;
-
-        }
-
-        if (!available.length) {
-            return;
-        }
-
-        const modified = windows.filter(
             item => item.lit !== item.initiallyLit
+
         );
 
         const restoreMode =
-            modified.length > windows.length * 0.12;
 
-        let changes = 0;
+            modified.length >
 
+            visibleWindows.length *
 
-        /* Beleuchtete Büros ausschalten */
+            cityLighting.maximumChangedRatio;
 
-        let illuminated = available.filter(
-            item => item.lit
+        const requestedChanges = Math.floor(
+
+            randomBetween(
+
+                cityLighting.singleWindowCountMin,
+
+                cityLighting.singleWindowCountMax + 1
+
+            )
+
         );
 
-        if (restoreMode) {
+        const numberOfChanges = Math.min(
 
-            const restored = illuminated.filter(
-                item => !item.initiallyLit
+            requestedChanges,
+
+            available.length
+
+        );
+
+        const selected = [];
+
+        for (
+
+            let n = 0;
+
+            n < numberOfChanges;
+
+            n++
+
+        ) {
+
+            let candidates = available.filter(
+
+                item => !selected.includes(item)
+
             );
 
-            if (restored.length) {
+            if (!candidates.length) {
 
-                illuminated = restored;
+                break;
 
             }
 
-        }
+            const desiredState = n % 2 === 0;
 
-        if (illuminated.length) {
+            const oppositeState = candidates.filter(
+
+                item => item.lit !== desiredState
+
+            );
+
+            if (oppositeState.length) {
+
+                candidates = oppositeState;
+
+            }
+
+            if (restoreMode) {
+
+                const restoreCandidates =
+                    candidates.filter(
+
+                        item =>
+                            item.lit !== item.initiallyLit
+
+                    );
+
+                if (restoreCandidates.length) {
+
+                    candidates = restoreCandidates;
+
+                }
+
+            }
 
             const item =
-                randomItem(illuminated);
+                chooseDistributedWindow(
 
-            item.lit = false;
+                    candidates,
 
-            item.changedAt = now;
+                    selected
 
-            changes++;
+                );
 
-        }
+            if (!item) {
 
-
-        /* Dunkle Büros einschalten */
-
-        let dark = available.filter(
-
-            item => !item.lit &&
-                    item.changedAt !== now
-
-        );
-
-        if (restoreMode) {
-
-            const restored = dark.filter(
-                item => item.initiallyLit
-            );
-
-            if (restored.length) {
-
-                dark = restored;
+                break;
 
             }
 
-        }
-
-        if (dark.length) {
-
-            const item = randomItem(dark);
-
-            item.lit = true;
+            item.lit = !item.lit;
 
             item.changedAt = now;
 
-            changes++;
+            selected.push(item);
 
         }
 
-
-        /* Weitere einzelne Büroräume */
-
-        if (Math.random() < 0.45) {
-
-            const remaining = available.filter(
-                item => item.changedAt !== now
-            );
-
-            if (remaining.length) {
-
-                const item =
-                    randomItem(remaining);
-
-                item.lit = !item.lit;
-
-                item.changedAt = now;
-
-                changes++;
-
-            }
-
-        }
-
-        if (changes > 0) {
+        if (selected.length) {
 
             renderLights();
 
@@ -1816,50 +2102,68 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const now = Date.now();
 
-        let candidates = floors.filter(
+        const candidates = floors.filter(
 
-            floor => floor.every(
-                item => now - item.changedAt > 22000
-            )
+            floor => {
+
+                const visible =
+                    floor.filter(isWindowVisible);
+
+                const sufficientlyVisible =
+
+                    visible.length >=
+
+                    Math.max(
+
+                        3,
+
+                        Math.ceil(floor.length * 0.5)
+
+                    );
+
+                const ready = floor.every(
+
+                    item =>
+
+                        now - item.changedAt >
+
+                        cityLighting.floorHoldTime
+
+                );
+
+                return sufficientlyVisible && ready;
+
+            }
 
         );
-
-        const visibleFloors = candidates.filter(
-
-            floor =>
-                floor.filter(isWindowVisible).length >=
-                Math.max(
-                    2,
-                    Math.ceil(floor.length / 2)
-                )
-
-        );
-
-        if (visibleFloors.length) {
-
-            candidates = visibleFloors;
-
-        }
 
         if (!candidates.length) {
+
             return;
+
         }
 
         const floor =
             randomItem(candidates);
 
         const currentlyLit = floor.filter(
+
             item => item.lit
+
         ).length;
 
         const modifiedCount = floor.filter(
+
             item => item.lit !== item.initiallyLit
+
         ).length;
 
         const restoreOriginal =
+
             modifiedCount > floor.length * 0.5;
 
         const newState =
+
             currentlyLit < floor.length / 2;
 
         floor.forEach(function (item) {
@@ -1888,17 +2192,28 @@ document.addEventListener("DOMContentLoaded", function () {
         clearTimeout(singleWindowTimer);
 
         if (
+
             document.hidden ||
+
             reducedMotion.matches
+
         ) {
+
             return;
+
         }
 
         const delay = firstRun
 
-            ? randomBetween(1200, 2200)
+            ? randomBetween(800, 1400)
 
-            : randomBetween(3500, 8500);
+            : randomBetween(
+
+                cityLighting.singleWindowDelayMin,
+
+                cityLighting.singleWindowDelayMax
+
+            );
 
         singleWindowTimer = setTimeout(
 
@@ -1926,17 +2241,28 @@ document.addEventListener("DOMContentLoaded", function () {
         clearTimeout(floorTimer);
 
         if (
+
             document.hidden ||
+
             reducedMotion.matches
+
         ) {
+
             return;
+
         }
 
         const delay = firstRun
 
-            ? randomBetween(6500, 10000)
+            ? randomBetween(5000, 8000)
 
-            : randomBetween(18000, 42000);
+            : randomBetween(
+
+                cityLighting.floorDelayMin,
+
+                cityLighting.floorDelayMax
+
+            );
 
         floorTimer = setTimeout(
 
@@ -2006,10 +2332,15 @@ document.addEventListener("DOMContentLoaded", function () {
     function initializeCity() {
 
         if (
+
             initialized ||
+
             !skylineImage.naturalWidth
+
         ) {
+
             return;
+
         }
 
         try {
@@ -2039,8 +2370,11 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     if (
+
         skylineImage.complete &&
+
         skylineImage.naturalWidth
+
     ) {
 
         initializeCity();
@@ -2086,6 +2420,31 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =================================================
+       RÜCKKEHR AUS DEM BROWSER-VERLAUF
+       ================================================= */
+
+    window.addEventListener(
+
+        "pagehide",
+
+        stopAnimations
+
+    );
+
+    window.addEventListener(
+
+        "pageshow",
+
+        function () {
+
+            startAnimations(true);
+
+        }
+
+    );
+
+
+    /* =================================================
        REDUZIERTE BEWEGUNG
        ================================================= */
 
@@ -2124,7 +2483,9 @@ document.addEventListener("DOMContentLoaded", function () {
     } else if (reducedMotion.addListener) {
 
         reducedMotion.addListener(
+
             handleReducedMotion
+
         );
 
     }
