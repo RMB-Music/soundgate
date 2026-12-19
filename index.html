@@ -4,6 +4,7 @@
 <head>
 
     <meta charset="UTF-8">
+
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
@@ -14,7 +15,8 @@
 
     <title>R.M.B. | SoundGate</title>
 
-    <link rel="icon" type="image/png"
+    <link rel="icon"
+          type="image/png"
           href="images/logo/favicon.png">
 
     <link rel="preconnect"
@@ -27,13 +29,14 @@
     <link href="https://fonts.googleapis.com/css2?family=Michroma&display=swap"
           rel="stylesheet">
 
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=3">
 
-    <script src="script.js" defer></script>
+    <script src="script.js?v=3" defer></script>
 
 </head>
 
 <body>
+
 
 <!-- =====================================================
      FRANKFURTER NACHTKULISSE
@@ -42,6 +45,7 @@
 <div id="soundgate-background"
      class="background-scene"
      aria-hidden="true">
+
 
     <!-- Ebene 1: Nachthimmel -->
 
@@ -70,7 +74,7 @@
     <div id="river-reflections"></div>
 
 
-    <!-- Ebene 3: Frankfurter Skyline -->
+    <!-- Ebene 3: Skyline -->
 
     <div id="skyline-layer" class="scene-layer">
 
@@ -78,8 +82,6 @@
             id="skyline-image"
             src="images/background/RMB_Master_03_Skyline.png"
             alt="">
-
-        <!-- Animierte Bürofenster und Büroetagen -->
 
         <canvas id="city-window-lights"></canvas>
 
@@ -100,7 +102,7 @@
 
 
 <!-- =====================================================
-     SOUN​​DGATE – HAUPTINHALT
+     SOUNDGATE
      ===================================================== -->
 
 <main id="soundgate"
@@ -108,21 +110,28 @@
 
 
     <!-- =================================================
-         R.M.B. LOGO UND DIAMANT
+         R.M.B. LOGO
          ================================================= -->
 
     <header class="soundgate-header">
 
+        <h1 class="visually-hidden">
+            R.M.B. SoundGate
+        </h1>
+
         <div id="logo-container">
+
+            <div id="logo-glow"
+                 aria-hidden="true">
+            </div>
 
             <img
                 id="rmb-logo"
                 src="images/logo/rmb-logo.png"
+                width="1942"
+                height="809"
                 alt="R.M.B."
                 fetchpriority="high">
-
-            <div id="logo-glow"
-                 aria-hidden="true"></div>
 
             <div id="diamond-sparkle"
                  aria-hidden="true">
@@ -135,10 +144,6 @@
 
         </div>
 
-        <h1 class="soundgate-title">
-            SoundGate
-        </h1>
-
         <p class="soundgate-slogan">
             The sound of R.M.B.
         </p>
@@ -147,208 +152,95 @@
 
 
     <!-- =================================================
-         MUSIKPLATTFORMEN
+         SOCIAL-MEDIA-BUTTONS
          ================================================= -->
 
-    <section id="streaming"
-             class="soundgate-section">
-
-        <h2>Music Streaming</h2>
-
-        <div class="streaming-buttons">
-
-            <!-- YouTube -->
-
-            <a class="platform-button"
-               data-platform="youtube"
-               href="https://hyperfollow.com/rmb13"
-               target="_blank"
-               rel="noopener noreferrer"
-               aria-label="YouTube">
-
-                <img
-                    src="images/buttons/youtube.png"
-                    alt="YouTube">
-
-            </a>
+    <nav id="social-media"
+         class="social-buttons"
+         aria-label="Social Media">
 
 
-            <!-- YouTube Music -->
+        <!-- Facebook -->
 
-            <a class="platform-button"
-               data-platform="youtube-music"
-               href="https://hyperfollow.com/rmb13"
-               target="_blank"
-               rel="noopener noreferrer"
-               aria-label="YouTube Music">
+        <a class="social-button"
+           data-platform="facebook"
+           aria-label="Facebook"
+           role="link"
+           aria-disabled="true">
 
-                <img
-                    src="images/buttons/youtube-music.png"
-                    alt="YouTube Music">
+            <img
+                src="images/icons/facebook.png"
+                alt="Facebook">
 
-            </a>
-
-
-            <!-- Spotify -->
-
-            <a class="platform-button"
-               data-platform="spotify"
-               href="https://hyperfollow.com/rmb13"
-               target="_blank"
-               rel="noopener noreferrer"
-               aria-label="Spotify">
-
-                <img
-                    src="images/buttons/spotify.png"
-                    alt="Spotify">
-
-            </a>
+        </a>
 
 
-            <!-- Amazon Music -->
+        <!-- TikTok -->
 
-            <a class="platform-button"
-               data-platform="amazon-music"
-               href="https://hyperfollow.com/rmb13"
-               target="_blank"
-               rel="noopener noreferrer"
-               aria-label="Amazon Music">
+        <a class="social-button"
+           data-platform="tiktok"
+           aria-label="TikTok"
+           role="link"
+           aria-disabled="true">
 
-                <img
-                    src="images/buttons/amazon-music.png"
-                    alt="Amazon Music">
+            <img
+                src="images/icons/tiktok.png"
+                alt="TikTok">
 
-            </a>
-
-
-            <!-- Apple Music -->
-
-            <a class="platform-button"
-               data-platform="apple-music"
-               href="https://hyperfollow.com/rmb13"
-               target="_blank"
-               rel="noopener noreferrer"
-               aria-label="Apple Music">
-
-                <img
-                    src="images/buttons/apple-music.png"
-                    alt="Apple Music">
-
-            </a>
+        </a>
 
 
-            <!-- iTunes -->
+        <!-- YouTube -->
 
-            <a class="platform-button"
-               data-platform="itunes"
-               href="https://hyperfollow.com/rmb13"
-               target="_blank"
-               rel="noopener noreferrer"
-               aria-label="iTunes">
+        <a class="social-button"
+           data-platform="youtube-social"
+           aria-label="YouTube"
+           role="link"
+           aria-disabled="true">
 
-                <img
-                    src="images/buttons/itunes.png"
-                    alt="iTunes">
+            <img
+                src="images/icons/youtube.png"
+                alt="YouTube">
 
-            </a>
-
-
-            <!-- Deezer -->
-
-            <a class="platform-button"
-               data-platform="deezer"
-               href="https://hyperfollow.com/rmb13"
-               target="_blank"
-               rel="noopener noreferrer"
-               aria-label="Deezer">
-
-                <img
-                    src="images/buttons/deezer.png"
-                    alt="Deezer">
-
-            </a>
+        </a>
 
 
-            <!-- SoundCloud -->
+        <!-- Instagram -->
 
-            <a class="platform-button"
-               data-platform="soundcloud"
-               href="https://hyperfollow.com/rmb13"
-               target="_blank"
-               rel="noopener noreferrer"
-               aria-label="SoundCloud">
+        <a class="social-button"
+           data-platform="instagram"
+           aria-label="Instagram"
+           role="link"
+           aria-disabled="true">
 
-                <img
-                    src="images/buttons/soundcloud.png"
-                    alt="SoundCloud">
+            <img
+                src="images/icons/instagram.png"
+                alt="Instagram">
 
-            </a>
+        </a>
 
-
-            <!-- TikTok Music Library -->
-
-            <a class="platform-button"
-               data-platform="tiktok-music"
-               href="https://hyperfollow.com/rmb13"
-               target="_blank"
-               rel="noopener noreferrer"
-               aria-label="TikTok Music">
-
-                <img
-                    src="images/buttons/tiktok-music.png"
-                    alt="TikTok Music">
-
-            </a>
-
-
-            <!-- Bandcamp -->
-
-            <a class="platform-button"
-               data-platform="bandcamp"
-               href="https://hyperfollow.com/rmb13"
-               target="_blank"
-               rel="noopener noreferrer"
-               aria-label="Bandcamp">
-
-                <img
-                    src="images/buttons/bandcamp.png"
-                    alt="Bandcamp">
-
-            </a>
-
-        </div>
-
-    </section>
+    </nav>
 
 
     <!-- =================================================
-         MUSIKVIDEO
+         YOUTUBE-PLAYER
          ================================================= -->
 
     <section id="featured-release"
-             class="soundgate-section">
+             class="featured-release"
+             aria-label="Aktuelle Veröffentlichung">
 
-        <h2>Featured Release</h2>
+        <div class="video-container">
 
-        <div class="media-panel">
-
-            <h3 id="featured-title">
-                R.M.B. … are here!
-            </h3>
-
-            <div class="video-container">
-
-                <iframe
-                    id="featured-video"
-                    src="https://www.youtube-nocookie.com/embed/cqRoSpEF-LY"
-                    title="R.M.B. – Music Video"
-                    loading="lazy"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    referrerpolicy="strict-origin-when-cross-origin"
-                    allowfullscreen>
-                </iframe>
-
-            </div>
+            <iframe
+                id="featured-video"
+                src="https://www.youtube-nocookie.com/embed/cqRoSpEF-LY"
+                title="R.M.B. – Are here! (Electro Club Mix)"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen>
+            </iframe>
 
         </div>
 
@@ -356,150 +248,286 @@
 
 
     <!-- =================================================
-         PLAYLISTS
+         SOUNDGATE – NAVIGATIONSTASTEN
          ================================================= -->
 
-    <section id="playlists"
-             class="soundgate-section">
-
-        <h2>Playlists</h2>
-
-        <div class="playlist-buttons">
-
-            <a class="playlist-button"
-               data-platform="youtube-playlist"
-               href="https://hyperfollow.com/rmb13"
-               target="_blank"
-               rel="noopener noreferrer">
-
-                <img
-                    src="images/icons/youtube.png"
-                    alt="">
-
-                <span>YouTube Playlists</span>
-
-            </a>
-
-            <a class="playlist-button"
-               data-platform="spotify-playlist"
-               href="https://hyperfollow.com/rmb13"
-               target="_blank"
-               rel="noopener noreferrer">
-
-                <img
-                    src="images/icons/spotify.png"
-                    alt="">
-
-                <span>Spotify Playlists</span>
-
-            </a>
-
-        </div>
-
-        <div id="spotify-player"
-             class="spotify-player"
-             hidden>
-        </div>
-
-    </section>
+    <nav id="platform-navigation"
+         class="navigation-buttons"
+         aria-label="Musikplattformen">
 
 
-    <!-- =================================================
-         SOCIAL MEDIA
-         ================================================= -->
+        <!-- OFFICIAL WEBSITE -->
 
-    <section id="social-media"
-             class="soundgate-section">
-
-        <h2>Follow R.M.B.</h2>
-
-        <div class="social-buttons">
-
-            <!-- Facebook -->
-
-            <a class="social-button"
-               data-platform="facebook"
-               href="https://hyperfollow.com/rmb13"
-               target="_blank"
-               rel="noopener noreferrer"
-               aria-label="Facebook">
-
-                <img
-                    src="images/icons/facebook.png"
-                    alt="Facebook">
-
-            </a>
-
-
-            <!-- Instagram -->
-
-            <a class="social-button"
-               data-platform="instagram"
-               href="https://hyperfollow.com/rmb13"
-               target="_blank"
-               rel="noopener noreferrer"
-               aria-label="Instagram">
-
-                <img
-                    src="images/icons/instagram.png"
-                    alt="Instagram">
-
-            </a>
-
-
-            <!-- TikTok -->
-
-            <a class="social-button"
-               data-platform="tiktok"
-               href="https://hyperfollow.com/rmb13"
-               target="_blank"
-               rel="noopener noreferrer"
-               aria-label="TikTok">
-
-                <img
-                    src="images/icons/tiktok.png"
-                    alt="TikTok">
-
-            </a>
-
-
-            <!-- YouTube -->
-
-            <a class="social-button"
-               data-platform="youtube-social"
-               href="https://hyperfollow.com/rmb13"
-               target="_blank"
-               rel="noopener noreferrer"
-               aria-label="YouTube">
-
-                <img
-                    src="images/icons/youtube.png"
-                    alt="YouTube">
-
-            </a>
-
-        </div>
-
-    </section>
-
-
-    <!-- =================================================
-         OFFIZIELLE HOMEPAGE
-         ================================================= -->
-
-    <section id="official-website"
-             class="soundgate-section">
-
-        <a class="website-button"
+        <a class="navigation-button"
            href="https://rmb-music.github.io/"
            target="_blank"
            rel="noopener noreferrer">
 
-            Official R.M.B. Website
+            <span class="navigation-icon">
+
+                <img
+                    src="images/logo/favicon.png"
+                    alt="">
+
+            </span>
+
+            <span class="navigation-text">
+
+                <span class="navigation-title">
+                    Official Website
+                </span>
+
+                <span class="navigation-subtitle">
+                    rmb-music.github.io
+                </span>
+
+            </span>
+
+            <span class="navigation-arrow"
+                  aria-hidden="true">
+            </span>
 
         </a>
 
-    </section>
+
+        <!-- YOUTUBE -->
+
+        <a class="navigation-button"
+           data-platform="youtube"
+           role="link"
+           aria-disabled="true">
+
+            <span class="navigation-icon">
+
+                <img
+                    src="images/buttons/youtube.png"
+                    alt="">
+
+            </span>
+
+            <span class="navigation-text">
+
+                <span class="navigation-title">
+                    YouTube
+                </span>
+
+                <span class="navigation-subtitle">
+                    Videos · Shorts · Releases
+                </span>
+
+            </span>
+
+            <span class="navigation-arrow"
+                  aria-hidden="true">
+            </span>
+
+        </a>
+
+
+        <!-- SPOTIFY -->
+
+        <a class="navigation-button"
+           data-platform="spotify"
+           role="link"
+           aria-disabled="true">
+
+            <span class="navigation-icon">
+
+                <img
+                    src="images/buttons/spotify.png"
+                    alt="">
+
+            </span>
+
+            <span class="navigation-text">
+
+                <span class="navigation-title">
+                    Spotify
+                </span>
+
+                <span class="navigation-subtitle">
+                    R.M.B. auf Spotify
+                </span>
+
+            </span>
+
+            <span class="navigation-arrow"
+                  aria-hidden="true">
+            </span>
+
+        </a>
+
+
+        <!-- AMAZON MUSIC -->
+
+        <a class="navigation-button"
+           data-platform="amazon-music"
+           role="link"
+           aria-disabled="true">
+
+            <span class="navigation-icon">
+
+                <img
+                    src="images/buttons/amazon-music.png"
+                    alt="">
+
+            </span>
+
+            <span class="navigation-text">
+
+                <span class="navigation-title">
+                    Amazon Music
+                </span>
+
+                <span class="navigation-subtitle">
+                    R.M.B. auf Amazon Music
+                </span>
+
+            </span>
+
+            <span class="navigation-arrow"
+                  aria-hidden="true">
+            </span>
+
+        </a>
+
+
+        <!-- SOUNDCLOUD -->
+
+        <a class="navigation-button"
+           data-platform="soundcloud"
+           role="link"
+           aria-disabled="true">
+
+            <span class="navigation-icon">
+
+                <img
+                    src="images/buttons/soundcloud.png"
+                    alt="">
+
+            </span>
+
+            <span class="navigation-text">
+
+                <span class="navigation-title">
+                    SoundCloud
+                </span>
+
+                <span class="navigation-subtitle">
+                    Tracks · Mixe · Specials
+                </span>
+
+            </span>
+
+            <span class="navigation-arrow"
+                  aria-hidden="true">
+            </span>
+
+        </a>
+
+
+        <!-- KIBEATS -->
+
+        <a class="navigation-button"
+           data-platform="kibeats"
+           role="link"
+           aria-disabled="true">
+
+            <span class="navigation-icon">
+
+                <img
+                    src="images/buttons/kibeats.png"
+                    alt="">
+
+            </span>
+
+            <span class="navigation-text">
+
+                <span class="navigation-title">
+                    KIBeats
+                </span>
+
+                <span class="navigation-subtitle">
+                    AI Music Platform
+                </span>
+
+            </span>
+
+            <span class="navigation-arrow"
+                  aria-hidden="true">
+            </span>
+
+        </a>
+
+
+        <!-- APPLE MUSIC -->
+
+        <a class="navigation-button"
+           data-platform="apple-music"
+           role="link"
+           aria-disabled="true">
+
+            <span class="navigation-icon">
+
+                <img
+                    src="images/buttons/apple-music.png"
+                    alt="">
+
+            </span>
+
+            <span class="navigation-text">
+
+                <span class="navigation-title">
+                    Apple Music
+                </span>
+
+                <span class="navigation-subtitle">
+                    R.M.B. auf Apple Music
+                </span>
+
+            </span>
+
+            <span class="navigation-arrow"
+                  aria-hidden="true">
+            </span>
+
+        </a>
+
+
+        <!-- ITUNES -->
+
+        <a class="navigation-button"
+           data-platform="itunes"
+           role="link"
+           aria-disabled="true">
+
+            <span class="navigation-icon">
+
+                <img
+                    src="images/buttons/itunes.png"
+                    alt="">
+
+            </span>
+
+            <span class="navigation-text">
+
+                <span class="navigation-title">
+                    iTunes
+                </span>
+
+                <span class="navigation-subtitle">
+                    R.M.B. im iTunes Store
+                </span>
+
+            </span>
+
+            <span class="navigation-arrow"
+                  aria-hidden="true">
+            </span>
+
+        </a>
+
+    </nav>
 
 
     <!-- =================================================
@@ -508,14 +536,8 @@
 
     <footer class="soundgate-footer">
 
-        <p>
-            &copy; <span id="copyright-year">2026</span>
-            R.M.B. – SoundGate
-        </p>
-
-        <p>
-            Frankfurt am Main · Germany
-        </p>
+        &copy; <span id="copyright-year">2026</span>
+        R.M.B. · Frankfurt am Main
 
     </footer>
 
