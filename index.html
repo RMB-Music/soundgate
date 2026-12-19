@@ -8,7 +8,8 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <meta name="theme-color" content="#090e1e">
+    <meta name="theme-color"
+          content="#090e1e">
 
     <meta name="description"
           content="R.M.B. SoundGate – The sound of R.M.B.">
@@ -16,8 +17,8 @@
     <title>R.M.B. | SoundGate</title>
 
     <link rel="icon"
-          type="image/png"
-          href="images/logo/favicon.png">
+          type="image/webp"
+          href="images/logo/favicon.webp">
 
     <link rel="preconnect"
           href="https://fonts.googleapis.com">
@@ -26,8 +27,16 @@
           href="https://fonts.gstatic.com"
           crossorigin>
 
+    <link rel="preconnect"
+          href="https://www.youtube-nocookie.com">
+
     <link href="https://fonts.googleapis.com/css2?family=Michroma&display=swap"
           rel="stylesheet">
+
+
+    <!-- =================================================
+         PRIORISIERTE BILDGRAFIKEN
+         ================================================= -->
 
     <link rel="preload"
           as="image"
@@ -39,11 +48,23 @@
 
     <link rel="preload"
           as="image"
+          href="images/logo/rmb-logo.webp">
+
+    <link rel="preload"
+          as="image"
           href="images/buttons/navigation-button.webp">
 
-    <link rel="stylesheet" href="style.css?v=6">
 
-    <script src="script.js?v=6" defer></script>
+    <!-- =================================================
+         CSS UND JAVASCRIPT
+         ================================================= -->
+
+    <link rel="stylesheet"
+          href="style.css?v=7">
+
+    <script src="script.js?v=7"
+            defer>
+    </script>
 
 </head>
 
@@ -59,9 +80,12 @@
      aria-hidden="true">
 
 
-    <!-- Ebene 1: Nachthimmel -->
+    <!-- =================================================
+         EBENE 1 – NACHTHIMMEL
+         ================================================= -->
 
-    <div id="sky-layer" class="scene-layer">
+    <div id="sky-layer"
+         class="scene-layer">
 
         <img
             src="images/background/RMB_Master_01_Himmel.webp"
@@ -73,9 +97,12 @@
     <div id="sky-glow"></div>
 
 
-    <!-- Ebene 2: Main -->
+    <!-- =================================================
+         EBENE 2 – MAIN
+         ================================================= -->
 
-    <div id="river-layer" class="scene-layer">
+    <div id="river-layer"
+         class="scene-layer">
 
         <img
             src="images/background/RMB_Master_02_Main.webp"
@@ -86,9 +113,12 @@
     <div id="river-reflections"></div>
 
 
-    <!-- Ebene 3: Skyline -->
+    <!-- =================================================
+         EBENE 3 – FRANKFURTER SKYLINE
+         ================================================= -->
 
-    <div id="skyline-layer" class="scene-layer">
+    <div id="skyline-layer"
+         class="scene-layer">
 
         <img
             id="skyline-image"
@@ -100,9 +130,12 @@
     </div>
 
 
-    <!-- Ebene 4: Seitliche Polarlichteffekte -->
+    <!-- =================================================
+         EBENE 4 – AURORA BOREALIS
+         ================================================= -->
 
-    <div id="aurora-layer" class="scene-layer">
+    <div id="aurora-layer"
+         class="scene-layer">
 
         <img
             src="images/background/RMB_Master_04_Lichteffekte.webp"
@@ -114,7 +147,7 @@
 
 
 <!-- =====================================================
-     SOUNDGATE
+     R.M.B. SOUNDGATE
      ===================================================== -->
 
 <main id="soundgate"
@@ -133,28 +166,40 @@
 
         <div id="logo-container">
 
+
+            <!-- Untergrundbeleuchtung des Logos -->
+
             <div id="logo-glow"
                  aria-hidden="true">
             </div>
 
+
+            <!-- R.M.B. Logo mit Diamant -->
+
             <img
                 id="rmb-logo"
-                src="images/logo/rmb-logo.png"
+                src="images/logo/rmb-logo.webp"
                 width="1942"
                 height="809"
                 alt="R.M.B."
                 fetchpriority="high">
 
+
+            <!-- Dynamisches Diamantfunkeln -->
+
             <div id="diamond-sparkle"
                  aria-hidden="true">
 
                 <img
-                    src="images/logo/rmb-funkeln.png"
+                    src="images/logo/rmb-funkeln.webp"
                     alt="">
 
             </div>
 
         </div>
+
+
+        <!-- R.M.B. Slogan -->
 
         <p class="soundgate-slogan">
             The sound of R.M.B.
@@ -172,7 +217,7 @@
          aria-label="Social Media">
 
 
-        <!-- Facebook -->
+        <!-- FACEBOOK -->
 
         <a class="social-button"
            data-platform="facebook"
@@ -181,13 +226,13 @@
            aria-disabled="true">
 
             <img
-                src="images/icons/facebook.png"
+                src="images/icons/facebook.webp"
                 alt="Facebook">
 
         </a>
 
 
-        <!-- TikTok -->
+        <!-- TIKTOK -->
 
         <a class="social-button"
            data-platform="tiktok"
@@ -196,13 +241,13 @@
            aria-disabled="true">
 
             <img
-                src="images/icons/tiktok.png"
+                src="images/icons/tiktok.webp"
                 alt="TikTok">
 
         </a>
 
 
-        <!-- YouTube -->
+        <!-- YOUTUBE -->
 
         <a class="social-button"
            data-platform="youtube-social"
@@ -211,13 +256,13 @@
            aria-disabled="true">
 
             <img
-                src="images/icons/youtube.png"
+                src="images/icons/youtube.webp"
                 alt="YouTube">
 
         </a>
 
 
-        <!-- Instagram -->
+        <!-- INSTAGRAM -->
 
         <a class="social-button"
            data-platform="instagram"
@@ -226,7 +271,7 @@
            aria-disabled="true">
 
             <img
-                src="images/icons/instagram.png"
+                src="images/icons/instagram.webp"
                 alt="Instagram">
 
         </a>
@@ -235,12 +280,12 @@
 
 
     <!-- =================================================
-         YOUTUBE- UND SPOTIFY-PLAYER
+         OFFIZIELLER MUSIKPLAYER
          ================================================= -->
 
     <section id="featured-release"
              class="featured-release"
-             aria-label="Musik-Playlist">
+             aria-label="R.M.B. Musik-Playlist">
 
         <div class="video-container">
 
@@ -268,7 +313,9 @@
          aria-label="Musikplattformen">
 
 
-        <!-- OFFICIAL WEBSITE -->
+        <!-- =================================================
+             OFFICIAL WEBSITE
+             ================================================= -->
 
         <a class="navigation-button"
            href="https://rmb-music.github.io/"
@@ -278,7 +325,7 @@
             <span class="navigation-icon">
 
                 <img
-                    src="images/logo/favicon.png"
+                    src="images/logo/favicon.webp"
                     alt="">
 
             </span>
@@ -302,7 +349,9 @@
         </a>
 
 
-        <!-- YOUTUBE -->
+        <!-- =================================================
+             YOUTUBE
+             ================================================= -->
 
         <a class="navigation-button"
            data-platform="youtube"
@@ -312,7 +361,7 @@
             <span class="navigation-icon">
 
                 <img
-                    src="images/buttons/youtube.png"
+                    src="images/buttons/youtube.webp"
                     alt="">
 
             </span>
@@ -336,7 +385,9 @@
         </a>
 
 
-        <!-- SPOTIFY -->
+        <!-- =================================================
+             SPOTIFY
+             ================================================= -->
 
         <a class="navigation-button"
            data-platform="spotify"
@@ -346,7 +397,7 @@
             <span class="navigation-icon">
 
                 <img
-                    src="images/buttons/spotify.png"
+                    src="images/buttons/spotify.webp"
                     alt="">
 
             </span>
@@ -370,7 +421,9 @@
         </a>
 
 
-        <!-- AMAZON MUSIC -->
+        <!-- =================================================
+             AMAZON MUSIC
+             ================================================= -->
 
         <a class="navigation-button"
            data-platform="amazon-music"
@@ -380,7 +433,7 @@
             <span class="navigation-icon">
 
                 <img
-                    src="images/buttons/amazon-music.png"
+                    src="images/buttons/amazon-music.webp"
                     alt="">
 
             </span>
@@ -404,7 +457,9 @@
         </a>
 
 
-        <!-- SOUNDCLOUD -->
+        <!-- =================================================
+             SOUNDCLOUD
+             ================================================= -->
 
         <a class="navigation-button"
            data-platform="soundcloud"
@@ -414,7 +469,7 @@
             <span class="navigation-icon">
 
                 <img
-                    src="images/buttons/soundcloud.png"
+                    src="images/buttons/soundcloud.webp"
                     alt="">
 
             </span>
@@ -438,7 +493,9 @@
         </a>
 
 
-        <!-- KIBEATS -->
+        <!-- =================================================
+             KIBEATS
+             ================================================= -->
 
         <a class="navigation-button"
            data-platform="kibeats"
@@ -448,7 +505,7 @@
             <span class="navigation-icon">
 
                 <img
-                    src="images/buttons/kibeats.png"
+                    src="images/buttons/kibeats.webp"
                     alt="">
 
             </span>
@@ -472,7 +529,9 @@
         </a>
 
 
-        <!-- APPLE MUSIC -->
+        <!-- =================================================
+             APPLE MUSIC
+             ================================================= -->
 
         <a class="navigation-button"
            data-platform="apple-music"
@@ -482,7 +541,7 @@
             <span class="navigation-icon">
 
                 <img
-                    src="images/buttons/apple-music.png"
+                    src="images/buttons/apple-music.webp"
                     alt="">
 
             </span>
@@ -506,7 +565,9 @@
         </a>
 
 
-        <!-- ITUNES -->
+        <!-- =================================================
+             ITUNES
+             ================================================= -->
 
         <a class="navigation-button"
            data-platform="itunes"
@@ -516,7 +577,7 @@
             <span class="navigation-icon">
 
                 <img
-                    src="images/buttons/itunes.png"
+                    src="images/buttons/itunes.webp"
                     alt="">
 
             </span>
@@ -548,7 +609,9 @@
 
     <footer class="soundgate-footer">
 
-        &copy; <span id="copyright-year">2026</span>
+        &copy;
+        <span id="copyright-year">2026</span>
+
         R.M.B. · Frankfurt am Main
 
     </footer>
