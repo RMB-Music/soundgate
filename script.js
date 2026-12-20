@@ -11,7 +11,12 @@ document.addEventListener("DOMContentLoaded", function () {
         "(prefers-reduced-motion: reduce)"
     );
 
-    const copyrightYear = document.getElementById("copyright-year");
+    const landscapeFormat = window.matchMedia(
+        "(orientation: landscape) and (min-width: 768px)"
+    );
+
+    const copyrightYear =
+        document.getElementById("copyright-year");
 
     if (copyrightYear) {
         copyrightYear.textContent = new Date().getFullYear();
@@ -112,13 +117,18 @@ document.addEventListener("DOMContentLoaded", function () {
     let navigationTimer = null;
     let navigationPending = false;
 
+    function clearPendingNavigation() {
+
+        clearTimeout(navigationTimer);
+
+        navigationTimer = null;
+        navigationPending = false;
+
+    }
+
     function getButtonKey(button) {
 
-        if (button.dataset.platform) {
-            return button.dataset.platform;
-        }
-
-        return "official-website";
+        return button.dataset.platform || "official-website";
 
     }
 
@@ -198,7 +208,6 @@ document.addEventListener("DOMContentLoaded", function () {
             ) {
 
                 event.preventDefault();
-
                 return;
 
             }
@@ -209,7 +218,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             event.preventDefault();
 
-            clearTimeout(navigationTimer);
+            clearPendingNavigation();
 
             navigationPending = true;
 
@@ -234,14 +243,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
     deactivateAllButtons();
 
-    window.addEventListener("pagehide", function () {
-
-        clearTimeout(navigationTimer);
-
-        navigationTimer = null;
-        navigationPending = false;
-
-    });
+    window.addEventListener(
+        "pagehide",
+        clearPendingNavigation
+    );
 
     window.addEventListener("pageshow", function (event) {
 
@@ -267,7 +272,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const videoContainer = youtubeFrame.parentElement;
 
-        let currentMode = "youtube";
+        /*
+         * Neutraler Ausgangszustand:
+         * Keine Musikplattform ist ausgewählt.
+         *
+         * Das YouTube-Vorschaubild bleibt sichtbar,
+         * ohne dass die YouTube-Taste aktiviert wird.
+         */
+
+        let currentMode = null;
+        let displayedMode = "youtube";
+
         let youtubePlayer = null;
         let youtubeReady = false;
 
@@ -359,7 +374,7 @@ document.addEventListener("DOMContentLoaded", function () {
             playlists.amazon.id;
 
         /* =============================================
-           PLAYER-STEUERUNG
+           FESTSTEHENDE ZWEIZEILIGE PLAYER-STEUERUNG
            ============================================= */
 
         const toolbar = document.createElement("div");
@@ -389,10 +404,7 @@ document.addEventListener("DOMContentLoaded", function () {
             button.className = "player-control";
             button.textContent = text;
 
-            button.setAttribute(
-                "aria-label",
-                label
-            );
+            button.setAttribute("aria-label", label);
 
             return button;
 
@@ -419,24 +431,19 @@ document.addEventListener("DOMContentLoaded", function () {
             spotify: spotifyButton
         };
 
-        Object.values(modeButtons).forEach(function (button) {
+        Object.values(modeButtons).forEach(function (button, index) {
 
-            button.classList.add(
-                "player-mode-button"
-            );
+            button.classList.add("player-mode-button");
 
             button.style.minWidth = "0";
             button.style.width = "100%";
 
+            button.style.gridColumn = String(index + 1);
+            button.style.gridRow = "1";
+
+            button.setAttribute("aria-pressed", "false");
+
         });
-
-        youtubeButton.style.gridColumn = "1";
-        amazonButton.style.gridColumn = "2";
-        spotifyButton.style.gridColumn = "3";
-
-        youtubeButton.style.gridRow = "1";
-        amazonButton.style.gridRow = "1";
-        spotifyButton.style.gridRow = "1";
 
         /* =============================================
            YOUTUBE – SKIP-TASTEN
@@ -447,10 +454,7 @@ document.addEventListener("DOMContentLoaded", function () {
         youtubeControls.className =
             "player-secondary-controls player-youtube-controls";
 
-        youtubeControls.setAttribute(
-            "role",
-            "group"
-        );
+        youtubeControls.setAttribute("role", "group");
 
         youtubeControls.setAttribute(
             "aria-label",
@@ -464,6 +468,13 @@ document.addEventListener("DOMContentLoaded", function () {
         youtubeControls.style.minWidth = "0";
         youtubeControls.style.height = "28px";
 
+        youtubeControls.style.display = "grid";
+
+        youtubeControls.style.gridTemplateColumns =
+            "repeat(2, minmax(0, 1fr))";
+
+        youtubeControls.style.gap = "5px";
+
         const previousButton = createControl(
             "‹",
             "Vorheriger YouTube-Titel"
@@ -474,29 +485,24 @@ document.addEventListener("DOMContentLoaded", function () {
             "Nächster YouTube-Titel"
         );
 
-        previousButton.classList.add("player-skip");
-
-        nextButton.classList.add("player-skip");
-
         [previousButton, nextButton].forEach(function (button) {
+
+            button.classList.add("player-skip");
 
             button.style.width = "100%";
             button.style.minWidth = "0";
             button.style.height = "28px";
 
+            button.disabled = true;
+
         });
-
-        youtubeControls.style.display = "grid";
-
-        youtubeControls.style.gridTemplateColumns =
-            "repeat(2, minmax(0, 1fr))";
-
-        youtubeControls.style.gap = "5px";
 
         youtubeControls.append(
             previousButton,
             nextButton
         );
+
+        youtubeControls.hidden = true;
 
         /* =============================================
            AMAZON MUSIC – AUTO PREVIEW
@@ -603,13 +609,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
             skipLightTimer = null;
 
-            previousButton.classList.remove(
-                "is-active"
-            );
-
-            nextButton.classList.remove(
-                "is-active"
-            );
+            previousButton.classList.remove("is-active");
+            nextButton.classList.remove("is-active");
 
         }
 
@@ -619,27 +620,20 @@ document.addEventListener("DOMContentLoaded", function () {
 
             clearSkipLighting();
 
-            button.classList.add(
-                "is-active"
-            );
+            button.classList.add("is-active");
 
-            skipLightTimer = window.setTimeout(
-                function () {
+            skipLightTimer = window.setTimeout(function () {
 
-                    button.classList.remove(
-                        "is-active"
-                    );
+                button.classList.remove("is-active");
 
-                    skipLightTimer = null;
+                skipLightTimer = null;
 
-                },
-                500
-            );
+            }, 500);
 
         }
 
         /* =============================================
-           TASTENZUSTÄNDE
+           PLAYER – AKTIVE TASTENZUSTÄNDE
            ============================================= */
 
         function updatePlayerControls() {
@@ -647,8 +641,7 @@ document.addEventListener("DOMContentLoaded", function () {
             Object.entries(modeButtons).forEach(
                 function ([mode, button]) {
 
-                    const active =
-                        currentMode === mode;
+                    const active = currentMode === mode;
 
                     button.classList.toggle(
                         "is-active",
@@ -672,6 +665,11 @@ document.addEventListener("DOMContentLoaded", function () {
             nextButton.disabled =
                 !youtubeActive || !youtubeReady;
 
+            /*
+             * Ohne Auswahl bleibt die zweite Zeile leer.
+             * Ihre Höhe bleibt vollständig erhalten.
+             */
+
             youtubeControls.hidden =
                 currentMode !== "youtube";
 
@@ -688,7 +686,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         /* =============================================
-           PLAYER WECHSELN
+           PLAYER – IFRAMES
            ============================================= */
 
         function hideFrame(frame, unload = false) {
@@ -704,7 +702,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         function showFrame(frame, url = null) {
 
-            if (url) {
+            if (url && frame.src !== url) {
                 frame.src = url;
             }
 
@@ -713,32 +711,55 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
+        function pauseYouTube() {
+
+            if (
+                youtubeReady &&
+                youtubePlayer &&
+                typeof youtubePlayer.pauseVideo === "function"
+            ) {
+
+                youtubePlayer.pauseVideo();
+
+            } else {
+
+                youtubeFrame.src = youtubeEmbedURL;
+
+            }
+
+        }
+
+        /* =============================================
+           PLAYER WECHSELN
+           ============================================= */
+
         function switchPlayer(mode) {
 
             if (
                 !playlists[mode] ||
-                mode === currentMode
+                currentMode === mode
             ) return;
 
-            clearTimeout(navigationTimer);
-
-            navigationPending = false;
-            navigationTimer = null;
-
+            clearPendingNavigation();
             clearSkipLighting();
 
-            if (currentMode === "youtube") {
+            /*
+             * Beim erstmaligen Auswählen von YouTube
+             * bleibt das bereits sichtbare Video erhalten.
+             */
 
-                if (youtubeReady && youtubePlayer) {
+            if (displayedMode === mode) {
 
-                    youtubePlayer.pauseVideo();
+                currentMode = mode;
 
-                } else {
+                updatePlayerControls();
 
-                    youtubeFrame.src = youtubeEmbedURL;
+                return;
 
-                }
+            }
 
+            if (displayedMode === "youtube") {
+                pauseYouTube();
             }
 
             hideFrame(youtubeFrame);
@@ -746,6 +767,7 @@ document.addEventListener("DOMContentLoaded", function () {
             hideFrame(amazonFrame, true);
 
             currentMode = mode;
+            displayedMode = mode;
 
             switch (mode) {
 
@@ -780,21 +802,15 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         youtubeButton.addEventListener("click", function () {
-
             switchPlayer("youtube");
-
         });
 
         amazonButton.addEventListener("click", function () {
-
             switchPlayer("amazon");
-
         });
 
         spotifyButton.addEventListener("click", function () {
-
             switchPlayer("spotify");
-
         });
 
         previousButton.addEventListener("click", function () {
@@ -805,9 +821,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 currentMode === "youtube"
             ) {
 
-                illuminateSkipButton(
-                    previousButton
-                );
+                illuminateSkipButton(previousButton);
 
                 youtubePlayer.previousVideo();
 
@@ -823,9 +837,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 currentMode === "youtube"
             ) {
 
-                illuminateSkipButton(
-                    nextButton
-                );
+                illuminateSkipButton(nextButton);
 
                 youtubePlayer.nextVideo();
 
@@ -855,13 +867,13 @@ document.addEventListener("DOMContentLoaded", function () {
                 {
                     events: {
 
-                        onReady: function () {
+                        onReady: function (event) {
 
                             youtubeReady = true;
 
-                            if (currentMode !== "youtube") {
+                            if (displayedMode !== "youtube") {
 
-                                youtubePlayer.pauseVideo();
+                                event.target.pauseVideo();
 
                             }
 
@@ -891,18 +903,36 @@ document.addEventListener("DOMContentLoaded", function () {
 
         } else {
 
-            window.onYouTubeIframeAPIReady =
-                connectYouTubeAPI;
+            const previousReadyCallback =
+                window.onYouTubeIframeAPIReady;
 
-            const apiScript =
-                document.createElement("script");
+            window.onYouTubeIframeAPIReady = function () {
 
-            apiScript.src =
-                "https://www.youtube.com/iframe_api";
+                if (typeof previousReadyCallback === "function") {
 
-            apiScript.async = true;
+                    previousReadyCallback();
 
-            document.head.appendChild(apiScript);
+                }
+
+                connectYouTubeAPI();
+
+            };
+
+            if (!document.querySelector(
+                'script[src="https://www.youtube.com/iframe_api"]'
+            )) {
+
+                const apiScript =
+                    document.createElement("script");
+
+                apiScript.src =
+                    "https://www.youtube.com/iframe_api";
+
+                apiScript.async = true;
+
+                document.head.appendChild(apiScript);
+
+            }
 
         }
 
@@ -995,17 +1025,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
             glintLayer.className = "sg-gem-glints";
 
-            glintLayer.setAttribute(
-                "aria-hidden",
-                "true"
-            );
+            glintLayer.setAttribute("aria-hidden", "true");
 
             glintLayer.hidden = true;
 
             for (let i = 0; i < 2; i++) {
 
-                const glint =
-                    document.createElement("span");
+                const glint = document.createElement("span");
 
                 glint.className = "sg-gem-glint";
 
@@ -1022,7 +1048,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 if (
                     !reducedMotion.matches &&
                     !diamondFailed &&
-                    diamondImage.src.endsWith("/rmb-diamond-animated.webp")
+                    diamondImage.src.endsWith(
+                        "/rmb-diamond-animated.webp"
+                    )
                 ) {
 
                     diamondReady = true;
@@ -1036,7 +1064,9 @@ document.addEventListener("DOMContentLoaded", function () {
             diamondImage.addEventListener("error", function () {
 
                 if (
-                    diamondImage.src.endsWith("/rmb-diamond-animated.webp")
+                    diamondImage.src.endsWith(
+                        "/rmb-diamond-animated.webp"
+                    )
                 ) {
 
                     diamondFailed = true;
@@ -1049,13 +1079,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
-        diamondImage.setAttribute(
-            "fetchpriority",
-            "high"
-        );
+        diamondImage.setAttribute("fetchpriority", "high");
 
         if (
-            !diamondImage.src.endsWith("/rmb-diamond-animated.webp")
+            !diamondImage.src.endsWith(
+                "/rmb-diamond-animated.webp"
+            )
         ) {
 
             diamondImage.src = animatedDiamond;
@@ -1065,7 +1094,9 @@ document.addEventListener("DOMContentLoaded", function () {
         if (
             diamondImage.complete &&
             diamondImage.naturalWidth &&
-            diamondImage.src.endsWith("/rmb-diamond-animated.webp")
+            diamondImage.src.endsWith(
+                "/rmb-diamond-animated.webp"
+            )
         ) {
 
             diamondReady = true;
@@ -1092,11 +1123,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const period = i ? 4.7 : 3.4;
 
-            const elapsed = time + (i ? 2.05 : 0);
+            const elapsed =
+                time + (i ? 2.05 : 0);
 
-            const cycle = Math.floor(elapsed / period);
+            const cycle =
+                Math.floor(elapsed / period);
 
-            const phase = (elapsed % period) / period;
+            const phase =
+                (elapsed % period) / period;
 
             const point = glintPoints[
                 (cycle * (i ? 5 : 1) + i * 3) %
@@ -1104,10 +1138,12 @@ document.addEventListener("DOMContentLoaded", function () {
             ];
 
             const pulse = phase < 0.78
+
                 ? Math.pow(
                     Math.sin(Math.PI * phase / 0.78),
                     1.7
                 )
+
                 : 0;
 
             const shift =
@@ -1119,9 +1155,8 @@ document.addEventListener("DOMContentLoaded", function () {
             glint.style.top =
                 (point[1] + shift * 0.25) + "%";
 
-            glint.style.opacity = String(
-                pulse * (i ? 0.68 : 1)
-            );
+            glint.style.opacity =
+                String(pulse * (i ? 0.68 : 1));
 
             glint.style.transform =
                 "translate(-50%, -50%) scale(" +
@@ -1150,16 +1185,20 @@ document.addEventListener("DOMContentLoaded", function () {
         waveAmplitude: 12.0,
         waveSpeed: 3.1,
         waveFrequency: 0.12,
+
         secondaryAmplitude: 4.0,
         flowSpeed: 2.2,
+
         maximumWidth: 1200,
         maximumHeight: 420,
+
         reflectionStrength: 0.65
 
     };
 
     let riverContext = null;
     let waterReady = false;
+
     let waterBuffer = null;
     let waterBufferContext = null;
 
@@ -1197,25 +1236,19 @@ document.addEventListener("DOMContentLoaded", function () {
 
             resizeWater();
 
-            riverLayer.classList.add(
-                "has-water-animation"
-            );
+            riverLayer.classList.add("has-water-animation");
 
             waterReady = true;
 
         } catch (error) {
 
             waterReady = false;
+
             riverCanvas.hidden = true;
 
-            riverLayer.classList.remove(
-                "has-water-animation"
-            );
+            riverLayer.classList.remove("has-water-animation");
 
-            console.warn(
-                "SoundGate: Wasseranimation",
-                error
-            );
+            console.warn("SoundGate: Wasseranimation", error);
 
         }
 
@@ -1289,26 +1322,18 @@ document.addEventListener("DOMContentLoaded", function () {
 
         waterBufferContext.drawImage(
             waterBuffer,
-            waterPadding,
-            0,
-            1,
-            height,
-            0,
-            0,
-            waterPadding,
-            height
+            waterPadding, 0,
+            1, height,
+            0, 0,
+            waterPadding, height
         );
 
         waterBufferContext.drawImage(
             waterBuffer,
-            waterPadding + width - 1,
-            0,
-            1,
-            height,
-            waterPadding + width,
-            0,
-            waterPadding,
-            height
+            waterPadding + width - 1, 0,
+            1, height,
+            waterPadding + width, 0,
+            waterPadding, height
         );
 
     }
@@ -1364,10 +1389,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 Math.max(0, height - bandHeight)
             );
 
-            const actualHeight = Math.min(
-                bandHeight,
-                height - y
-            );
+            const actualHeight =
+                Math.min(bandHeight, height - y);
 
             ctx.drawImage(
                 waterBuffer,
@@ -1387,10 +1410,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
         ctx.globalCompositeOperation = "screen";
 
-        const lineCount = Math.max(
-            9,
-            Math.round(height / 8)
-        );
+        const lineCount =
+            Math.max(9, Math.round(height / 8));
 
         for (let i = 0; i < lineCount; i++) {
 
@@ -1440,15 +1461,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
             ctx.strokeStyle = gradient;
 
-            ctx.lineWidth =
-                0.9 + depth * 0.85;
+            ctx.lineWidth = 0.9 + depth * 0.85;
 
             ctx.beginPath();
 
-            ctx.moveTo(
-                x - sectionWidth / 2,
-                y
-            );
+            ctx.moveTo(x - sectionWidth / 2, y);
 
             ctx.quadraticCurveTo(
                 x,
@@ -1466,7 +1483,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     /* =================================================
-       ANIMATIONSSCHLEIFE
+       VISUELLE ANIMATIONSSCHLEIFE
        ================================================= */
 
     let visualFrame = null;
@@ -1494,11 +1511,11 @@ document.addEventListener("DOMContentLoaded", function () {
             elapsedVisualTime +
             (timestamp - visualStartTime) / 1000;
 
-        if (
-            timestamp - lastVisualFrame >= frameInterval
-        ) {
+        if (timestamp - lastVisualFrame >= frameInterval) {
 
-            lastVisualFrame = timestamp;
+            lastVisualFrame =
+                timestamp -
+                ((timestamp - lastVisualFrame) % frameInterval);
 
             if (diamondReady) {
 
@@ -1512,10 +1529,9 @@ document.addEventListener("DOMContentLoaded", function () {
                         glintLayer.hidden = true;
                     }
 
-                    console.warn(
-                        "SoundGate: Funkeln",
-                        error
-                    );
+                    diamondReady = false;
+
+                    console.warn("SoundGate: Funkeln", error);
 
                 }
 
@@ -1537,10 +1553,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         "has-water-animation"
                     );
 
-                    console.warn(
-                        "SoundGate: Wasser",
-                        error
-                    );
+                    console.warn("SoundGate: Wasser", error);
 
                 }
 
@@ -1582,7 +1595,6 @@ document.addEventListener("DOMContentLoaded", function () {
         if (visualStartTime) {
 
             elapsedVisualTime +=
-
                 (performance.now() - visualStartTime) / 1000;
 
         }
@@ -1605,12 +1617,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
         singleWindowDelayMin: 1500,
         singleWindowDelayMax: 3000,
+
         singleWindowCountMin: 5,
         singleWindowCountMax: 8,
+
         singleWindowHoldTime: 6500,
 
         floorDelayMin: 8000,
         floorDelayMax: 15000,
+
         floorHoldTime: 12000,
 
         maximumChangedRatio: 0.22,
@@ -1637,6 +1652,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     let singleWindowTimer = null;
     let floorTimer = null;
+
     let visibilityCache = null;
 
     const windows = [];
@@ -1645,9 +1661,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const lightColors = {
 
         warm: [255, 229, 179],
-
         neutral: [235, 244, 255],
-
         cool: [185, 225, 255]
 
     };
@@ -1737,11 +1751,9 @@ document.addEventListener("DOMContentLoaded", function () {
     function luminance(r, g, b) {
 
         return (
-
             r * 0.2126 +
             g * 0.7152 +
             b * 0.0722
-
         );
 
     }
@@ -1764,9 +1776,7 @@ document.addEventListener("DOMContentLoaded", function () {
             );
 
             if (light > 115) {
-
                 brightPixels++;
-
             }
 
         }
@@ -1776,12 +1786,10 @@ document.addEventListener("DOMContentLoaded", function () {
         return {
 
             valid:
-
                 visiblePixels >
                 pixelData.width * pixelData.height * 0.85,
 
             initiallyLit:
-
                 brightPixels / visiblePixels > 0.15
 
         };
@@ -1819,11 +1827,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 Math.round(original.data[i + 2] * 0.19);
 
             patch.data[i + 3] = Math.round(
-
                 original.data[i + 3] *
                 strength *
                 cityLighting.darkWindowIntensity
-
             );
 
         }
@@ -1893,13 +1899,11 @@ document.addEventListener("DOMContentLoaded", function () {
                     Math.round(color[2] * texture);
 
                 patch.data[i + 3] = Math.round(
-
                     original.data[i + 3] *
                     feather *
                     glassMask *
                     intensity *
                     cityLighting.brightWindowIntensity
-
                 );
 
             }
@@ -2003,10 +2007,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 const analysis =
                     analyzeWindow(original);
 
-                if (
-                    !analysis ||
-                    !analysis.valid
-                ) continue;
+                if (!analysis || !analysis.valid) continue;
 
                 const item = {
 
@@ -2033,15 +2034,12 @@ document.addEventListener("DOMContentLoaded", function () {
                 };
 
                 windows.push(item);
-
                 floor.push(item);
 
             }
 
             if (floor.length >= 4) {
-
                 floors.push(floor);
-
             }
 
         });
@@ -2064,10 +2062,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const main =
             document.getElementById("soundgate");
-
-        const landscape = window.matchMedia(
-            "(orientation: landscape) and (min-width: 768px)"
-        ).matches;
 
         const coveringElements = document.querySelectorAll(
 
@@ -2138,35 +2132,40 @@ document.addEventListener("DOMContentLoaded", function () {
             return true;
 
         }).map(
-
             element => element.getBoundingClientRect()
-
         ).filter(
-
             rect => rect.width > 0 && rect.height > 0
-
         );
 
         visibilityCache = {
 
             bounds,
-            landscape,
+
+            landscape: landscapeFormat.matches,
+
             coveringRects,
 
             viewportWidth: window.innerWidth,
-
             viewportHeight: window.innerHeight
 
         };
 
     }
 
+    function invalidateVisibilityCache() {
+
+        visibilityCache = null;
+
+        if (cityReady && cityCanvas) {
+            updateVisibilityCache();
+        }
+
+    }
+
     function isWindowVisible(item) {
 
         if (!visibilityCache) {
-
             updateVisibilityCache();
-
         }
 
         if (!visibilityCache) return false;
@@ -2233,14 +2232,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (item.lit === item.initiallyLit) return;
 
-            const patch = item.lit
-
-                ? item.brightPatch
-
-                : item.darkPatch;
-
             cityContext.putImageData(
-                patch,
+                item.lit ? item.brightPatch : item.darkPatch,
                 item.x,
                 item.y
             );
@@ -2261,12 +2254,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
             item => selected.every(function (other) {
 
-                const distance = Math.hypot(
+                return Math.hypot(
                     item.x - other.x,
                     item.y - other.y
-                );
-
-                return distance > 32;
+                ) > 32;
 
             })
 
@@ -2292,9 +2283,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const available = visibleWindows.filter(
 
             item =>
-
                 now - item.changedAt >
-
                 cityLighting.singleWindowHoldTime
 
         );
@@ -2308,11 +2297,8 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
         const restoreMode =
-
             modified.length >
-
             visibleWindows.length *
-
             cityLighting.maximumChangedRatio;
 
         const requestedChanges = Math.floor(
@@ -2322,19 +2308,15 @@ document.addEventListener("DOMContentLoaded", function () {
             )
         );
 
-        const numberOfChanges = Math.min(
-            requestedChanges,
-            available.length
-        );
+        const numberOfChanges =
+            Math.min(requestedChanges, available.length);
 
         const selected = [];
 
         for (let n = 0; n < numberOfChanges; n++) {
 
             let candidates = available.filter(
-
                 item => !selected.includes(item)
-
             );
 
             if (!candidates.length) break;
@@ -2342,29 +2324,21 @@ document.addEventListener("DOMContentLoaded", function () {
             const desiredState = n % 2 === 0;
 
             const oppositeState = candidates.filter(
-
                 item => item.lit !== desiredState
-
             );
 
             if (oppositeState.length) {
-
                 candidates = oppositeState;
-
             }
 
             if (restoreMode) {
 
                 const restoreCandidates = candidates.filter(
-
                     item => item.lit !== item.initiallyLit
-
                 );
 
                 if (restoreCandidates.length) {
-
                     candidates = restoreCandidates;
-
                 }
 
             }
@@ -2384,9 +2358,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         if (selected.length) {
-
             renderCityLights();
-
         }
 
     }
@@ -2405,20 +2377,13 @@ document.addEventListener("DOMContentLoaded", function () {
                 floor.filter(isWindowVisible);
 
             const sufficientlyVisible =
-
                 visible.length >=
-
-                Math.max(
-                    3,
-                    Math.ceil(floor.length * 0.5)
-                );
+                Math.max(3, Math.ceil(floor.length * 0.5));
 
             const ready = floor.every(
 
                 item =>
-
                     now - item.changedAt >
-
                     cityLighting.floorHoldTime
 
             );
@@ -2429,12 +2394,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (!candidates.length) return;
 
-        const floor =
-            randomItem(candidates);
+        const floor = randomItem(candidates);
 
-        const currentlyLit = floor.filter(
-            item => item.lit
-        ).length;
+        const currentlyLit =
+            floor.filter(item => item.lit).length;
 
         const modifiedCount = floor.filter(
             item => item.lit !== item.initiallyLit
@@ -2449,9 +2412,7 @@ document.addEventListener("DOMContentLoaded", function () {
         floor.forEach(function (item) {
 
             item.lit = restoreOriginal
-
                 ? item.initiallyLit
-
                 : newState;
 
             item.changedAt = now;
@@ -2527,6 +2488,7 @@ document.addEventListener("DOMContentLoaded", function () {
         ) return;
 
         scheduleSingleWindow(firstRun);
+
         scheduleFloor(firstRun);
 
     }
@@ -2568,6 +2530,7 @@ document.addEventListener("DOMContentLoaded", function () {
             prepareWindows();
 
             cityReady = true;
+
             visibilityCache = null;
 
             renderCityLights();
@@ -2625,11 +2588,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const root = document.documentElement;
 
-        const wide = window.matchMedia(
-            "(orientation: landscape) and (min-width: 768px)"
-        ).matches;
-
-        if (wide) {
+        if (landscapeFormat.matches) {
 
             root.style.setProperty(
                 "--shoreline",
@@ -2638,9 +2597,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         } else {
 
-            root.style.removeProperty(
-                "--shoreline"
-            );
+            root.style.removeProperty("--shoreline");
 
         }
 
@@ -2695,20 +2652,14 @@ document.addEventListener("DOMContentLoaded", function () {
         document.querySelectorAll("[data-player-part]")
     );
 
-    const landscapeFormat = window.matchMedia(
-        "(orientation: landscape) and (min-width: 768px)"
-    );
-
     /* =================================================
        ANIMATIONSZEITEN
        ================================================= */
 
     const platformMotionDuration = 2000;
-
     const presentationMotionDuration = 2800;
 
     const formationDuration = 1500;
-
     const dissolveDuration = 1200;
 
     /* =================================================
@@ -2724,20 +2675,16 @@ document.addEventListener("DOMContentLoaded", function () {
 
     let playerMoving = false;
     let platformMoving = false;
-
     let presentationMoving = false;
 
     let platformMotionReady = false;
 
     let playerMotionTimer = null;
     let platformMotionTimer = null;
-
     let presentationMotionTimer = null;
 
     let platformLayoutFrame = null;
-
     let platformLayoutReleaseFrame = null;
-
     let platformResizeObserver = null;
 
     let presentationLabel = null;
@@ -2751,6 +2698,8 @@ document.addEventListener("DOMContentLoaded", function () {
     let particleTimer = null;
 
     let particleSequence = 0;
+
+    let scrollFrame = null;
 
     let lastPlatformGeometry = "";
 
@@ -2772,10 +2721,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             element.setAttribute("inert", "");
 
-            element.setAttribute(
-                "aria-hidden",
-                "true"
-            );
+            element.setAttribute("aria-hidden", "true");
 
         }
 
@@ -2787,9 +2733,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         try {
 
-            element.focus({
-                preventScroll: true
-            });
+            element.focus({ preventScroll: true });
 
         } catch (error) {
 
@@ -2799,29 +2743,32 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
-    function clearPendingNavigation() {
+    function getLayoutOffset(element, ancestor) {
 
-        clearTimeout(navigationTimer);
+        let x = 0;
+        let y = 0;
 
-        navigationPending = false;
-        navigationTimer = null;
+        let current = element;
 
-    }
+        while (current && current !== ancestor) {
 
-    function invalidateVisibilityCache() {
+            x += current.offsetLeft;
+            y += current.offsetTop;
 
-        visibilityCache = null;
-
-        if (cityReady && cityCanvas) {
-
-            updateVisibilityCache();
+            current = current.offsetParent;
 
         }
+
+        return { x, y };
 
     }
 
     /* =================================================
        GEOMETRIE DER BEDIENMECHANIK
+
+       Die Seitenhöhe ist flexibel.
+       Alle Positionen werden anhand der tatsächlichen
+       Layoutgröße und Bildschirmposition berechnet.
        ================================================= */
 
     function updatePlatformGeometry(force = false) {
@@ -2837,34 +2784,50 @@ document.addEventListener("DOMContentLoaded", function () {
             !logoContainer
         ) return;
 
-        const wide =
-            landscapeFormat.matches;
-
-        /*
-         * Die Offset-Abmessungen werden ohne laufende
-         * Transformationen ermittelt.
-         */
+        const wide = landscapeFormat.matches;
 
         const mainRect =
             soundgateContainer.getBoundingClientRect();
 
-        const viewportWidth =
-            window.innerWidth;
-
         const background =
             document.getElementById("soundgate-background");
 
-        const viewportHeight =
-            Math.min(
+        const viewportWidth =
+            document.documentElement.clientWidth ||
+            window.innerWidth;
 
-                window.innerHeight,
+        const viewportHeight = Math.min(
 
-                background && background.offsetHeight
+            window.innerHeight,
 
-                    ? background.offsetHeight
+            background && background.offsetHeight
+                ? background.offsetHeight
+                : window.innerHeight
 
-                    : window.innerHeight
+        );
 
+        const releaseOffset =
+            getLayoutOffset(
+                featuredRelease,
+                soundgateContainer
+            );
+
+        const videoOffset =
+            getLayoutOffset(
+                platformVideoContainer,
+                soundgateContainer
+            );
+
+        const navigationOffset =
+            getLayoutOffset(
+                platformNavigation,
+                soundgateContainer
+            );
+
+        const headerOffset =
+            getLayoutOffset(
+                soundgateHeader,
+                soundgateContainer
             );
 
         const videoHeight =
@@ -2874,60 +2837,72 @@ document.addEventListener("DOMContentLoaded", function () {
             featuredRelease.offsetWidth;
 
         const videoRight =
-
-            featuredRelease.offsetLeft +
-
-            featuredRelease.offsetWidth;
+            releaseOffset.x + videoWidth;
 
         const videoCenter =
-
-            featuredRelease.offsetTop +
-
-            platformVideoContainer.offsetTop +
-
-            videoHeight / 2;
-
-        const navigationLeft =
-            platformNavigation.offsetLeft;
+            videoOffset.y + videoHeight / 2;
 
         const clipOffset = Math.max(
             0,
-            navigationLeft - videoRight
+            navigationOffset.x - videoRight
         );
 
         const playerTravelX =
             videoWidth + 28;
 
-        const playerTop =
-            socialMedia
-                ? socialMedia.offsetTop
-                : featuredRelease.offsetTop;
+        const playerTop = socialMedia
+
+            ? getLayoutOffset(
+                socialMedia,
+                soundgateContainer
+            ).y
+
+            : releaseOffset.y;
 
         const playerBottom =
-
-            featuredRelease.offsetTop +
-
+            releaseOffset.y +
             featuredRelease.offsetHeight;
 
-        const playerTravelY =
-
-            Math.max(
-
-                1,
-
-                playerBottom - playerTop + 28
-
+        const gripOffset =
+            getLayoutOffset(
+                soundgateGrips,
+                soundgateContainer
             );
 
-        const platformPortraitTravel =
-
-            platformNavigation.offsetHeight + 28;
-
         /*
-         * Proportionale Vergrößerung der gesamten
-         * R.M.B.-Einheit einschließlich Diamant,
-         * SoundGate und Slogan.
+         * HOCHFORMAT:
+         * Obere Einheit fährt nach unten.
+         * Untere Einheit fährt nach oben.
          */
+
+        const gripCenterY =
+            gripOffset.y + primaryGrips.offsetHeight / 2;
+
+        const playerTravelY = Math.max(
+
+            1,
+
+            gripCenterY - playerTop + 12,
+
+            playerBottom - playerTop + 12
+
+        );
+
+        const navigationBottom =
+            navigationOffset.y +
+            platformNavigation.offsetHeight;
+
+        const platformPortraitTravel = Math.max(
+
+            1,
+
+            navigationBottom - gripCenterY + 12
+
+        );
+
+        /* =============================================
+           PROPORTIONALE LOGOVERGRÖSSERUNG
+           ============================================= */
 
         const originalHeaderWidth =
             soundgateHeader.offsetWidth;
@@ -2946,19 +2921,13 @@ document.addEventListener("DOMContentLoaded", function () {
         ) return;
 
         const originalCenterX =
-
             mainRect.left +
-
-            soundgateHeader.offsetLeft +
-
+            headerOffset.x +
             originalHeaderWidth / 2;
 
         const originalCenterY =
-
             mainRect.top +
-
-            soundgateHeader.offsetTop +
-
+            headerOffset.y +
             originalHeaderHeight / 2;
 
         const targetCenterX =
@@ -2968,29 +2937,19 @@ document.addEventListener("DOMContentLoaded", function () {
             viewportHeight * 0.46;
 
         const targetLogoWidth =
-
-            viewportWidth *
-
-            (wide ? 0.65 : 0.82);
+            viewportWidth * (wide ? 0.65 : 0.82);
 
         const targetHeaderHeight =
-
-            viewportHeight *
-
-            (wide ? 0.48 : 0.43);
+            viewportHeight * (wide ? 0.48 : 0.43);
 
         const presentationScale = Math.max(
 
             0.5,
 
             Math.min(
-
                 3,
-
                 targetLogoWidth / originalLogoWidth,
-
                 targetHeaderHeight / originalHeaderHeight
-
             )
 
         );
@@ -3004,29 +2963,40 @@ document.addEventListener("DOMContentLoaded", function () {
         const geometry = [
 
             wide,
+
             viewportWidth,
             viewportHeight,
+
+            mainRect.top,
+            mainRect.left,
+
             videoWidth,
             videoHeight,
             videoCenter,
             videoRight,
+
             clipOffset,
+
             playerTravelX,
             playerTravelY,
             platformPortraitTravel,
+
             originalHeaderWidth,
             originalHeaderHeight,
             originalLogoWidth,
+
+            gripOffset.x,
+            gripOffset.y,
+
             presentationX,
             presentationY,
             presentationScale
 
         ].join("|");
 
-        if (
-            !force &&
-            geometry === lastPlatformGeometry
-        ) return;
+        if (!force && geometry === lastPlatformGeometry) {
+            return;
+        }
 
         lastPlatformGeometry = geometry;
 
@@ -3080,47 +3050,31 @@ document.addEventListener("DOMContentLoaded", function () {
             String(presentationScale)
         );
 
-        /*
-         * START bleibt klein und wird unmittelbar
-         * unterhalb der vergrößerten Logo-Einheit
-         * positioniert.
-         */
+        /* =============================================
+           START-GRIFF UNTER DEM VERGRÖSSERTEN LOGO
+           ============================================= */
 
         const gripBounds =
             soundgateGrips.getBoundingClientRect();
 
         const originalGripX =
-
             gripBounds.left +
-
             gripBounds.width / 2;
 
         const originalGripY =
-
             gripBounds.top +
-
-            (
-                wide
-                    ? gripBounds.height + 4
-                    : 25
-            ) +
-
+            (wide ? gripBounds.height + 4 : 25) +
             9;
 
         const scaledHeaderHeight =
-
-            originalHeaderHeight *
-
-            presentationScale;
+            originalHeaderHeight * presentationScale;
 
         const startTargetY = Math.min(
 
             viewportHeight - 20,
 
             targetCenterY +
-
             scaledHeaderHeight / 2 +
-
             24
 
         );
@@ -3151,7 +3105,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function initializeStartLabel() {
 
-        if (!presentationToggle) return;
+        if (
+            !presentationToggle ||
+            presentationLabel
+        ) return;
+
+        presentationLabel =
+            presentationToggle.querySelector(
+                ".presentation-start-label"
+            );
 
         if (presentationLabel) return;
 
@@ -3175,7 +3137,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     /* =================================================
-       GRIFFZUSTÄNDE UND RICHTUNGSPFEILE
+       GRIFFZUSTÄNDE
        ================================================= */
 
     function updateGripStates() {
@@ -3183,36 +3145,16 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!soundgateContainer) return;
 
         soundgateContainer.dataset.startState =
-
-            startScreenActive
-
-                ? "intro"
-
-                : "started";
+            startScreenActive ? "intro" : "started";
 
         soundgateContainer.dataset.playerState =
-
-            playerCollapsed
-
-                ? "collapsed"
-
-                : "expanded";
+            playerCollapsed ? "collapsed" : "expanded";
 
         soundgateContainer.dataset.platformState =
-
-            platformCollapsed
-
-                ? "collapsed"
-
-                : "expanded";
+            platformCollapsed ? "collapsed" : "expanded";
 
         soundgateContainer.dataset.presentationState =
-
-            presentationActive
-
-                ? "active"
-
-                : "inactive";
+            presentationActive ? "active" : "inactive";
 
         if (playerToggle) {
 
@@ -3227,10 +3169,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 String(!playerCollapsed)
             );
 
-            playerToggle.setAttribute(
-                "aria-label",
-                label
-            );
+            playerToggle.setAttribute("aria-label", label);
 
             playerToggle.title = label;
 
@@ -3249,10 +3188,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 String(!platformCollapsed)
             );
 
-            platformToggle.setAttribute(
-                "aria-label",
-                label
-            );
+            platformToggle.setAttribute("aria-label", label);
 
             platformToggle.title = label;
 
@@ -3297,6 +3233,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (
             reducedMotion.matches ||
+            !primaryGrips ||
             !playerToggle ||
             !platformToggle
         ) return;
@@ -3323,9 +3260,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         underlights.forEach(function (element) {
 
-            element.style.removeProperty(
-                "animation"
-            );
+            element.style.removeProperty("animation");
 
         });
 
@@ -3338,11 +3273,8 @@ document.addEventListener("DOMContentLoaded", function () {
     function updateMechanismAvailability() {
 
         const primaryAvailable =
-
             !startScreenActive &&
-
             !presentationActive &&
-
             !presentationMoving;
 
         setRegionAvailable(
@@ -3357,9 +3289,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 part,
 
                 !playerCollapsed &&
-
                 !playerMoving &&
-
                 !presentationActive
 
             );
@@ -3371,9 +3301,7 @@ document.addEventListener("DOMContentLoaded", function () {
             platformNavigation,
 
             !platformCollapsed &&
-
             !platformMoving &&
-
             !presentationActive
 
         );
@@ -3399,38 +3327,26 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (playerToggle) {
 
+            playerToggle.toggleAttribute(
+                "aria-busy",
+                playerMoving
+            );
+
             if (playerMoving) {
-
-                playerToggle.setAttribute(
-                    "aria-busy",
-                    "true"
-                );
-
-            } else {
-
-                playerToggle.removeAttribute(
-                    "aria-busy"
-                );
-
+                playerToggle.setAttribute("aria-busy", "true");
             }
 
         }
 
         if (platformToggle) {
 
+            platformToggle.toggleAttribute(
+                "aria-busy",
+                platformMoving
+            );
+
             if (platformMoving) {
-
-                platformToggle.setAttribute(
-                    "aria-busy",
-                    "true"
-                );
-
-            } else {
-
-                platformToggle.removeAttribute(
-                    "aria-busy"
-                );
-
+                platformToggle.setAttribute("aria-busy", "true");
             }
 
         }
@@ -3438,17 +3354,12 @@ document.addEventListener("DOMContentLoaded", function () {
         if (presentationToggle) {
 
             const available =
-
                 !presentationMoving &&
-
                 !playerMoving &&
-
                 !platformMoving &&
-
                 presentationGripState === "formed";
 
-            presentationToggle.disabled =
-                !available;
+            presentationToggle.disabled = !available;
 
             if (available) {
 
@@ -3493,11 +3404,10 @@ document.addEventListener("DOMContentLoaded", function () {
             "true"
         );
 
-        const ratio =
-            Math.min(
-                window.devicePixelRatio || 1,
-                2
-            );
+        const ratio = Math.min(
+            window.devicePixelRatio || 1,
+            2
+        );
 
         particleCanvas.width =
             Math.round(180 * ratio);
@@ -3519,12 +3429,9 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         particleContext.setTransform(
-            ratio,
-            0,
-            0,
-            ratio,
-            0,
-            0
+            ratio, 0,
+            0, ratio,
+            0, 0
         );
 
         particleCanvas.hidden = true;
@@ -3543,9 +3450,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (particleFrame !== null) {
 
-            cancelAnimationFrame(
-                particleFrame
-            );
+            cancelAnimationFrame(particleFrame);
 
             particleFrame = null;
 
@@ -3558,18 +3463,13 @@ document.addEventListener("DOMContentLoaded", function () {
         if (particleContext) {
 
             particleContext.clearRect(
-                0,
-                0,
-                180,
-                100
+                0, 0, 180, 100
             );
 
         }
 
         if (particleCanvas) {
-
             particleCanvas.hidden = true;
-
         }
 
     }
@@ -3594,13 +3494,9 @@ document.addEventListener("DOMContentLoaded", function () {
         const colors = [
 
             "202,237,255",
-
             "152,216,255",
-
             "93,182,255",
-
             "221,243,255",
-
             "131,166,209"
 
         ];
@@ -3613,34 +3509,28 @@ document.addEventListener("DOMContentLoaded", function () {
             const radius =
                 randomBetween(24, 76);
 
-            let targetX =
-                randomBetween(
-                    -halfWidth + 2,
-                    halfWidth - 2
-                );
+            let targetX = randomBetween(
+                -halfWidth + 2,
+                halfWidth - 2
+            );
 
-            let targetY =
-                randomBetween(
-                    -halfHeight + 2,
-                    halfHeight - 2
-                );
+            let targetY = randomBetween(
+                -halfHeight + 2,
+                halfHeight - 2
+            );
 
             if (i % 3 === 0) {
 
                 if (Math.random() < 0.5) {
 
                     targetY =
-
                         (Math.random() < 0.5 ? -1 : 1) *
-
                         (halfHeight - 1);
 
                 } else {
 
                     targetX =
-
                         (Math.random() < 0.5 ? -1 : 1) *
-
                         (halfWidth - 1);
 
                 }
@@ -3650,20 +3540,10 @@ document.addEventListener("DOMContentLoaded", function () {
             particles.push({
 
                 sourceX:
-
-                    centerX +
-
-                    Math.cos(angle) *
-
-                    radius,
+                    centerX + Math.cos(angle) * radius,
 
                 sourceY:
-
-                    centerY +
-
-                    Math.sin(angle) *
-
-                    radius * 0.56,
+                    centerY + Math.sin(angle) * radius * 0.56,
 
                 targetX:
                     centerX + targetX,
@@ -3723,28 +3603,19 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
-        const sequence =
-            particleSequence;
+        const sequence = particleSequence;
 
-        const canvasAvailable =
-            initializeParticleCanvas();
+        if (!initializeParticleCanvas()) {
 
-        if (!canvasAvailable) {
+            particleTimer = window.setTimeout(function () {
 
-            particleTimer = window.setTimeout(
-                function () {
+                if (sequence !== particleSequence) return;
 
-                    if (
-                        sequence !== particleSequence
-                    ) return;
+                particleTimer = null;
 
-                    particleTimer = null;
+                callback();
 
-                    callback();
-
-                },
-                duration
-            );
+            }, duration);
 
             return;
 
@@ -3771,9 +3642,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (particleFrame !== null) {
 
-                cancelAnimationFrame(
-                    particleFrame
-                );
+                cancelAnimationFrame(particleFrame);
 
                 particleFrame = null;
 
@@ -3784,10 +3653,7 @@ document.addEventListener("DOMContentLoaded", function () {
             particleTimer = null;
 
             particleContext.clearRect(
-                0,
-                0,
-                180,
-                100
+                0, 0, 180, 100
             );
 
             particleCanvas.hidden = true;
@@ -3805,21 +3671,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const progress = clamp(
 
-                (timestamp - startTime) /
-
-                duration,
+                (timestamp - startTime) / duration,
 
                 0,
-
                 1
 
             );
 
             particleContext.clearRect(
-                0,
-                0,
-                180,
-                100
+                0, 0, 180, 100
             );
 
             particleContext.globalCompositeOperation =
@@ -3830,11 +3690,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 const localProgress = clamp(
 
                     (progress - particle.delay) /
-
                     (1 - particle.delay),
 
                     0,
-
                     1
 
                 );
@@ -3845,70 +3703,45 @@ document.addEventListener("DOMContentLoaded", function () {
                 const forming =
                     direction === "forming";
 
-                const travel = forming
-
-                    ? eased
-
-                    : 1 - eased;
+                const travel =
+                    forming ? eased : 1 - eased;
 
                 const x =
-
                     particle.sourceX +
-
                     (particle.targetX - particle.sourceX) *
-
                     travel;
 
                 const y =
-
                     particle.sourceY +
-
                     (particle.targetY - particle.sourceY) *
-
                     travel;
 
                 const pulse =
-
                     0.80 +
-
                     Math.sin(
-                        progress * 12 +
-                        particle.twinkle
+                        progress * 12 + particle.twinkle
                     ) * 0.20;
 
                 const envelope = forming
 
-                    ? Math.sin(
-                        Math.PI * localProgress
-                    )
+                    ? Math.sin(Math.PI * localProgress)
 
-                    : Math.pow(
-                        1 - localProgress,
-                        0.8
-                    );
+                    : Math.pow(1 - localProgress, 0.8);
 
                 const fadeIn = clamp(
-
                     localProgress * 8,
-
                     0,
-
                     1
-
                 );
 
                 const alpha = clamp(
 
                     envelope *
-
                     fadeIn *
-
                     particle.brightness *
-
                     pulse,
 
                     0,
-
                     1
 
                 );
@@ -3918,23 +3751,16 @@ document.addEventListener("DOMContentLoaded", function () {
                 particleContext.shadowBlur = 3;
 
                 particleContext.shadowColor =
-
                     `rgba(${particle.color},${alpha})`;
 
                 particleContext.fillStyle =
-
                     `rgba(${particle.color},${alpha})`;
 
                 particleContext.fillRect(
-
                     x,
-
                     y,
-
                     particle.size,
-
                     particle.size
-
                 );
 
             });
@@ -3961,11 +3787,8 @@ document.addEventListener("DOMContentLoaded", function () {
             requestAnimationFrame(render);
 
         particleTimer = window.setTimeout(
-
             finish,
-
             duration + 40
-
         );
 
     }
@@ -3980,18 +3803,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (!presentationToggle) return;
 
-        presentationGripState = visible
-
-            ? "formed"
-
-            : "hidden";
+        presentationGripState =
+            visible ? "formed" : "hidden";
 
         presentationToggle.dataset.formationState =
-
             presentationGripState;
 
-        presentationToggle.hidden =
-            !visible;
+        presentationToggle.hidden = !visible;
 
         updateMechanismAvailability();
 
@@ -4028,31 +3846,16 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         animateGripParticles(
-
             "forming",
-
             formationDuration,
-
             function () {
 
-                if (
-
+                finishPresentationGrip(
                     playerCollapsed &&
-
                     platformCollapsed
-
-                ) {
-
-                    finishPresentationGrip(true);
-
-                } else {
-
-                    finishPresentationGrip(false);
-
-                }
+                );
 
             }
-
         );
 
     }
@@ -4084,11 +3887,8 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         animateGripParticles(
-
             "dissolving",
-
             dissolveDuration,
-
             function () {
 
                 finishPresentationGrip(false);
@@ -4096,7 +3896,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 synchronizePresentationGrip();
 
             }
-
         );
 
     }
@@ -4122,19 +3921,13 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         const bothCollapsed =
-
             playerCollapsed &&
-
             platformCollapsed;
 
         if (
-
             bothCollapsed &&
-
             !playerMoving &&
-
             !platformMoving
-
         ) {
 
             formPresentationGrip();
@@ -4150,7 +3943,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     /* =================================================
-       LINKE EINHEIT – FAHRBEWEGUNG ABSCHLIESSEN
+       OBERE / LINKE EINHEIT – FAHRBEWEGUNG ABSCHLIESSEN
        ================================================= */
 
     function finishPlayerMotion() {
@@ -4174,7 +3967,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     /* =================================================
-       LINKE EINHEIT EIN- UND AUSFAHREN
+       OBERE / LINKE EINHEIT EIN- UND AUSFAHREN
        ================================================= */
 
     function togglePlayerGroup() {
@@ -4197,24 +3990,19 @@ document.addEventListener("DOMContentLoaded", function () {
             "is-player-moving"
         );
 
-        if (
-            playerParts.some(
+        if (playerParts.some(
 
-                part => part.contains(
-                    document.activeElement
-                )
-
+            part => part.contains(
+                document.activeElement
             )
-        ) {
 
-            focusWithoutScroll(
-                playerToggle
-            );
+        )) {
+
+            focusWithoutScroll(playerToggle);
 
         }
 
-        playerCollapsed =
-            !playerCollapsed;
+        playerCollapsed = !playerCollapsed;
 
         updateGripStates();
 
@@ -4231,11 +4019,8 @@ document.addEventListener("DOMContentLoaded", function () {
         } else {
 
             playerMotionTimer = window.setTimeout(
-
                 finishPlayerMotion,
-
                 platformMotionDuration + 30
-
             );
 
         }
@@ -4243,7 +4028,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     /* =================================================
-       RECHTE EINHEIT – FAHRBEWEGUNG ABSCHLIESSEN
+       UNTERE / RECHTE EINHEIT – FAHRT ABSCHLIESSEN
        ================================================= */
 
     function finishPlatformMotion() {
@@ -4267,7 +4052,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     /* =================================================
-       RECHTE EINHEIT EIN- UND AUSFAHREN
+       UNTERE / RECHTE EINHEIT EIN- UND AUSFAHREN
        ================================================= */
 
     function togglePlatformNavigation() {
@@ -4296,14 +4081,11 @@ document.addEventListener("DOMContentLoaded", function () {
             )
         ) {
 
-            focusWithoutScroll(
-                platformToggle
-            );
+            focusWithoutScroll(platformToggle);
 
         }
 
-        platformCollapsed =
-            !platformCollapsed;
+        platformCollapsed = !platformCollapsed;
 
         updateGripStates();
 
@@ -4320,11 +4102,8 @@ document.addEventListener("DOMContentLoaded", function () {
         } else {
 
             platformMotionTimer = window.setTimeout(
-
                 finishPlatformMotion,
-
                 platformMotionDuration + 30
-
             );
 
         }
@@ -4377,12 +4156,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         clearPendingNavigation();
 
-        /*
-         * Das Logo bewegt sich in seine ursprüngliche
-         * Position zurück.
-         * Beide Bereiche bleiben zunächst eingefahren.
-         */
-
         presentationMoving = true;
 
         soundgateContainer.classList.add(
@@ -4394,7 +4167,6 @@ document.addEventListener("DOMContentLoaded", function () {
         presentationActive = false;
 
         playerCollapsed = true;
-
         platformCollapsed = true;
 
         updateGripStates();
@@ -4410,11 +4182,8 @@ document.addEventListener("DOMContentLoaded", function () {
         } else {
 
             presentationMotionTimer = window.setTimeout(
-
                 finishPresentationMotion,
-
                 presentationMotionDuration + 30
-
             );
 
         }
@@ -4462,14 +4231,11 @@ document.addEventListener("DOMContentLoaded", function () {
             )
         ) {
 
-            focusWithoutScroll(
-                presentationToggle
-            );
+            focusWithoutScroll(presentationToggle);
 
         }
 
-        presentationActive =
-            !presentationActive;
+        presentationActive = !presentationActive;
 
         updateGripStates();
 
@@ -4484,11 +4250,8 @@ document.addEventListener("DOMContentLoaded", function () {
         } else {
 
             presentationMotionTimer = window.setTimeout(
-
                 finishPresentationMotion,
-
                 presentationMotionDuration + 30
-
             );
 
         }
@@ -4505,9 +4268,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (platformLayoutFrame !== null) {
 
-            cancelAnimationFrame(
-                platformLayoutFrame
-            );
+            cancelAnimationFrame(platformLayoutFrame);
 
         }
 
@@ -4525,21 +4286,15 @@ document.addEventListener("DOMContentLoaded", function () {
                 updateGripStates();
 
                 if (playerMoving) {
-
                     finishPlayerMotion();
-
                 }
 
                 if (platformMoving) {
-
                     finishPlatformMotion();
-
                 }
 
                 if (presentationMoving) {
-
                     finishPresentationMotion();
-
                 }
 
                 updateMechanismAvailability();
@@ -4570,6 +4325,73 @@ document.addEventListener("DOMContentLoaded", function () {
             });
 
     }
+
+    /* =================================================
+       VARIABLE SEITENHÖHE – SCROLLPOSITION
+       ================================================= */
+
+    function handleScroll() {
+
+        visibilityCache = null;
+
+        if (!platformMotionReady) return;
+
+        if (
+            !presentationActive ||
+            presentationMoving ||
+            playerMoving ||
+            platformMoving
+        ) return;
+
+        if (scrollFrame !== null) return;
+
+        scrollFrame = requestAnimationFrame(function () {
+
+            scrollFrame = null;
+
+            if (
+                !presentationActive ||
+                presentationMoving
+            ) return;
+
+            soundgateContainer.classList.add(
+                "is-layout-updating"
+            );
+
+            updatePlatformGeometry(true);
+
+            void soundgateContainer.offsetHeight;
+
+            if (platformLayoutReleaseFrame !== null) {
+
+                cancelAnimationFrame(
+                    platformLayoutReleaseFrame
+                );
+
+            }
+
+            platformLayoutReleaseFrame =
+                requestAnimationFrame(function () {
+
+                    platformLayoutReleaseFrame = null;
+
+                    soundgateContainer.classList.remove(
+                        "is-layout-updating"
+                    );
+
+                    invalidateVisibilityCache();
+
+                });
+
+        });
+
+    }
+
+    window.addEventListener(
+        "scroll",
+        handleScroll,
+        { passive: true }
+    );
 
     /* =================================================
        SOUNDGATE – STARTANSICHT INITIALISIEREN
@@ -4629,34 +4451,24 @@ document.addEventListener("DOMContentLoaded", function () {
 
         updatePlatformGeometry(true);
 
-        /*
-         * Die eingebetteten Player bleiben in ihren
-         * ursprünglichen DOM-Elementen.
-         */
-
         playerToggle.addEventListener(
-
             "click",
-
             togglePlayerGroup
-
         );
 
         platformToggle.addEventListener(
-
             "click",
-
             togglePlatformNavigation
-
         );
 
         presentationToggle.addEventListener(
-
             "click",
-
             togglePresentation
-
         );
+
+        /* =============================================
+           VARIABLE GRÖSSE OHNE PLAYER-NEULADEN
+           ============================================= */
 
         if (typeof ResizeObserver === "function") {
 
@@ -4685,6 +4497,10 @@ document.addEventListener("DOMContentLoaded", function () {
                 soundgateHeader
             );
 
+            platformResizeObserver.observe(
+                soundgateContainer
+            );
+
             if (socialMedia) {
 
                 platformResizeObserver.observe(
@@ -4698,19 +4514,14 @@ document.addEventListener("DOMContentLoaded", function () {
         if (landscapeFormat.addEventListener) {
 
             landscapeFormat.addEventListener(
-
                 "change",
-
                 refreshPlatformLayout
-
             );
 
         } else if (landscapeFormat.addListener) {
 
             landscapeFormat.addListener(
-
                 refreshPlatformLayout
-
             );
 
         }
@@ -4912,17 +4723,13 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         #river-layer.has-water-animation #river-ripples {
-
             opacity: .30;
-
         }
 
         @media (prefers-reduced-motion: reduce) {
 
             .sg-gem-glints {
-
                 display: none !important;
-
             }
 
         }
@@ -4948,6 +4755,8 @@ document.addEventListener("DOMContentLoaded", function () {
             error
         );
 
+        platformMotionReady = false;
+
         if (soundgateContainer) {
 
             soundgateContainer.dataset.startState =
@@ -4972,10 +4781,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             playerParts.forEach(function (part) {
 
-                setRegionAvailable(
-                    part,
-                    true
-                );
+                setRegionAvailable(part, true);
 
             });
 
@@ -5052,11 +4858,8 @@ document.addEventListener("DOMContentLoaded", function () {
         requestAnimationFrame(function () {
 
             window.setTimeout(
-
                 initializeVisualEffects,
-
                 250
-
             );
 
         });
@@ -5082,11 +4885,8 @@ document.addEventListener("DOMContentLoaded", function () {
     if (skylineImage) {
 
         skylineImage.addEventListener(
-
             "load",
-
             scheduleCityInitialization
-
         );
 
     }
@@ -5131,19 +4931,13 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     window.addEventListener(
-
         "resize",
-
         handleResize
-
     );
 
     window.addEventListener(
-
         "orientationchange",
-
         handleResize
-
     );
 
     /* =================================================
@@ -5151,9 +4945,7 @@ document.addEventListener("DOMContentLoaded", function () {
        ================================================= */
 
     document.addEventListener(
-
         "visibilitychange",
-
         function () {
 
             if (document.hidden) {
@@ -5163,19 +4955,13 @@ document.addEventListener("DOMContentLoaded", function () {
                 stopCityAnimations();
 
                 if (
-
                     presentationGripState === "forming" ||
-
                     presentationGripState === "dissolving"
-
                 ) {
 
                     finishPresentationGrip(
-
                         playerCollapsed &&
-
                         platformCollapsed
-
                     );
 
                 }
@@ -5201,7 +4987,6 @@ document.addEventListener("DOMContentLoaded", function () {
             }
 
         }
-
     );
 
     window.addEventListener("pagehide", function () {
@@ -5212,6 +4997,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
         stopGripParticles();
 
+        if (scrollFrame !== null) {
+
+            cancelAnimationFrame(scrollFrame);
+
+            scrollFrame = null;
+
+        }
+
     });
 
     window.addEventListener("pageshow", function () {
@@ -5219,19 +5012,13 @@ document.addEventListener("DOMContentLoaded", function () {
         visibilityCache = null;
 
         if (
-
             presentationGripState === "forming" ||
-
             presentationGripState === "dissolving"
-
         ) {
 
             finishPresentationGrip(
-
                 playerCollapsed &&
-
                 platformCollapsed
-
             );
 
         }
@@ -5274,18 +5061,22 @@ document.addEventListener("DOMContentLoaded", function () {
 
             stopGripParticles();
 
-            finishPresentationGrip(
+            if (platformMotionReady) {
 
-                startScreenActive ||
+                finishPresentationGrip(
 
-                presentationActive ||
+                    startScreenActive ||
 
-                (
-                    playerCollapsed &&
-                    platformCollapsed
-                )
+                    presentationActive ||
 
-            );
+                    (
+                        playerCollapsed &&
+                        platformCollapsed
+                    )
+
+                );
+
+            }
 
             showStaticDiamond();
 
@@ -5330,11 +5121,8 @@ document.addEventListener("DOMContentLoaded", function () {
     if (reducedMotion.addEventListener) {
 
         reducedMotion.addEventListener(
-
             "change",
-
             handleReducedMotion
-
         );
 
     } else if (reducedMotion.addListener) {
