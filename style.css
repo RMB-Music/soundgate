@@ -1,5 +1,6 @@
 /* =====================================================
    R.M.B. – SOUNDGATE
+   STYLE.CSS
    ===================================================== */
 
 :root {
@@ -18,32 +19,30 @@
     --logo-height: clamp(60px, 10vh, 125px);
     --social-size: clamp(38px, 6vh, 64px);
     --button-height: clamp(34px, 4.9vh, 58px);
+
     --section-gap: clamp(4px, 0.75vh, 10px);
     --button-gap: clamp(3px, 0.5vh, 6px);
 
-    --player-control-height: 28px;
-    --player-control-gap: 5px;
-
     --platform-motion-duration: 2s;
-
-    --platform-motion-easing:
-        cubic-bezier(0.42, 0, 0.58, 1);
-
     --presentation-motion-duration: 2.8s;
-
-    --presentation-motion-easing:
-        cubic-bezier(0.42, 0, 0.58, 1);
-
-    --presentation-formation-duration: 1.5s;
-    --presentation-dissolve-duration: 1.2s;
+    --platform-motion-easing: cubic-bezier(0.42, 0, 0.58, 1);
 
     --platform-ring-color: #b7eaff;
-
     --platform-clip-offset: 24px;
 
-    --player-travel-x: 100%;
-    --player-travel-y: 100%;
-    --platform-portrait-travel: 100%;
+    --player-travel-x: 0px;
+    --player-travel-y: 0px;
+    --platform-portrait-travel: 0px;
+
+    --primary-grip-width: 22px;
+    --primary-grip-gap: 4px;
+
+    --primary-grip-height: calc(
+        var(--button-height) * 2 + var(--button-gap)
+    );
+
+    --presentation-grip-width: 48px;
+    --presentation-grip-height: 18px;
 
     --presentation-x: 0px;
     --presentation-y: 0px;
@@ -52,16 +51,8 @@
     --start-grip-offset-x: 0px;
     --start-grip-offset-y: 0px;
 
-    --grip-width: 22px;
-    --grip-gap: 4px;
-
-    --primary-grip-height:
-        calc(var(--button-height) * 2 + var(--button-gap));
-
-    --presentation-grip-height: 18px;
-
-    --grip-pulse-duration: 2s;
-    --start-pulse-duration: 1s;
+    --player-control-height: 28px;
+    --player-control-gap: 5px;
 }
 
 @supports (height: 100svh) {
@@ -87,20 +78,34 @@
     box-sizing: border-box;
 }
 
-html,
-body {
+html {
     width: 100%;
-    height: 100%;
+    min-height: 100%;
     margin: 0;
     padding: 0;
-    overflow: hidden;
-    overscroll-behavior: none;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    overscroll-behavior-x: none;
+
     background: var(--background);
 }
 
 body {
+    width: 100%;
+    min-height: var(--viewport-height);
+
+    margin: 0;
+    padding: 0;
+
+    overflow-x: clip;
+
     font-family: "Michroma", sans-serif;
     color: var(--text);
+
+    background: var(--background);
+
     -webkit-text-size-adjust: 100%;
 }
 
@@ -115,10 +120,14 @@ a {
     -webkit-tap-highlight-color: transparent;
 }
 
-a:focus-visible {
+button {
+    -webkit-tap-highlight-color: transparent;
+}
+
+a:focus-visible,
+button:focus-visible {
     outline: 2px solid var(--cyan);
     outline-offset: 3px;
-    border-radius: 10px;
 }
 
 a[aria-disabled="true"] {
@@ -149,12 +158,16 @@ a[aria-disabled="true"] {
     position: fixed;
     top: 0;
     left: 0;
+
     width: 100%;
     height: var(--viewport-height);
+
     overflow: hidden;
     pointer-events: none;
+
     z-index: 0;
     isolation: isolate;
+
     background: var(--background);
 }
 
@@ -201,10 +214,17 @@ a[aria-disabled="true"] {
 
     mix-blend-mode: screen;
     opacity: 0.30;
-    animation: sky-fluorescence 28s ease-in-out infinite alternate;
+
+    animation:
+        sky-fluorescence
+        28s
+        ease-in-out
+        infinite
+        alternate;
 }
 
 @keyframes sky-fluorescence {
+
     0% {
         opacity: 0.18;
     }
@@ -216,6 +236,7 @@ a[aria-disabled="true"] {
     100% {
         opacity: 0.24;
     }
+
 }
 
 /* =====================================================
@@ -224,12 +245,16 @@ a[aria-disabled="true"] {
 
 #river-layer {
     position: absolute;
+
     top: calc(var(--shoreline) - 3px);
     left: 0;
     right: 0;
     bottom: 0;
+
     z-index: 3;
+
     overflow: hidden;
+
     background: #10152b;
 }
 
@@ -237,9 +262,12 @@ a[aria-disabled="true"] {
     position: absolute;
     top: 0;
     left: 50%;
+
     width: max(100vw, 59vh);
     max-width: none;
+
     height: auto;
+
     transform: translate(-50%, -71%);
     animation: none;
 }
@@ -255,10 +283,14 @@ a[aria-disabled="true"] {
 #river-surface {
     position: absolute;
     inset: 0;
+
     width: 100%;
     height: 100%;
+
     z-index: 1;
+
     display: block;
+
     pointer-events: none;
 }
 
@@ -269,10 +301,14 @@ a[aria-disabled="true"] {
 #river-ripples {
     position: absolute;
     inset: 0;
+
     z-index: 2;
+
     overflow: hidden;
     pointer-events: none;
+
     mix-blend-mode: soft-light;
+
     opacity: 0.36;
 
     -webkit-mask-image:
@@ -314,8 +350,8 @@ a[aria-disabled="true"] {
         );
 
     filter: blur(1px);
-    animation: river-ripple-flow 16s linear infinite;
 
+    animation: river-ripple-flow 16s linear infinite;
 }
 
 #river-ripples::after {
@@ -332,12 +368,18 @@ a[aria-disabled="true"] {
         );
 
     filter: blur(1.3px);
-    opacity: 0.65;
-    animation: river-ripple-secondary 23s linear infinite;
 
+    opacity: 0.65;
+
+    animation:
+        river-ripple-secondary
+        23s
+        linear
+        infinite;
 }
 
 @keyframes river-ripple-flow {
+
     from {
         transform: translate3d(-12px, -15px, 0);
     }
@@ -345,9 +387,11 @@ a[aria-disabled="true"] {
     to {
         transform: translate3d(12px, 0, 0);
     }
+
 }
 
 @keyframes river-ripple-secondary {
+
     from {
         transform: translate3d(14px, 0, 0);
     }
@@ -355,6 +399,7 @@ a[aria-disabled="true"] {
     to {
         transform: translate3d(-14px, 23px, 0);
     }
+
 }
 
 #river-layer.has-water-animation #river-ripples {
@@ -367,13 +412,17 @@ a[aria-disabled="true"] {
 
 #river-reflections {
     position: absolute;
+
     top: var(--shoreline);
     left: 0;
     right: 0;
     bottom: 0;
+
     z-index: 4;
+
     overflow: hidden;
     pointer-events: none;
+
     mix-blend-mode: screen;
 
     background:
@@ -409,11 +458,19 @@ a[aria-disabled="true"] {
         );
 
     filter: blur(8px);
+
     opacity: 0.42;
-    animation: water-shimmer 8s ease-in-out infinite alternate;
+
+    animation:
+        water-shimmer
+        8s
+        ease-in-out
+        infinite
+        alternate;
 }
 
 @keyframes water-shimmer {
+
     0% {
         opacity: 0.28;
     }
@@ -429,6 +486,7 @@ a[aria-disabled="true"] {
     100% {
         opacity: 0.56;
     }
+
 }
 
 /* =====================================================
@@ -438,6 +496,7 @@ a[aria-disabled="true"] {
 #skyline-layer {
     position: absolute;
     inset: auto;
+
     left: 50%;
 
     top: calc(
@@ -455,16 +514,21 @@ a[aria-disabled="true"] {
 #skyline-image {
     width: 100%;
     height: 100%;
+
     object-fit: contain;
+
     animation: none;
 }
 
 #city-window-lights {
     position: absolute;
     inset: 0;
+
     width: 100%;
     height: 100%;
+
     z-index: 6;
+
     pointer-events: none;
 }
 
@@ -474,15 +538,20 @@ a[aria-disabled="true"] {
 
 #aurora-layer {
     z-index: 7;
+
     overflow: hidden;
+
     mix-blend-mode: screen;
+
     pointer-events: none;
 }
 
 #aurora-image {
     width: 100%;
     height: 100%;
+
     object-fit: fill;
+
     opacity: 0.50;
 
     filter:
@@ -490,10 +559,16 @@ a[aria-disabled="true"] {
         saturate(1.15)
         blur(4px);
 
-    animation: aurora-image-glow 19s ease-in-out infinite alternate;
+    animation:
+        aurora-image-glow
+        19s
+        ease-in-out
+        infinite
+        alternate;
 }
 
 @keyframes aurora-image-glow {
+
     0% {
         opacity: 0.35;
     }
@@ -509,13 +584,17 @@ a[aria-disabled="true"] {
     100% {
         opacity: 0.67;
     }
+
 }
 
 .aurora-ribbon {
     position: absolute;
+
     top: -12%;
     bottom: 0;
+
     width: clamp(55px, 22vw, 340px);
+
     overflow: hidden;
     pointer-events: none;
 
@@ -549,9 +628,12 @@ a[aria-disabled="true"] {
 
 .aurora-wave {
     position: absolute;
+
     height: 83%;
     width: 100%;
+
     border-radius: 50%;
+
     pointer-events: none;
 }
 
@@ -575,8 +657,15 @@ a[aria-disabled="true"] {
         );
 
     filter: blur(12px);
+
     opacity: 0.65;
-    animation: aurora-wave-motion 17s ease-in-out infinite alternate;
+
+    animation:
+        aurora-wave-motion
+        17s
+        ease-in-out
+        infinite
+        alternate;
 }
 
 .aurora-wave-secondary {
@@ -598,8 +687,15 @@ a[aria-disabled="true"] {
         );
 
     filter: blur(17px);
+
     opacity: 0.48;
-    animation: aurora-wave-secondary 23s ease-in-out infinite alternate;
+
+    animation:
+        aurora-wave-secondary
+        23s
+        ease-in-out
+        infinite
+        alternate;
 }
 
 #aurora-right .aurora-wave-primary {
@@ -611,43 +707,58 @@ a[aria-disabled="true"] {
 }
 
 @keyframes aurora-wave-motion {
+
     0% {
         opacity: 0.40;
-        transform: translate3d(-9%, -5%, 0) rotate(-5deg) scaleX(0.85);
+        transform: translate3d(-9%, -5%, 0)
+                   rotate(-5deg)
+                   scaleX(0.85);
     }
 
     50% {
         opacity: 0.80;
-        transform: translate3d(10%, 3%, 0) rotate(7deg) scaleX(1.08);
+        transform: translate3d(10%, 3%, 0)
+                   rotate(7deg)
+                   scaleX(1.08);
     }
 
     100% {
         opacity: 0.55;
-        transform: translate3d(0, 8%, 0) rotate(-4deg) scaleX(0.95);
+        transform: translate3d(0, 8%, 0)
+                   rotate(-4deg)
+                   scaleX(0.95);
     }
+
 }
 
 @keyframes aurora-wave-secondary {
+
     0% {
         opacity: 0.32;
-        transform: translate3d(-12%, 5%, 0) rotate(8deg);
+        transform: translate3d(-12%, 5%, 0)
+                   rotate(8deg);
     }
 
     50% {
         opacity: 0.65;
-        transform: translate3d(10%, -5%, 0) rotate(-9deg);
+        transform: translate3d(10%, -5%, 0)
+                   rotate(-9deg);
     }
 
     100% {
         opacity: 0.48;
-        transform: translate3d(3%, 8%, 0) rotate(3deg);
+        transform: translate3d(3%, 8%, 0)
+                   rotate(3deg);
     }
+
 }
 
 #soundgate-background::after {
     content: "";
+
     position: absolute;
     inset: 0;
+
     z-index: 8;
 
     background:
@@ -667,36 +778,42 @@ a[aria-disabled="true"] {
 }
 
 /* =====================================================
-   SOUNDGATE – HAUPTOBERFLÄCHE
+   SOUNDGATE – VARIABLE HAUPTOBERFLÄCHE
    ===================================================== */
 
 .soundgate-container {
     position: relative;
+
     z-index: 10;
+
     display: flex;
     flex-direction: column;
+
     align-items: center;
     justify-content: center;
-    gap: var(--section-gap);
-    width: var(--gate-width);
-    height: var(--viewport-height);
-    margin: 0 auto;
-    padding: 8px 0;
-    text-align: center;
-}
 
-.soundgate-header {
-    position: relative;
-    width: 100%;
-    flex-shrink: 0;
-    margin: 0;
-    padding: 0;
-    transform-origin: center center;
+    gap: var(--section-gap);
+
+    width: var(--gate-width);
+
+    height: auto;
+    min-height: var(--viewport-height);
+
+    margin: 0 auto;
+
+    padding: 12px 0 16px;
+
+    text-align: center;
+
+    overflow: visible;
 }
 
 /* =====================================================
-   STARTANSICHT – VOR INITIALISIERUNG
+   STARTANSICHT – UNGEWOLLTE ANZEIGE VERHINDERN
    ===================================================== */
+
+#soundgate:not(.platform-motion-ready)
+.soundgate-header,
 
 #soundgate:not(.platform-motion-ready)
 [data-player-part],
@@ -708,15 +825,31 @@ a[aria-disabled="true"] {
 .soundgate-footer,
 
 #soundgate:not(.platform-motion-ready)
-#soundgate-header {
+#soundgate-grips {
 
     visibility: hidden;
 
 }
 
 /* =====================================================
-   R.M.B. – LOGO
+   R.M.B. – LOGOEINHEIT
    ===================================================== */
+
+.soundgate-header {
+    position: relative;
+
+    z-index: 12;
+
+    width: 100%;
+
+    flex-shrink: 0;
+
+    margin: 0;
+    padding: 0;
+
+    transform-origin: center center;
+    transform: translate3d(0, 0, 0) scale(1);
+}
 
 #logo-container {
     position: relative;
@@ -726,19 +859,24 @@ a[aria-disabled="true"] {
         calc(var(--logo-height) * 2.4)
     );
 
-    height: var(--logo-height);
+    height: auto;
+
     margin: 0 auto;
+
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
+
     isolation: isolate;
     overflow: visible;
 }
 
 #logo-glow {
     position: absolute;
+
     inset: -10%;
+
     z-index: 0;
 
     background:
@@ -750,12 +888,16 @@ a[aria-disabled="true"] {
         );
 
     filter: blur(16px);
+
     opacity: 0.45;
+
     animation: logo-glow 14s ease-in-out infinite;
+
     pointer-events: none;
 }
 
 @keyframes logo-glow {
+
     0%,
     100% {
         opacity: 0.30;
@@ -764,32 +906,45 @@ a[aria-disabled="true"] {
     50% {
         opacity: 0.70;
     }
+
 }
 
 /* =====================================================
-   DIAMANT – RÄUMLICHE 3D-DARSTELLUNG
+   DIAMANT
    ===================================================== */
 
 #diamond-stage {
     position: relative;
-    width: 100%;
-    height: 65%;
+
+    width: 40%;
+    height: auto;
+
+    aspect-ratio: 720 / 398;
+
     z-index: 3;
+
     flex-shrink: 0;
+
     display: flex;
     align-items: center;
     justify-content: center;
+
     overflow: visible;
+
     isolation: isolate;
 }
 
 #diamond-glow {
     position: absolute;
+
     top: 50%;
     left: 50%;
+
     width: 65%;
     height: 120%;
+
     transform: translate(-50%, -50%);
+
     z-index: 0;
 
     background:
@@ -802,12 +957,20 @@ a[aria-disabled="true"] {
         );
 
     filter: blur(8px);
+
     opacity: 0.75;
+
     pointer-events: none;
-    animation: diamond-glow-breathing 9s ease-in-out infinite;
+
+    animation:
+        diamond-glow-breathing
+        9s
+        ease-in-out
+        infinite;
 }
 
 @keyframes diamond-glow-breathing {
+
     0%,
     100% {
         opacity: 0.45;
@@ -816,17 +979,19 @@ a[aria-disabled="true"] {
     50% {
         opacity: 0.85;
     }
+
 }
 
-/* =====================================================
-   STATISCHE ERSATZGRAFIK
-   ===================================================== */
-
 #diamond-rotor {
-    position: relative;
+    position: absolute;
+
+    inset: 0;
+
     z-index: 1;
+
+    width: 100%;
     height: 100%;
-    width: 52%;
+
     display: flex;
     align-items: center;
     justify-content: center;
@@ -835,66 +1000,45 @@ a[aria-disabled="true"] {
     transform: none !important;
 }
 
-#rmb-diamond {
+#diamond-rotor picture {
     display: block;
+
     width: 100%;
     height: 100%;
+}
+
+#rmb-diamond {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
     object-fit: contain;
 
     filter:
         drop-shadow(
-            0 0 6px rgba(100, 203, 255, 0.48)
+            0 0 4px rgba(100, 203, 255, 0.36)
         );
 
     pointer-events: none;
+
     animation: none !important;
     transform: none !important;
 }
 
-/* =====================================================
-   DIAMANT – 3D-RENDERFLÄCHE
-   ===================================================== */
-
-#diamond-3d {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 82%;
-    height: 118%;
-    max-width: none;
-    transform: translate(-50%, -50%);
-    z-index: 2;
-    pointer-events: none;
-    background: transparent;
-    border: none;
-    animation: none !important;
-    opacity: 1;
-}
-
-#diamond-stage.has-3d #diamond-rotor {
-    visibility: hidden;
-    animation: none !important;
-    transform: none !important;
-}
-
-#diamond-stage.has-3d #diamond-3d:not([hidden]) {
-    display: block;
-}
-
-/* =====================================================
-   DIAMANT – FACETTENREFLEXIONEN
-   ===================================================== */
-
+#diamond-3d,
 #diamond-sparkle,
 #diamond-sparkle img,
 #diamond-sparkle::before,
 #diamond-sparkle::after,
 .diamond-reflection,
 .diamond-reflection.is-illuminated {
+
     display: none !important;
     opacity: 0 !important;
     animation: none !important;
     pointer-events: none;
+
 }
 
 /* =====================================================
@@ -904,14 +1048,21 @@ a[aria-disabled="true"] {
 #rmb-logo,
 .rmb-wordmark {
     position: relative;
+
     z-index: 2;
+
     display: block;
+
     width: 100%;
     max-width: 100%;
-    height: 50%;
+
+    height: auto;
+
     flex-shrink: 0;
+
     object-fit: contain;
-    margin-top: -15%;
+
+    margin-top: -1.1%;
     margin-left: auto;
     margin-right: auto;
 
@@ -930,21 +1081,30 @@ a[aria-disabled="true"] {
 
 .soundgate-brand {
     position: relative;
+
     width: 100%;
+
     margin: 4px auto 0;
+
     display: flex;
     flex-direction: column;
     align-items: center;
+
     gap: 2px;
 }
 
 .soundgate-title {
     font-family: "Michroma", sans-serif;
+
     font-size: clamp(15px, 2.4vh, 25px);
+
     font-weight: normal;
+
     line-height: 1.3;
     letter-spacing: 0.07em;
+
     color: #dcefff;
+
     text-align: center;
 
     text-shadow:
@@ -955,9 +1115,13 @@ a[aria-disabled="true"] {
 
 .soundgate-slogan {
     margin: 0;
+
     font-size: clamp(8px, 1.2vh, 13px);
+
     line-height: 1.4;
+
     font-weight: normal;
+
     color: #d2e0f0;
 
     text-shadow:
@@ -971,35 +1135,48 @@ a[aria-disabled="true"] {
 
 .social-buttons {
     position: relative;
+
     z-index: 4;
+
     display: flex;
     flex-direction: row;
+
     justify-content: center;
     align-items: center;
+
     flex-shrink: 0;
+
     gap: clamp(13px, 3.8vw, 30px);
+
     width: 100%;
     height: var(--social-size);
+
     margin: 0;
     padding: 0;
+
     overflow: visible;
 }
 
 #social-media .social-button {
     position: relative;
+
     display: flex;
     align-items: center;
     justify-content: center;
+
     flex-shrink: 0;
 
     width: var(--social-size);
     height: var(--social-size);
 
     border-radius: 12px;
+
     isolation: isolate;
     overflow: visible;
+
     cursor: pointer;
     touch-action: manipulation;
+
     filter: none;
 
     transition:
@@ -1032,8 +1209,10 @@ a[aria-disabled="true"] {
 
 #social-media .social-button::before {
     content: "";
+
     position: absolute;
     inset: 0;
+
     z-index: 0;
 
     background-image: var(--social-image);
@@ -1047,23 +1226,31 @@ a[aria-disabled="true"] {
         contrast(1.05);
 
     border-radius: inherit;
+
     opacity: 1;
+
     pointer-events: none;
+
     transition: opacity 0.22s ease;
 }
 
 #social-media .social-button img {
     position: absolute;
+
     top: 50%;
     left: 50%;
+
     z-index: 2;
 
     width: calc(100% * var(--icon-scale));
+
     max-width: none;
     height: auto;
 
     transform: translate(-50%, -50%);
+
     clip-path: inset(var(--icon-crop) round 5px);
+
     pointer-events: none;
 
     transition:
@@ -1077,11 +1264,13 @@ a[aria-disabled="true"] {
 
 #social-media .social-button::after {
     content: "";
+
     position: absolute;
 
     left: -28%;
     right: -28%;
     bottom: -16px;
+
     height: 32px;
 
     z-index: -1;
@@ -1102,9 +1291,12 @@ a[aria-disabled="true"] {
         );
 
     filter: blur(7px);
+
     opacity: 0;
+
     transform: scale(0.82);
     transform-origin: center top;
+
     pointer-events: none;
 
     transition:
@@ -1139,29 +1331,42 @@ a[aria-disabled="true"] {
 }
 
 /* =====================================================
-   YOUTUBE-, AMAZON- UND SPOTIFY-PLAYER
+   OFFIZIELLE MUSIKPLAYER
    ===================================================== */
 
 .featured-release {
     position: relative;
+
     z-index: 3;
+
     width: 100%;
+
     flex-shrink: 0;
+
     margin: 0;
     padding: 0;
+
     display: flex;
     flex-direction: column;
+
     gap: 5px;
+
     overflow: visible;
 }
 
 .video-container {
     position: relative;
+
     width: 100%;
+
     aspect-ratio: 16 / 9;
+
     background: #080e19;
+
     border-radius: 10px;
+
     border: 1px solid rgba(146, 202, 241, 0.72);
+
     overflow: hidden;
 
     box-shadow:
@@ -1173,17 +1378,20 @@ a[aria-disabled="true"] {
 .video-container iframe {
     position: absolute;
     inset: 0;
+
     width: 100%;
     height: 100%;
+
     border: 0;
 }
 
 /* =====================================================
-   PLAYER – EINHEITLICHE TASTENANORDNUNG
+   PLAYER – FESTSTEHENDE ZWEIZEILIGE STEUERUNG
    ===================================================== */
 
 #featured-release .player-toolbar {
     position: relative;
+
     z-index: 4;
 
     display: grid;
@@ -1192,29 +1400,35 @@ a[aria-disabled="true"] {
         repeat(3, minmax(0, 1fr));
 
     grid-template-rows:
-        repeat(2, var(--player-control-height));
+        var(--player-control-height)
+        var(--player-control-height);
 
     align-items: center;
-    justify-items: stretch;
 
     gap: var(--player-control-gap);
 
     width: 100%;
+
+    height: calc(
+        var(--player-control-height) * 2 +
+        var(--player-control-gap)
+    );
 
     min-height: calc(
         var(--player-control-height) * 2 +
         var(--player-control-gap)
     );
 
+    flex-shrink: 0;
+
     overflow: visible;
 }
 
 /* =====================================================
-   PLAYER – GEMEINSAMES TASTENDESIGN
+   PLAYER – HAUPTTASTEN
    ===================================================== */
 
 #featured-release .player-toolbar .player-control {
-
     position: relative;
 
     display: inline-flex;
@@ -1223,14 +1437,12 @@ a[aria-disabled="true"] {
     align-items: center;
 
     width: 100%;
+
     min-width: 0;
-
-    height: var(--player-control-height);
     min-height: var(--player-control-height);
-    max-height: var(--player-control-height);
+    height: var(--player-control-height);
 
-    margin: 0;
-    padding: 3px 4px;
+    padding: 5px 6px;
 
     border-radius: 6px;
 
@@ -1247,17 +1459,11 @@ a[aria-disabled="true"] {
 
     font-family: inherit;
     font-size: 9px;
-    font-weight: normal;
 
-    line-height: 1.25;
-
-    text-align: center;
     white-space: nowrap;
 
     cursor: pointer;
     touch-action: manipulation;
-
-    -webkit-tap-highlight-color: transparent;
 
     isolation: isolate;
     overflow: visible;
@@ -1269,119 +1475,19 @@ a[aria-disabled="true"] {
         transform 0.15s ease;
 }
 
-/* =====================================================
-   PLAYER – STREAMING-TASTEN
-   ===================================================== */
-
-#featured-release .player-toolbar .player-mode-button {
-    width: 100%;
-    min-width: 0;
-    height: var(--player-control-height);
-    padding: 3px 4px;
-    font-size: 9px;
-    white-space: nowrap;
-}
-
-/* =====================================================
-   PLAYER – ZWEITE BEDIENZEILE
-   ===================================================== */
-
-#featured-release .player-secondary-controls {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    width: 100%;
-    min-width: 0;
-
-    height: var(--player-control-height);
-    min-height: var(--player-control-height);
-    max-height: var(--player-control-height);
-
-    padding: 0;
-    margin: 0;
-    overflow: visible;
-}
-
-#featured-release .player-secondary-controls[hidden] {
-    display: none !important;
-}
-
-/* =====================================================
-   YOUTUBE – ZWEI GLEICH BREITE SKIP-TASTEN
-   ===================================================== */
-
-#featured-release .player-youtube-controls {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: center;
-    gap: var(--player-control-gap);
-    width: 100%;
-    overflow: visible;
-}
-
-#featured-release .player-toolbar .player-skip {
-    width: 100%;
-    min-width: 0;
-    height: var(--player-control-height);
-    padding: 0 4px;
-    font-family: Arial, sans-serif;
-    font-size: 22px;
-    font-weight: normal;
-    line-height: 1;
-    text-align: center;
-    border-radius: 6px;
-}
-
-/* =====================================================
-   AMAZON – AUTO PREVIEW
-   SPOTIFY – IN-PLAYER CONTROLS
-   ===================================================== */
-
-#featured-release .player-amazon-controls,
-#featured-release .player-spotify-controls {
-    width: 100%;
-    height: var(--player-control-height);
-}
-
-#featured-release .player-toolbar .player-info-button {
-    width: 100%;
-    min-width: 0;
-    height: var(--player-control-height);
-    padding: 3px 4px;
-    border-radius: 6px;
-    font-family: inherit;
-    font-size: 9px;
-    font-weight: normal;
-    line-height: 1.3;
-    text-align: center;
-    white-space: normal;
-    color: #dbe8f9;
-    cursor: default;
-    user-select: none;
-    -webkit-user-select: none;
-    transform: none;
-}
-
-#featured-release .player-toolbar .player-info-button::after {
-    opacity: 0;
-}
-
-/* =====================================================
-   PLAYER – DIFFUSE UNTERGRUNDBELEUCHTUNG
-   ===================================================== */
-
 #featured-release .player-control::after {
     content: "";
+
     position: absolute;
 
     left: -12%;
     right: -12%;
     bottom: -13px;
+
     height: 17px;
 
     z-index: -1;
+
     pointer-events: none;
 
     background:
@@ -1395,7 +1501,9 @@ a[aria-disabled="true"] {
         );
 
     filter: blur(4px);
+
     opacity: 0;
+
     transform: scaleX(0.78);
 
     transition:
@@ -1403,12 +1511,10 @@ a[aria-disabled="true"] {
         transform 0.30s ease;
 }
 
-/* =====================================================
-   PLAYER – AKTIVER LEUCHTRING
-   ===================================================== */
+#featured-release .player-toolbar .player-control.is-active,
 
-#featured-release .player-toolbar button.player-control.is-active,
-#featured-release .player-toolbar button.player-control:active:not(:disabled) {
+#featured-release .player-toolbar
+.player-control:active:not(:disabled) {
 
     z-index: 5;
 
@@ -1427,51 +1533,34 @@ a[aria-disabled="true"] {
         inset 0 0 5px rgba(137, 213, 255, 0.65),
         0 0 5px rgba(157, 223, 255, 0.76),
         0 2px 6px rgba(47, 171, 255, 0.72);
-
 }
 
-#featured-release button.player-control.is-active::after,
-#featured-release button.player-control:active:not(:disabled)::after {
+#featured-release .player-control.is-active::after,
+
+#featured-release
+.player-control:active:not(:disabled)::after {
+
     opacity: 1;
+
     transform: scaleX(1);
 }
 
-/* =====================================================
-   PLAYER – SKIP-TASTEN LICHTIMPULS
-   ===================================================== */
+#featured-release .player-toolbar
+.player-control:active:not(:disabled) {
 
-#featured-release .player-toolbar .player-skip.is-active {
-
-    z-index: 6;
-
-    border-color: #b7eaff;
-
-    color: #f0f8ff;
-
-    box-shadow:
-        inset 0 0 5px rgba(137, 213, 255, 0.65),
-        0 0 5px rgba(157, 223, 255, 0.76),
-        0 2px 6px rgba(47, 171, 255, 0.72);
-
-}
-
-#featured-release .player-toolbar .player-skip.is-active::after {
-    opacity: 1;
-    transform: scaleX(1);
-}
-
-#featured-release .player-toolbar button.player-control:active:not(:disabled) {
     transform: translateY(1px) scale(0.95);
+
 }
 
-/* =====================================================
-   PLAYER – DEAKTIVIERTE TASTEN
-   ===================================================== */
+#featured-release .player-toolbar
+.player-control:disabled {
 
-#featured-release .player-toolbar .player-control:disabled {
     opacity: 0.36;
+
     cursor: default;
+
     box-shadow: none;
+
     border-color: rgba(151, 190, 225, 0.15);
 }
 
@@ -1479,144 +1568,241 @@ a[aria-disabled="true"] {
     opacity: 0;
 }
 
-#featured-release button.player-control:focus-visible {
+#featured-release .player-control:focus-visible {
     outline: 2px solid #45d9ff;
     outline-offset: 2px;
 }
 
 /* =====================================================
-   SOUNDGATE – DREISTUFIGE BEDIENMECHANIK
+   PLAYER – RESERVIERTE ZUSATZZEILE
+   ===================================================== */
+
+#featured-release .player-mode-button {
+    grid-row: 1;
+
+    width: 100%;
+    min-width: 0;
+}
+
+#featured-release .player-secondary-controls {
+    grid-row: 2;
+
+    position: relative;
+
+    width: 100%;
+    min-width: 0;
+
+    height: var(--player-control-height);
+
+    align-items: center;
+
+    animation:
+        secondary-controls-appear
+        0.35s
+        ease-out
+        both;
+}
+
+#featured-release .player-secondary-controls[hidden] {
+    display: none !important;
+}
+
+/*
+ * Die zweite Grid-Zeile bleibt auch dann vollständig
+ * erhalten, wenn keine Zusatzbedienelemente sichtbar sind.
+ */
+
+@keyframes secondary-controls-appear {
+
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+}
+
+/* =====================================================
+   YOUTUBE – TITELSTEUERUNG
+   ===================================================== */
+
+#featured-release .player-youtube-controls {
+    grid-column: 1;
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: var(--player-control-gap);
+}
+
+#featured-release .player-toolbar .player-skip {
+    width: 100%;
+
+    min-width: 0;
+
+    height: var(--player-control-height);
+
+    padding: 2px 6px;
+
+    font-family: Arial, sans-serif;
+    font-size: 20px;
+}
+
+/* =====================================================
+   AMAZON MUSIC – AUTO PREVIEW
+   ===================================================== */
+
+#featured-release .player-amazon-controls {
+    grid-column: 2;
+
+    display: flex;
+}
+
+/* =====================================================
+   SPOTIFY – IN-PLAYER CONTROLS
+   ===================================================== */
+
+#featured-release .player-spotify-controls {
+    grid-column: 3;
+
+    display: flex;
+}
+
+#featured-release .player-toolbar .player-info-button {
+    width: 100%;
+
+    min-width: 0;
+
+    height: var(--player-control-height);
+
+    padding: 3px 4px;
+
+    font-size: clamp(7px, 1.05vw, 9px);
+
+    cursor: default;
+
+    pointer-events: none;
+}
+
+#featured-release .player-info-button::after {
+    display: none;
+}
+
+/* =====================================================
+   SOUNDGATE – ZENTRALE GRIFFEINHEIT
    ===================================================== */
 
 #soundgate-grips {
-
     position: relative;
 
     z-index: 30;
 
     display: flex;
     flex-direction: column;
+
+    justify-content: flex-start;
     align-items: center;
 
     flex-shrink: 0;
 
-    width: max-content;
+    width: 94px;
+    height: 43px;
 
-    margin: 0;
+    margin: 0 auto;
     padding: 0;
 
-    gap: var(--grip-gap);
-
-    isolation: isolate;
     overflow: visible;
 
+    isolation: isolate;
 }
 
 #primary-grips {
-
     position: relative;
+
+    z-index: 3;
 
     display: flex;
     flex-direction: row;
+
     align-items: center;
     justify-content: center;
 
-    gap: var(--grip-gap);
+    gap: var(--primary-grip-gap);
 
     width: 100%;
+    height: 21px;
 
     flex-shrink: 0;
 
-    transform: translate3d(0, 0, 0) scaleY(1);
+    transform: scaleY(1);
 
-    transform-origin: center bottom;
+    transform-origin: center center;
 
+    opacity: 1;
     visibility: visible;
 
     transition:
 
         transform
         var(--presentation-motion-duration)
-        var(--presentation-motion-easing),
+        var(--platform-motion-easing),
 
-        visibility 0s linear 0s;
+        opacity
+        var(--presentation-motion-duration)
+        var(--platform-motion-easing),
 
+        visibility 0s linear;
 }
 
 /* =====================================================
-   BEDIENMECHANIK – GEMEINSAMES GRIFFDESIGN
+   SILBERBLAUE HAUPTGRIFFE
    ===================================================== */
 
 #soundgate-grips .platform-toggle {
-
     position: relative;
 
     display: flex;
+
     align-items: center;
     justify-content: center;
 
     flex-shrink: 0;
 
-    padding: 0;
     margin: 0;
+    padding: 0;
 
     border: none;
+
     border-radius: 8px;
 
     background: transparent;
 
-    color: #e6f4ff;
-
     cursor: pointer;
     touch-action: manipulation;
 
-    -webkit-tap-highlight-color: transparent;
-
     isolation: isolate;
+
     overflow: visible;
+}
 
+#primary-grips .platform-toggle {
+    width: 45px;
+    height: 21px;
 }
 
 /* =====================================================
-   HAUPTGRIFFE – EINHEITLICHE ABMESSUNGEN
-   ===================================================== */
-
-#player-toggle,
-#platform-toggle {
-
-    width: var(--grip-width);
-
-    height: var(--primary-grip-height);
-
-    min-width: 0;
-
-    flex-shrink: 0;
-
-    --grip-pulse-strength: 0;
-
-}
-
-#soundgate[data-player-state="collapsed"]
-#player-toggle {
-
-    --grip-pulse-strength: 1;
-
-}
-
-#soundgate[data-platform-state="collapsed"]
-#platform-toggle {
-
-    --grip-pulse-strength: 1;
-
-}
-
-/* =====================================================
-   GRIFFE – FESTSTEHENDE METALLOBERFLÄCHE
+   GRIFFE – METALLOBERFLÄCHE
    ===================================================== */
 
 .platform-toggle-surface {
-
     position: absolute;
+
     inset: 1px;
 
     z-index: 1;
@@ -1638,17 +1824,17 @@ a[aria-disabled="true"] {
         inset 0 -2px 4px rgba(0, 0, 0, 0.62);
 
     pointer-events: none;
-
 }
 
 /* =====================================================
-   GRIFFE – DAUERHAFT GLEICH HELLER LEUCHTRING
+   GRIFFE – KONSTANTER LEUCHTRING
    ===================================================== */
 
 .platform-toggle-ring {
-
     position: absolute;
+
     inset: 0;
+
     z-index: 2;
 
     border-radius: inherit;
@@ -1660,7 +1846,6 @@ a[aria-disabled="true"] {
         0 0 4px rgba(157, 223, 255, 0.68);
 
     pointer-events: none;
-
 }
 
 /* =====================================================
@@ -1668,12 +1853,13 @@ a[aria-disabled="true"] {
    ===================================================== */
 
 .platform-toggle-underlight {
-
     position: absolute;
+
     z-index: 0;
 
     left: -22%;
     right: -22%;
+
     top: -40%;
     bottom: -85%;
 
@@ -1695,24 +1881,39 @@ a[aria-disabled="true"] {
 
     pointer-events: none;
 
-    transition:
-
-        opacity
-        var(--platform-motion-duration)
-        var(--platform-motion-easing);
-
+    transition: opacity 0.5s ease;
 }
 
 /* =====================================================
-   HAUPTGRIFFE – ABWECHSELNDE LICHTIMPULSE
+   GRIFFE – ABWECHSELNDE LICHTIMPULSE
    ===================================================== */
+
+#player-toggle,
+#platform-toggle {
+
+    --grip-pulse-strength: 0;
+
+}
+
+#soundgate[data-player-state="collapsed"]
+#player-toggle {
+
+    --grip-pulse-strength: 1;
+
+}
+
+#soundgate[data-platform-state="collapsed"]
+#platform-toggle {
+
+    --grip-pulse-strength: 1;
+
+}
 
 #platform-toggle .platform-toggle-underlight {
 
     animation:
-
         grip-pulse-right
-        var(--grip-pulse-duration)
+        2s
         ease-in-out
         infinite;
 
@@ -1721,89 +1922,46 @@ a[aria-disabled="true"] {
 #player-toggle .platform-toggle-underlight {
 
     animation:
-
         grip-pulse-left
-        var(--grip-pulse-duration)
+        2s
         ease-in-out
         infinite;
 
 }
 
-/* RECHTS: 0,5 SEKUNDEN AUF- UND 0,5 SEKUNDEN ABDIMMEN */
-
 @keyframes grip-pulse-right {
 
     0% {
-
         opacity: 0;
-
     }
 
     25% {
-
-        opacity: var(--grip-pulse-strength, 0);
-
+        opacity: var(--grip-pulse-strength);
     }
 
     50%,
+    75%,
     100% {
-
         opacity: 0;
-
     }
 
 }
-
-/* LINKS: 0,5 SEKUNDEN AUF- UND 0,5 SEKUNDEN ABDIMMEN */
 
 @keyframes grip-pulse-left {
 
     0%,
+    25%,
     50% {
-
         opacity: 0;
-
     }
 
     75% {
-
-        opacity: var(--grip-pulse-strength, 0);
-
+        opacity: var(--grip-pulse-strength);
     }
 
     100% {
-
         opacity: 0;
-
     }
-
-}
-
-/* =====================================================
-   HAUPTGRIFFE – AUSGEFAHRENER BEREICH
-   ===================================================== */
-
-#soundgate[data-player-state="expanded"]
-#player-toggle .platform-toggle-underlight,
-
-#soundgate[data-platform-state="expanded"]
-#platform-toggle .platform-toggle-underlight {
-
-    opacity: 0;
-
-}
-
-/* =====================================================
-   HAUPTGRIFFE – PULSIEREN BEI EINGEFAHRENEM BEREICH
-   ===================================================== */
-
-#soundgate[data-player-state="collapsed"]
-#player-toggle .platform-toggle-underlight,
-
-#soundgate[data-platform-state="collapsed"]
-#platform-toggle .platform-toggle-underlight {
-
-    opacity: 1;
 
 }
 
@@ -1812,8 +1970,8 @@ a[aria-disabled="true"] {
    ===================================================== */
 
 .platform-toggle-arrow {
-
     position: relative;
+
     z-index: 3;
 
     display: block;
@@ -1824,16 +1982,9 @@ a[aria-disabled="true"] {
     color: #e6f4ff;
 
     filter:
-
         drop-shadow(
-            0 0 2px rgba(224, 248, 255, 0.95)
-        )
-
-        drop-shadow(
-            0 0 4px rgba(155, 222, 255, 0.75)
+            0 0 3px rgba(155, 222, 255, 0.85)
         );
-
-    transform: rotate(0deg);
 
     transition:
 
@@ -1842,83 +1993,45 @@ a[aria-disabled="true"] {
         var(--platform-motion-easing);
 
     pointer-events: none;
-
-}
-
-#soundgate[data-player-state="collapsed"]
-#player-toggle .platform-toggle-arrow {
-
-    transform: rotate(180deg);
-
-}
-
-#soundgate[data-platform-state="collapsed"]
-#platform-toggle .platform-toggle-arrow {
-
-    transform: rotate(180deg);
-
 }
 
 #soundgate-grips .platform-toggle:focus-visible {
-
     outline: 2px solid #d6efff;
 
-    outline-offset: 4px;
-
+    outline-offset: 3px;
 }
 
 /* =====================================================
-   KLEINER WAAGERECHTER PRÄSENTATIONSGRIFF
+   PRÄSENTATIONSGRIFF
    ===================================================== */
 
 #soundgate-grips #presentation-toggle {
-
     position: absolute;
 
-    top: calc(100% + var(--grip-gap));
-
     left: 50%;
+    top: 25px;
 
-    z-index: 10;
+    z-index: 5;
 
-    width: min(
-        48px,
-        calc(var(--grip-width) * 2 + var(--grip-gap))
-    );
-
+    width: var(--presentation-grip-width);
     height: var(--presentation-grip-height);
 
-    margin: 0;
-    padding: 0;
-
-    border-radius: 5px;
+    border-radius: 6px;
 
     transform: translateX(-50%);
 
-    overflow: visible;
-
     transition:
 
         transform
         var(--presentation-motion-duration)
-        var(--presentation-motion-easing);
-
+        var(--platform-motion-easing);
 }
 
 #presentation-toggle .platform-toggle-arrow {
-
-    width: 12px;
-
-    height: 12px;
+    width: 13px;
+    height: 13px;
 
     transform: rotate(0deg);
-
-    transition:
-
-        transform
-        var(--presentation-motion-duration)
-        var(--presentation-motion-easing);
-
 }
 
 #soundgate[data-presentation-state="active"]
@@ -1928,62 +2041,156 @@ a[aria-disabled="true"] {
 
 }
 
-#soundgate[data-presentation-state="active"]
 #presentation-toggle .platform-toggle-underlight {
+    opacity: 0.75;
+}
 
-    opacity: 1;
+#presentation-toggle:disabled {
+    cursor: default;
+    pointer-events: none;
+}
+
+/* =====================================================
+   PRÄSENTATIONSGRIFF – LICHTFRAGMENTE
+   ===================================================== */
+
+.presentation-particles {
+    position: absolute;
+
+    left: 50%;
+    top: 50%;
+
+    z-index: 10;
+
+    width: 180px;
+    height: 100px;
+
+    max-width: none;
+
+    transform: translate(-50%, -50%);
+
+    background: transparent;
+
+    pointer-events: none;
+}
+
+#presentation-toggle[data-formation-state="forming"]
+.platform-toggle-surface,
+
+#presentation-toggle[data-formation-state="forming"]
+.platform-toggle-ring,
+
+#presentation-toggle[data-formation-state="forming"]
+.platform-toggle-arrow,
+
+#presentation-toggle[data-formation-state="forming"]
+.platform-toggle-underlight {
+
+    animation:
+        presentation-grip-form
+        1.5s
+        steps(18, end)
+        both;
+
+}
+
+#presentation-toggle[data-formation-state="dissolving"]
+.platform-toggle-surface,
+
+#presentation-toggle[data-formation-state="dissolving"]
+.platform-toggle-ring,
+
+#presentation-toggle[data-formation-state="dissolving"]
+.platform-toggle-arrow,
+
+#presentation-toggle[data-formation-state="dissolving"]
+.platform-toggle-underlight {
+
+    animation:
+        presentation-grip-dissolve
+        1.2s
+        steps(15, end)
+        both;
+
+}
+
+@keyframes presentation-grip-form {
+
+    0% {
+        opacity: 0;
+        clip-path: inset(45% 48% 45% 48%);
+    }
+
+    35% {
+        opacity: 0.15;
+        clip-path: inset(35% 35% 35% 35%);
+    }
+
+    65% {
+        opacity: 0.55;
+        clip-path: inset(15% 15% 15% 15%);
+    }
+
+    100% {
+        opacity: 1;
+        clip-path: inset(0);
+    }
+
+}
+
+@keyframes presentation-grip-dissolve {
+
+    0% {
+        opacity: 1;
+        clip-path: inset(0);
+    }
+
+    40% {
+        opacity: 0.55;
+        clip-path: inset(15% 12% 15% 12%);
+    }
+
+    75% {
+        opacity: 0.15;
+        clip-path: inset(35% 36% 35% 36%);
+    }
+
+    100% {
+        opacity: 0;
+        clip-path: inset(48%);
+    }
 
 }
 
 /* =====================================================
-   SOUNDGATE – START-BUTTON
+   START-BUTTON
    ===================================================== */
 
-#presentation-toggle .presentation-start-label {
-
+.presentation-start-label {
     position: relative;
 
     z-index: 4;
 
     display: none;
 
-    align-items: center;
-    justify-content: center;
-
-    width: 100%;
-
-    height: 100%;
-
     font-family: "Michroma", sans-serif;
-
     font-size: 8px;
 
     font-weight: normal;
 
-    letter-spacing: 0.04em;
+    letter-spacing: 0.065em;
 
-    line-height: 1;
-
-    white-space: nowrap;
-
-    color: #f3fbff;
+    color: #edfaff;
 
     text-shadow:
-
-        0 0 3px rgba(233, 250, 255, 0.95),
-
-        0 0 6px rgba(96, 207, 255, 0.85);
+        0 0 4px rgba(180, 236, 255, 0.95),
+        0 0 8px rgba(62, 184, 255, 0.70);
 
     pointer-events: none;
-
 }
 
-/* =====================================================
-   START-BUTTON – POSITION UNTER DER LOGO-EINHEIT
-   ===================================================== */
-
 #soundgate[data-start-state="intro"]
-#soundgate-grips #presentation-toggle {
+#presentation-toggle {
 
     transform:
 
@@ -1998,9 +2205,9 @@ a[aria-disabled="true"] {
 }
 
 #soundgate[data-start-state="intro"]
-#presentation-toggle .presentation-start-label {
+.presentation-start-label {
 
-    display: inline-flex;
+    display: block;
 
 }
 
@@ -2011,55 +2218,12 @@ a[aria-disabled="true"] {
 
 }
 
-/* =====================================================
-   START-BUTTON – KONSTANT HELLER LEUCHTRING
-   ===================================================== */
-
-#soundgate[data-start-state="intro"]
-#presentation-toggle .platform-toggle-ring {
-
-    border-color: #d5f3ff;
-
-    box-shadow:
-
-        inset 0 0 4px rgba(137, 213, 255, 0.55),
-
-        0 0 5px rgba(177, 235, 255, 0.85);
-
-}
-
-/* =====================================================
-   START-BUTTON – PULSIERENDE UNTERGRUNDBELEUCHTUNG
-   ===================================================== */
-
 #soundgate[data-start-state="intro"]
 #presentation-toggle .platform-toggle-underlight {
 
-    left: -42%;
-
-    right: -42%;
-
-    top: -45%;
-
-    bottom: -115%;
-
-    background:
-
-        radial-gradient(
-            ellipse at 50% 42%,
-            rgba(221, 248, 255, 1) 0%,
-            rgba(105, 219, 255, 0.95) 20%,
-            rgba(35, 169, 255, 0.78) 38%,
-            rgba(45, 105, 255, 0.40) 60%,
-            transparent 82%
-        );
-
-    filter: blur(6px);
-
     animation:
-
         soundgate-start-pulse
-        var(--start-pulse-duration)
+        1s
         ease-in-out
         infinite;
 
@@ -2069,341 +2233,34 @@ a[aria-disabled="true"] {
 
     0%,
     100% {
-
-        opacity: 0.15;
-
-        transform: scale(0.85);
-
+        opacity: 0.20;
     }
 
     50% {
-
         opacity: 1;
-
-        transform: scale(1.10);
-
     }
 
 }
 
 /* =====================================================
-   STARTANSICHT – HAUPTGRIFFE BLEIBEN EINGEFAHREN
-   ===================================================== */
-
-#soundgate[data-start-state="intro"]
-#primary-grips {
-
-    visibility: hidden;
-
-    pointer-events: none;
-
-    transform:
-
-        translate3d(0, 6px, 0)
-        scaleY(0);
-
-}
-
-#soundgate[data-start-state="intro"]
-#primary-grips .platform-toggle-underlight {
-
-    opacity: 0;
-
-}
-
-/* =====================================================
-   PRÄSENTATIONSGRIFF – LICHTFRAGMENTE
-   ===================================================== */
-
-#presentation-toggle .presentation-particles {
-
-    position: absolute;
-
-    top: 50%;
-    left: 50%;
-
-    z-index: 5;
-
-    display: block;
-
-    width: 180px;
-    height: 100px;
-
-    max-width: none;
-
-    transform: translate(-50%, -50%);
-
-    background: transparent;
-
-    pointer-events: none;
-
-    overflow: visible;
-
-}
-
-#presentation-toggle[data-formation-state="forming"],
-#presentation-toggle[data-formation-state="dissolving"] {
-
-    pointer-events: none;
-
-    cursor: default;
-
-}
-
-/* =====================================================
-   PRÄSENTATIONSGRIFF – PIXELWEISE FORMIERUNG
-   ===================================================== */
-
-#presentation-toggle[data-formation-state="forming"]
-.platform-toggle-surface {
-
-    animation:
-
-        grip-surface-formation
-        var(--presentation-formation-duration)
-        steps(18, end)
-        both;
-
-}
-
-#presentation-toggle[data-formation-state="forming"]
-.platform-toggle-ring {
-
-    animation:
-
-        grip-ring-formation
-        var(--presentation-formation-duration)
-        steps(14, end)
-        both;
-
-}
-
-#presentation-toggle[data-formation-state="forming"]
-.platform-toggle-arrow {
-
-    animation:
-
-        grip-arrow-formation
-        var(--presentation-formation-duration)
-        ease-in-out
-        both;
-
-}
-
-@keyframes grip-surface-formation {
-
-    0%,
-    22% {
-
-        opacity: 0;
-
-        clip-path: inset(50% 50% 50% 50%);
-
-    }
-
-    38% {
-
-        opacity: 0.30;
-
-        clip-path: inset(36% 38% 36% 38%);
-
-    }
-
-    60% {
-
-        opacity: 0.65;
-
-        clip-path: inset(20% 18% 20% 18%);
-
-    }
-
-    82% {
-
-        opacity: 0.90;
-
-        clip-path: inset(5% 4% 5% 4%);
-
-    }
-
-    100% {
-
-        opacity: 1;
-
-        clip-path: inset(0);
-
-    }
-
-}
-
-@keyframes grip-ring-formation {
-
-    0%,
-    36% {
-
-        opacity: 0;
-
-        clip-path: inset(50% 50% 50% 50%);
-
-    }
-
-    58% {
-
-        opacity: 0.35;
-
-        clip-path: inset(0 32% 0 32%);
-
-    }
-
-    82% {
-
-        opacity: 0.75;
-
-        clip-path: inset(0 8% 0 8%);
-
-    }
-
-    100% {
-
-        opacity: 1;
-
-        clip-path: inset(-8px);
-
-    }
-
-}
-
-@keyframes grip-arrow-formation {
-
-    0%,
-    72% {
-
-        opacity: 0;
-
-    }
-
-    88% {
-
-        opacity: 0.70;
-
-    }
-
-    100% {
-
-        opacity: 1;
-
-    }
-
-}
-
-/* =====================================================
-   PRÄSENTATIONSGRIFF – AUFLÖSUNG IN LICHTFRAGMENTE
-   ===================================================== */
-
-#presentation-toggle[data-formation-state="dissolving"]
-.platform-toggle-surface {
-
-    animation:
-
-        grip-surface-formation
-        var(--presentation-dissolve-duration)
-        steps(18, end)
-        reverse
-        both;
-
-}
-
-#presentation-toggle[data-formation-state="dissolving"]
-.platform-toggle-ring {
-
-    animation:
-
-        grip-ring-formation
-        var(--presentation-dissolve-duration)
-        steps(14, end)
-        reverse
-        both;
-
-}
-
-#presentation-toggle[data-formation-state="dissolving"]
-.platform-toggle-arrow {
-
-    animation:
-
-        grip-arrow-formation
-        var(--presentation-dissolve-duration)
-        ease-in-out
-        reverse
-        both;
-
-}
-
-#presentation-toggle[data-formation-state="forming"]
-.platform-toggle-underlight,
-
-#presentation-toggle[data-formation-state="dissolving"]
-.platform-toggle-underlight {
-
-    opacity: 0;
-
-}
-
-/* =====================================================
-   PRÄSENTATIONSMODUS – HAUPTGRIFFE EINFAHREN
-   ===================================================== */
-
-#soundgate[data-presentation-state="active"]
-#primary-grips {
-
-    transform:
-
-        translate3d(0, 6px, 0)
-
-        scaleY(0);
-
-    visibility: hidden;
-
-    pointer-events: none;
-
-    transition:
-
-        transform
-        var(--presentation-motion-duration)
-        var(--presentation-motion-easing),
-
-        visibility
-        0s
-        linear
-        var(--presentation-motion-duration);
-
-}
-
-/* =====================================================
-   R.M.B. – PRÄSENTATIONSMODUS
+   PRÄSENTATION – LOGO VERGRÖSSERN UND ZENTRIEREN
    ===================================================== */
 
 #soundgate.platform-motion-ready
 #soundgate-header {
 
-    position: relative;
-
-    z-index: 12;
-
-    visibility: visible;
-
-    transform-origin: center center;
-
-    transform:
-
-        translate3d(0, 0, 0)
-
-        scale(1);
-
     transition:
 
         transform
         var(--presentation-motion-duration)
-        var(--presentation-motion-easing);
+        var(--platform-motion-easing);
+
+}
+
+#soundgate.platform-motion-ready
+[data-presentation-brand] {
+
+    transform-origin: center center;
 
 }
 
@@ -2418,50 +2275,74 @@ a[aria-disabled="true"] {
             0
         )
 
-        scale(
-            var(--presentation-scale)
-        );
-
-}
-
-#soundgate.is-presentation-moving
-#soundgate-header {
-
-    will-change: transform;
-
-}
-
-#soundgate.is-presentation-moving
-#primary-grips,
-
-#soundgate.is-presentation-moving
-#presentation-toggle {
-
-    will-change: transform;
+        scale(var(--presentation-scale));
 
 }
 
 /* =====================================================
-   PLATTFORM-NAVIGATION
+   PRÄSENTATION – HAUPTGRIFFE EINFAHREN
+   ===================================================== */
+
+#soundgate[data-presentation-state="active"]
+#primary-grips,
+
+#soundgate[data-start-state="intro"]
+#primary-grips {
+
+    transform: scaleY(0);
+
+    opacity: 0;
+
+    visibility: hidden;
+
+    pointer-events: none;
+
+    transition:
+
+        transform
+        var(--presentation-motion-duration)
+        var(--platform-motion-easing),
+
+        opacity
+        var(--presentation-motion-duration)
+        var(--platform-motion-easing),
+
+        visibility
+        0s
+        linear
+        var(--presentation-motion-duration);
+
+}
+
+/* =====================================================
+   STREAMINGPLATTFORMEN
    ===================================================== */
 
 .navigation-buttons {
     position: relative;
+
     z-index: 2;
+
     display: flex;
     flex-direction: column;
+
     align-items: stretch;
+
     flex-shrink: 0;
 
     gap: var(--button-gap);
+
     width: 96%;
+
     margin: 0 auto;
     padding: 0;
+
     overflow: visible;
 }
 
 #platform-navigation .navigation-button {
     position: relative;
+
     display: grid;
 
     grid-template-columns:
@@ -2470,17 +2351,24 @@ a[aria-disabled="true"] {
         22px;
 
     align-items: center;
+
     gap: 9px;
+
     width: 100%;
     height: var(--button-height);
+
     padding: 0 13px;
+
     text-align: left;
+
     border-radius: 11px;
 
     isolation: isolate;
     overflow: visible;
+
     cursor: pointer;
     touch-action: manipulation;
+
     filter: none;
 
     transition:
@@ -2490,11 +2378,16 @@ a[aria-disabled="true"] {
 
 #platform-navigation .navigation-button::before {
     content: "";
+
     position: absolute;
+
     inset: 0;
+
     z-index: 0;
 
-    background-image: url("images/buttons/navigation-button.webp");
+    background-image:
+        url("images/buttons/navigation-button.webp");
+
     background-repeat: no-repeat;
     background-position: center;
     background-size: 104.5% 220%;
@@ -2507,15 +2400,17 @@ a[aria-disabled="true"] {
         contrast(1.05);
 
     pointer-events: none;
+
     transition: filter 0.22s ease;
 }
 
 /* =====================================================
-   NAVIGATION – UNTERGRUNDBELEUCHTUNG
+   STREAMINGPLATTFORMEN – UNTERGRUNDBELEUCHTUNG
    ===================================================== */
 
 #platform-navigation .navigation-button::after {
     content: "";
+
     position: absolute;
 
     left: -3%;
@@ -2547,9 +2442,12 @@ a[aria-disabled="true"] {
         );
 
     filter: blur(7px);
+
     opacity: 0;
+
     transform: scaleX(0.88);
     transform-origin: center;
+
     pointer-events: none;
 
     transition:
@@ -2558,22 +2456,32 @@ a[aria-disabled="true"] {
 }
 
 #platform-navigation .navigation-button.is-active,
+
 #platform-navigation .navigation-button:active {
+
     z-index: 5;
+
     filter: none;
 }
 
 #platform-navigation .navigation-button.is-active::before,
+
 #platform-navigation .navigation-button:active::before {
+
     filter:
         grayscale(0)
         brightness(1.05);
+
 }
 
 #platform-navigation .navigation-button.is-active::after,
+
 #platform-navigation .navigation-button:active::after {
+
     opacity: 1;
+
     transform: scaleX(1);
+
 }
 
 /* =====================================================
@@ -2582,8 +2490,11 @@ a[aria-disabled="true"] {
 
 .navigation-icon {
     position: relative;
+
     z-index: 1;
+
     display: flex;
+
     align-items: center;
     justify-content: center;
 
@@ -2591,7 +2502,9 @@ a[aria-disabled="true"] {
     height: calc(var(--button-height) * 0.68);
 
     margin: auto;
+
     overflow: hidden;
+
     border-radius: 5px;
 
     --pictogram-scale: 2.30;
@@ -2599,42 +2512,52 @@ a[aria-disabled="true"] {
 
 .navigation-icon img {
     position: absolute;
+
     top: 50%;
     left: 50%;
 
     width: calc(100% * var(--pictogram-scale));
+
     max-width: none;
     height: auto;
 
     transform: translate(-50%, -50%);
+
     pointer-events: none;
 }
 
-.navigation-button[data-platform="youtube"] .navigation-icon {
+.navigation-button[data-platform="youtube"]
+.navigation-icon {
     --pictogram-scale: 2.25;
 }
 
-.navigation-button[data-platform="spotify"] .navigation-icon {
+.navigation-button[data-platform="spotify"]
+.navigation-icon {
     --pictogram-scale: 2.10;
 }
 
-.navigation-button[data-platform="amazon-music"] .navigation-icon {
+.navigation-button[data-platform="amazon-music"]
+.navigation-icon {
     --pictogram-scale: 2.40;
 }
 
-.navigation-button[data-platform="soundcloud"] .navigation-icon {
+.navigation-button[data-platform="soundcloud"]
+.navigation-icon {
     --pictogram-scale: 2.10;
 }
 
-.navigation-button[data-platform="apple-music"] .navigation-icon {
+.navigation-button[data-platform="apple-music"]
+.navigation-icon {
     --pictogram-scale: 2.30;
 }
 
-.navigation-button[data-platform="itunes"] .navigation-icon {
+.navigation-button[data-platform="itunes"]
+.navigation-icon {
     --pictogram-scale: 1.90;
 }
 
-.navigation-button[data-platform="kibeats"] .navigation-icon {
+.navigation-button[data-platform="kibeats"]
+.navigation-icon {
     --pictogram-scale: 2.10;
 }
 
@@ -2644,24 +2567,37 @@ a[aria-disabled="true"] {
 
 .navigation-text {
     position: relative;
+
     z-index: 1;
+
     display: flex;
     flex-direction: column;
+
     align-items: flex-start;
     justify-content: center;
+
     gap: 2px;
+
     min-width: 0;
 }
 
 .navigation-title {
     display: block;
+
     width: 100%;
+
     color: #f0f5ff;
+
     font-size: clamp(11px, 1.8vh, 17px);
+
     line-height: 1.25;
+
     font-weight: normal;
+
     white-space: nowrap;
+
     overflow: hidden;
+
     text-overflow: ellipsis;
 
     text-shadow:
@@ -2670,88 +2606,80 @@ a[aria-disabled="true"] {
 
 .navigation-subtitle {
     display: block;
+
     width: 100%;
+
     font-family: Arial, sans-serif;
     font-size: clamp(9px, 1.25vh, 13px);
+
     line-height: 1.2;
+
     color: #c4d2e3;
+
     white-space: nowrap;
+
     overflow: hidden;
+
     text-overflow: ellipsis;
 }
 
 .navigation-arrow {
     position: relative;
+
     z-index: 1;
+
     display: block;
+
     width: 9px;
     height: 9px;
+
     margin: 0 auto;
+
     border-top: 2px solid #d5e7f8;
     border-right: 2px solid #d5e7f8;
+
     transform: rotate(45deg);
 }
 
 .navigation-button.is-active .navigation-arrow {
+
     filter:
         drop-shadow(
             0 0 4px rgba(67, 186, 255, 0.60)
         );
+
 }
 
 #platform-navigation .navigation-button:active {
+
     transform: translateY(1px) scale(0.985);
+
 }
 
 @media (hover: hover) and (pointer: fine) {
 
-    #platform-navigation .navigation-button:hover:not(:active) {
+    #platform-navigation
+    .navigation-button:hover:not(:active) {
+
         transform: translateY(-1px);
+
     }
 
-    #social-media .social-button:hover:not(:active) {
+    #social-media
+    .social-button:hover:not(:active) {
+
         transform: translateY(-1px);
+
     }
 
 }
 
 /* =====================================================
-   UNABHÄNGIGER EIN- UND AUSFAHRMECHANISMUS
+   EIN- UND AUSFAHRMECHANISMUS – GRUNDSTEUERUNG
    ===================================================== */
 
 #soundgate.platform-motion-ready
-[data-player-part] {
-
-    transform: translate3d(0, 0, 0);
-
-    -webkit-clip-path:
-        inset(-28px -28px -28px -28px);
-
-    clip-path:
-        inset(-28px -28px -28px -28px);
-
-    transition:
-
-        transform
-        var(--platform-motion-duration)
-        var(--platform-motion-easing),
-
-        clip-path
-        var(--platform-motion-duration)
-        var(--platform-motion-easing),
-
-        -webkit-clip-path
-        var(--platform-motion-duration)
-        var(--platform-motion-easing);
-
-}
-
-#soundgate.platform-motion-ready[data-player-state="collapsed"]
-[data-player-part] {
-
-    pointer-events: none;
-
-}
+[data-player-part],
 
 #soundgate.platform-motion-ready
 #platform-navigation {
@@ -2761,10 +2689,10 @@ a[aria-disabled="true"] {
     transform: translate3d(0, 0, 0);
 
     -webkit-clip-path:
-        inset(-28px -28px -28px -28px);
+        inset(-24px -28px -24px -28px);
 
     clip-path:
-        inset(-28px -28px -28px -28px);
+        inset(-24px -28px -24px -28px);
 
     transition:
 
@@ -2784,12 +2712,15 @@ a[aria-disabled="true"] {
 
 }
 
+#soundgate.platform-motion-ready[data-player-state="collapsed"]
+[data-player-part],
+
 #soundgate.platform-motion-ready[data-platform-state="collapsed"]
 #platform-navigation {
 
-    pointer-events: none;
-
     visibility: hidden;
+
+    pointer-events: none;
 
     transition:
 
@@ -2812,13 +2743,21 @@ a[aria-disabled="true"] {
 
 }
 
-#soundgate.is-player-moving
-[data-player-part],
+#soundgate.is-player-moving [data-player-part],
 
-#soundgate.is-platform-moving
-#platform-navigation {
+#soundgate.is-platform-moving #platform-navigation {
 
     will-change: transform, clip-path;
+
+}
+
+#soundgate.is-presentation-moving
+#soundgate-header,
+
+#soundgate.is-presentation-moving
+#primary-grips {
+
+    will-change: transform;
 
 }
 
@@ -2827,11 +2766,11 @@ a[aria-disabled="true"] {
    ===================================================== */
 
 .soundgate-footer {
+    position: relative;
 
     flex-shrink: 0;
 
     margin: 2px 0 0;
-
     padding: 0;
 
     font-size: clamp(7px, 1vh, 10px);
@@ -2840,17 +2779,20 @@ a[aria-disabled="true"] {
 
     color: #beccdf;
 
+    opacity: 1;
+
+    visibility: visible;
+
     text-shadow:
         0 1px 4px rgba(0, 0, 0, 0.85);
-
-    opacity: 1;
 
     transition:
 
         opacity
         var(--presentation-motion-duration)
-        var(--presentation-motion-easing);
+        var(--platform-motion-easing),
 
+        visibility 0s linear;
 }
 
 #soundgate[data-presentation-state="active"]
@@ -2858,7 +2800,20 @@ a[aria-disabled="true"] {
 
     opacity: 0;
 
+    visibility: hidden;
+
     pointer-events: none;
+
+    transition:
+
+        opacity
+        var(--presentation-motion-duration)
+        var(--platform-motion-easing),
+
+        visibility
+        0s
+        linear
+        var(--presentation-motion-duration);
 
 }
 
@@ -2869,24 +2824,32 @@ a[aria-disabled="true"] {
 @media (orientation: landscape) and (min-width: 768px) {
 
     :root {
+
         --city-width: min(100vw, 133vh);
         --city-height: calc(var(--city-width) * 16 / 9);
+
         --shoreline: 94%;
 
         --logo-height: clamp(85px, 17vh, 155px);
         --social-size: clamp(42px, 8vh, 70px);
+
         --button-height: clamp(38px, 7.7vh, 66px);
         --button-gap: clamp(5px, 0.7vh, 8px);
+
     }
 
     @supports (height: 100svh) {
 
         :root {
+
             --city-width: min(100vw, 133svh);
+
             --logo-height: clamp(85px, 17svh, 155px);
             --social-size: clamp(42px, 8svh, 70px);
+
             --button-height: clamp(38px, 7.7svh, 66px);
             --button-gap: clamp(5px, 0.7svh, 8px);
+
         }
 
     }
@@ -2913,6 +2876,10 @@ a[aria-disabled="true"] {
 
     }
 
+    /* =================================================
+       VARIABLE HÖHE – KEIN ABSCHNEIDEN DES LOGOS
+       ================================================= */
+
     .soundgate-container {
 
         display: grid;
@@ -2922,20 +2889,32 @@ a[aria-disabled="true"] {
             minmax(0, 1fr);
 
         grid-template-areas:
+
             "header navigation"
             "social navigation"
             "video navigation"
             "footer footer";
 
+        grid-template-rows:
+
+            auto
+            auto
+            auto
+            auto;
+
         align-content: center;
         align-items: center;
 
-        column-gap: clamp(60px, 5vw, 70px);
+        column-gap: clamp(60px, 6vw, 80px);
 
-        row-gap: 13px;
+        row-gap: 8px;
 
         width: min(90vw, 1100px);
-        padding: 12px;
+
+        height: auto;
+        min-height: var(--viewport-height);
+
+        padding: 14px 12px 18px;
 
     }
 
@@ -2990,24 +2969,6 @@ a[aria-disabled="true"] {
     }
 
     /* =================================================
-       QUERFORMAT – PLAYER-BEDIENUNG
-       ================================================= */
-
-    #featured-release .player-toolbar .player-mode-button,
-
-    #featured-release .player-toolbar .player-info-button {
-
-        font-size: clamp(8px, 0.85vw, 11px);
-
-    }
-
-    #featured-release .player-toolbar .player-skip {
-
-        font-size: 22px;
-
-    }
-
-    /* =================================================
        QUERFORMAT – ZWEI SENKRECHTE HAUPTGRIFFE
        ================================================= */
 
@@ -3016,41 +2977,45 @@ a[aria-disabled="true"] {
         position: absolute;
 
         left: var(--grip-x, 50%);
-
         top: var(--grip-y, 60%);
 
         width: calc(
-            var(--grip-width) * 2 +
-            var(--grip-gap)
+            var(--primary-grip-width) * 2 +
+            var(--primary-grip-gap)
         );
 
         height: var(--primary-grip-height);
+
+        max-height: var(--platform-video-height, 100%);
+
+        margin: 0;
 
         transform: translateY(-50%);
 
     }
 
-    #player-toggle,
-    #platform-toggle {
+    #primary-grips {
 
-        width: var(--grip-width);
+        width: 100%;
+        height: 100%;
 
-        height: var(--primary-grip-height);
-
-        max-height: var(--platform-video-height, 140px);
+        gap: var(--primary-grip-gap);
 
     }
 
-    #primary-grips {
+    #primary-grips .platform-toggle {
+
+        width: var(--primary-grip-width);
 
         height: 100%;
+
+        border-radius: 8px;
 
     }
 
     #primary-grips .platform-toggle-surface {
 
         background:
-
             linear-gradient(
                 to right,
                 #102035 0%,
@@ -3067,27 +3032,64 @@ a[aria-disabled="true"] {
         top: -10%;
         bottom: -10%;
 
-        left: -65%;
-        right: -65%;
+        left: -90%;
+        right: -90%;
 
         filter: blur(7px);
 
-        background:
+    }
 
-            radial-gradient(
-                ellipse at center,
-                rgba(178, 240, 255, 0.98) 0%,
-                rgba(65, 205, 255, 0.90) 22%,
-                rgba(23, 145, 255, 0.60) 42%,
-                rgba(44, 99, 233, 0.30) 62%,
-                transparent 83%
-            );
+    #soundgate-grips #presentation-toggle {
+
+        top: calc(100% + 4px);
+
+        width: var(--presentation-grip-width);
+        height: var(--presentation-grip-height);
 
     }
 
     /* =================================================
-       QUERFORMAT – LINKE EINHEIT EINFAHREN
+       QUERFORMAT – RICHTUNG DER HAUPTGRIFFE
        ================================================= */
+
+    #player-toggle .platform-toggle-arrow {
+        transform: rotate(0deg);
+    }
+
+    #soundgate[data-player-state="collapsed"]
+    #player-toggle .platform-toggle-arrow {
+
+        transform: rotate(180deg);
+
+    }
+
+    #platform-toggle .platform-toggle-arrow {
+        transform: rotate(0deg);
+    }
+
+    #soundgate[data-platform-state="collapsed"]
+    #platform-toggle .platform-toggle-arrow {
+
+        transform: rotate(180deg);
+
+    }
+
+    /* =================================================
+       LINKE EINHEIT – NACH RECHTS EINFAHREN
+       ================================================= */
+
+    #soundgate.platform-motion-ready
+    [data-player-part] {
+
+        transform: translate3d(0, 0, 0);
+
+        -webkit-clip-path:
+            inset(-28px -28px -28px -28px);
+
+        clip-path:
+            inset(-28px -28px -28px -28px);
+
+    }
 
     #soundgate.platform-motion-ready[data-player-state="collapsed"]
     [data-player-part] {
@@ -3109,14 +3111,15 @@ a[aria-disabled="true"] {
     }
 
     /* =================================================
-       QUERFORMAT – RECHTE EINHEIT EINFAHREN
+       RECHTE EINHEIT – NACH LINKS EINFAHREN
        ================================================= */
 
     #soundgate.platform-motion-ready
     #platform-navigation {
 
-        -webkit-clip-path:
+        transform: translate3d(0, 0, 0);
 
+        -webkit-clip-path:
             inset(
                 -28px
                 -28px
@@ -3125,7 +3128,6 @@ a[aria-disabled="true"] {
             );
 
         clip-path:
-
             inset(
                 -28px
                 -28px
@@ -3174,6 +3176,12 @@ a[aria-disabled="true"] {
 
         width: var(--gate-width);
 
+        height: auto;
+        min-height: var(--viewport-height);
+
+        padding-top: 14px;
+        padding-bottom: 18px;
+
     }
 
     @supports (height: 100svh) {
@@ -3195,54 +3203,43 @@ a[aria-disabled="true"] {
 }
 
 /* =====================================================
-   HOCHFORMAT – WAAGERECHTE HAUPTGRIFFE
+   HOCHFORMAT – KORRIGIERTER EINFAHRMECHANISMUS
    ===================================================== */
 
 @media (orientation: portrait), (max-width: 767px) {
+
+    /* =================================================
+       FESTSTEHENDE GRIFFE UNTER DER ZUSATZZEILE
+       ================================================= */
 
     #soundgate-grips {
 
         position: relative;
 
-        top: auto;
-        left: auto;
-
         width: 94px;
-
         height: 43px;
 
         min-height: 43px;
 
         margin: 0 auto;
 
-        align-self: center;
-
         transform: none;
+
+        align-self: center;
 
     }
 
     #primary-grips {
 
         width: 94px;
-
         height: 21px;
-
-        gap: 4px;
-
-        transform-origin: center bottom;
 
     }
 
-    #player-toggle,
-    #platform-toggle {
+    #primary-grips .platform-toggle {
 
         width: 45px;
-
         height: 21px;
-
-        max-height: none;
-
-        border-radius: 6px;
 
     }
 
@@ -3250,32 +3247,33 @@ a[aria-disabled="true"] {
 
         top: 25px;
 
-        width: 48px;
-
-        height: 18px;
-
-        border-radius: 5px;
+        width: var(--presentation-grip-width);
+        height: var(--presentation-grip-height);
 
     }
 
     /* =================================================
-       HOCHFORMAT – HAUPTGRIFFE RICHTUNGSPFEILE
+       LINKER GRIFF – OBERE EINHEIT NACH UNTEN
        ================================================= */
 
     #player-toggle .platform-toggle-arrow {
 
-        transform: rotate(-90deg);
-
-    }
-
-    #platform-toggle .platform-toggle-arrow {
-
-        transform: rotate(-90deg);
+        transform: rotate(90deg);
 
     }
 
     #soundgate[data-player-state="collapsed"]
     #player-toggle .platform-toggle-arrow {
+
+        transform: rotate(-90deg);
+
+    }
+
+    /* =================================================
+       RECHTER GRIFF – UNTERE EINHEIT NACH OBEN
+       ================================================= */
+
+    #platform-toggle .platform-toggle-arrow {
 
         transform: rotate(90deg);
 
@@ -3284,13 +3282,29 @@ a[aria-disabled="true"] {
     #soundgate[data-platform-state="collapsed"]
     #platform-toggle .platform-toggle-arrow {
 
-        transform: rotate(90deg);
+        transform: rotate(-90deg);
 
     }
 
     /* =================================================
-       HOCHFORMAT – OBERE PLAYER-EINHEIT EINFAHREN
+       OBERE EINHEIT – ABWÄRTS ZUR MITTE EINFAHREN
+
+       Social-Media-Piktogramme, Player und die gesamte
+       Player-Steuerung bewegen sich nach unten.
        ================================================= */
+
+    #soundgate.platform-motion-ready
+    [data-player-part] {
+
+        transform: translate3d(0, 0, 0);
+
+        -webkit-clip-path:
+            inset(-24px -28px -24px -28px);
+
+        clip-path:
+            inset(-24px -28px -24px -28px);
+
+    }
 
     #soundgate.platform-motion-ready[data-player-state="collapsed"]
     [data-player-part] {
@@ -3299,21 +3313,37 @@ a[aria-disabled="true"] {
 
             translate3d(
                 0,
-                calc(0px - var(--player-travel-y)),
+                var(--player-travel-y),
                 0
             );
 
         -webkit-clip-path:
-            inset(calc(100% + 28px) -28px -28px -28px);
+            inset(-24px -28px calc(100% + 24px) -28px);
 
         clip-path:
-            inset(calc(100% + 28px) -28px -28px -28px);
+            inset(-24px -28px calc(100% + 24px) -28px);
 
     }
 
     /* =================================================
-       HOCHFORMAT – UNTERE PLATTFORMLEISTE EINFAHREN
+       UNTERE EINHEIT – AUFWÄRTS ZUR MITTE EINFAHREN
+
+       Die gesamte Plattformnavigation bewegt sich
+       nach oben zum zentralen Einfahrgriff.
        ================================================= */
+
+    #soundgate.platform-motion-ready
+    #platform-navigation {
+
+        transform: translate3d(0, 0, 0);
+
+        -webkit-clip-path:
+            inset(-24px -28px -24px -28px);
+
+        clip-path:
+            inset(-24px -28px -24px -28px);
+
+    }
 
     #soundgate.platform-motion-ready[data-platform-state="collapsed"]
     #platform-navigation {
@@ -3322,15 +3352,15 @@ a[aria-disabled="true"] {
 
             translate3d(
                 0,
-                var(--platform-portrait-travel),
+                calc(0px - var(--platform-portrait-travel)),
                 0
             );
 
         -webkit-clip-path:
-            inset(-28px -28px calc(100% + 28px) -28px);
+            inset(calc(100% + 24px) -28px -24px -28px);
 
         clip-path:
-            inset(-28px -28px calc(100% + 28px) -28px);
+            inset(calc(100% + 24px) -28px -24px -28px);
 
     }
 
@@ -3342,15 +3372,12 @@ a[aria-disabled="true"] {
 
 @media (max-width: 380px) {
 
-    :root {
-
-        --player-control-gap: 4px;
-
-    }
-
     #platform-navigation .navigation-button {
+
         gap: 6px;
+
         padding: 0 9px;
+
     }
 
     .navigation-title {
@@ -3362,28 +3389,14 @@ a[aria-disabled="true"] {
     }
 
     #featured-release .player-toolbar {
-
         gap: var(--player-control-gap);
-
     }
 
-    #featured-release .player-toolbar .player-mode-button {
+    #featured-release .player-toolbar .player-control {
 
-        padding: 3px 2px;
-
-        font-size: 8px;
-
-    }
-
-    #featured-release .player-toolbar .player-info-button {
-
-        padding: 2px 3px;
+        padding: 5px 4px;
 
         font-size: 8px;
-
-        line-height: 1.25;
-
-        white-space: normal;
 
     }
 
@@ -3391,7 +3404,15 @@ a[aria-disabled="true"] {
 
         font-size: 20px;
 
-        padding: 0 3px;
+        padding: 2px 5px;
+
+    }
+
+    #featured-release .player-toolbar .player-info-button {
+
+        padding: 3px 2px;
+
+        font-size: 7px;
 
     }
 
@@ -3404,8 +3425,7 @@ a[aria-disabled="true"] {
 @media (max-height: 580px),
        (orientation: portrait) and (max-height: 660px) {
 
-    html,
-    body {
+    html {
 
         overflow-y: auto;
 
@@ -3417,9 +3437,8 @@ a[aria-disabled="true"] {
 
         min-height: var(--viewport-height);
 
-        padding-top: 10px;
-
-        padding-bottom: 10px;
+        padding-top: 14px;
+        padding-bottom: 18px;
 
     }
 
@@ -3429,28 +3448,28 @@ a[aria-disabled="true"] {
    FORMATWECHSEL OHNE UNGEWOLLTE FAHRBEWEGUNG
    ===================================================== */
 
-#soundgate.platform-motion-ready.is-layout-updating
-#platform-navigation,
-
-#soundgate.platform-motion-ready.is-layout-updating
-[data-player-part],
-
-#soundgate.platform-motion-ready.is-layout-updating
+#soundgate.is-layout-updating
 #soundgate-header,
 
-#soundgate.platform-motion-ready.is-layout-updating
+#soundgate.is-layout-updating
+[data-player-part],
+
+#soundgate.is-layout-updating
+#platform-navigation,
+
+#soundgate.is-layout-updating
 #primary-grips,
 
-#soundgate.platform-motion-ready.is-layout-updating
+#soundgate.is-layout-updating
 #presentation-toggle,
 
-#soundgate.platform-motion-ready.is-layout-updating
+#soundgate.is-layout-updating
 .platform-toggle-arrow,
 
-#soundgate.platform-motion-ready.is-layout-updating
+#soundgate.is-layout-updating
 .platform-toggle-underlight,
 
-#soundgate.platform-motion-ready.is-layout-updating
+#soundgate.is-layout-updating
 .soundgate-footer {
 
     transition: none !important;
@@ -3468,7 +3487,6 @@ a[aria-disabled="true"] {
     *::after {
 
         animation: none !important;
-
         transition: none !important;
 
     }
@@ -3487,9 +3505,23 @@ a[aria-disabled="true"] {
 
     }
 
-    #presentation-toggle .presentation-particles {
+    .presentation-particles {
 
         display: none !important;
+
+    }
+
+    #soundgate[data-player-state="collapsed"]
+    #player-toggle .platform-toggle-underlight {
+
+        opacity: 1;
+
+    }
+
+    #soundgate[data-platform-state="collapsed"]
+    #platform-toggle .platform-toggle-underlight {
+
+        opacity: 1;
 
     }
 
@@ -3503,5 +3535,5 @@ a[aria-disabled="true"] {
 }
 
 /* =====================================================
-   ENDE – R.M.B. SOUNDGATE
+   ENDE – R.M.B. SOUNDGATE STYLE.CSS
    ===================================================== */
