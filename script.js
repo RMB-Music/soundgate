@@ -105,10 +105,6 @@ document.addEventListener("DOMContentLoaded", function () {
             return button.dataset.platform;
         }
 
-        if (button.classList.contains("player-playlist-link")) {
-            return "playlist";
-        }
-
         return "official-website";
 
     }
@@ -250,6 +246,8 @@ document.addEventListener("DOMContentLoaded", function () {
         let youtubePlayer = null;
         let youtubeReady = false;
 
+        let skipLightTimer = null;
+
         /* =============================================
            YOUTUBE
            ============================================= */
@@ -340,8 +338,12 @@ document.addEventListener("DOMContentLoaded", function () {
         toolbar.setAttribute("aria-label", "Playlist-Steuerung");
 
         toolbar.style.display = "grid";
+
         toolbar.style.gridTemplateColumns =
-            "minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr)";
+            "repeat(3, minmax(0, 1fr))";
+
+        toolbar.style.gridTemplateRows =
+            "28px 28px";
 
         toolbar.style.alignItems = "center";
 
@@ -352,7 +354,11 @@ document.addEventListener("DOMContentLoaded", function () {
             button.type = "button";
             button.className = "player-control";
             button.textContent = text;
-            button.setAttribute("aria-label", label);
+
+            button.setAttribute(
+                "aria-label",
+                label
+            );
 
             return button;
 
@@ -373,16 +379,6 @@ document.addEventListener("DOMContentLoaded", function () {
             "Spotify Playlist auswählen"
         );
 
-        const previousButton = createControl(
-            "‹",
-            "Vorheriger YouTube-Titel"
-        );
-
-        const nextButton = createControl(
-            "›",
-            "Nächster YouTube-Titel"
-        );
-
         const modeButtons = {
             youtube: youtubeButton,
             amazon: amazonButton,
@@ -398,32 +394,163 @@ document.addEventListener("DOMContentLoaded", function () {
 
         });
 
+        youtubeButton.style.gridColumn = "1";
+        amazonButton.style.gridColumn = "2";
+        spotifyButton.style.gridColumn = "3";
+
+        youtubeButton.style.gridRow = "1";
+        amazonButton.style.gridRow = "1";
+        spotifyButton.style.gridRow = "1";
+
+        /* =============================================
+           YOUTUBE – SKIP-TASTEN
+           ============================================= */
+
+        const youtubeControls = document.createElement("div");
+
+        youtubeControls.className =
+            "player-secondary-controls player-youtube-controls";
+
+        youtubeControls.setAttribute(
+            "role",
+            "group"
+        );
+
+        youtubeControls.setAttribute(
+            "aria-label",
+            "YouTube Titelsteuerung"
+        );
+
+        youtubeControls.style.gridColumn = "1";
+        youtubeControls.style.gridRow = "2";
+        youtubeControls.style.width = "100%";
+        youtubeControls.style.minWidth = "0";
+        youtubeControls.style.height = "28px";
+
+        const previousButton = createControl(
+            "‹",
+            "Vorheriger YouTube-Titel"
+        );
+
+        const nextButton = createControl(
+            "›",
+            "Nächster YouTube-Titel"
+        );
+
         previousButton.classList.add("player-skip");
         nextButton.classList.add("player-skip");
 
+        [previousButton, nextButton].forEach(function (button) {
+
+            button.style.width = "100%";
+            button.style.minWidth = "0";
+            button.style.height = "28px";
+
+        });
+
+        youtubeControls.style.display = "grid";
+
+        youtubeControls.style.gridTemplateColumns =
+            "repeat(2, minmax(0, 1fr))";
+
+        youtubeControls.style.gap = "5px";
+
+        youtubeControls.append(
+            previousButton,
+            nextButton
+        );
+
         /* =============================================
-           PLAYLIST-LINK
+           AMAZON MUSIC – AUTO PREVIEW
            ============================================= */
 
-        const playlistLink = document.createElement("a");
+        const amazonControls = document.createElement("div");
 
-        playlistLink.className = "player-control player-playlist-link";
-        playlistLink.textContent = "Playlist";
-        playlistLink.href = playlists.youtube.url;
-        playlistLink.target = "_blank";
-        playlistLink.rel = "noopener noreferrer";
+        amazonControls.className =
+            "player-secondary-controls player-amazon-controls";
 
-        playlistLink.style.gridRow = "2";
-        playlistLink.style.gridColumn = "1";
-        playlistLink.style.justifySelf = "center";
+        amazonControls.style.gridColumn = "2";
+        amazonControls.style.gridRow = "2";
+        amazonControls.style.width = "100%";
+        amazonControls.style.minWidth = "0";
+        amazonControls.style.height = "28px";
+
+        const amazonInfo = document.createElement("span");
+
+        amazonInfo.className =
+            "player-control player-info-button";
+
+        amazonInfo.textContent = "Auto Preview";
+
+        amazonInfo.setAttribute(
+            "aria-label",
+            "Automatische Wiedergabe der Amazon Music Hörproben"
+        );
+
+        amazonInfo.title =
+            "Automatischer Wechsel zur nächsten Hörprobe";
+
+        amazonInfo.style.width = "100%";
+        amazonInfo.style.minWidth = "0";
+        amazonInfo.style.height = "28px";
+        amazonInfo.style.cursor = "default";
+        amazonInfo.style.padding = "3px 4px";
+
+        amazonControls.appendChild(amazonInfo);
+
+        amazonControls.hidden = true;
+
+        /* =============================================
+           SPOTIFY – IN-PLAYER CONTROLS
+           ============================================= */
+
+        const spotifyControls = document.createElement("div");
+
+        spotifyControls.className =
+            "player-secondary-controls player-spotify-controls";
+
+        spotifyControls.style.gridColumn = "3";
+        spotifyControls.style.gridRow = "2";
+        spotifyControls.style.width = "100%";
+        spotifyControls.style.minWidth = "0";
+        spotifyControls.style.height = "28px";
+
+        const spotifyInfo = document.createElement("span");
+
+        spotifyInfo.className =
+            "player-control player-info-button";
+
+        spotifyInfo.textContent = "In-Player Controls";
+
+        spotifyInfo.setAttribute(
+            "aria-label",
+            "Titelsteuerung direkt im Spotify Player"
+        );
+
+        spotifyInfo.title =
+            "Die Wiedergabesteuerung befindet sich im Spotify Player";
+
+        spotifyInfo.style.width = "100%";
+        spotifyInfo.style.minWidth = "0";
+        spotifyInfo.style.height = "28px";
+        spotifyInfo.style.cursor = "default";
+        spotifyInfo.style.padding = "3px 4px";
+
+        spotifyControls.appendChild(spotifyInfo);
+
+        spotifyControls.hidden = true;
+
+        /* =============================================
+           PLAYER – BEDIENELEMENTE ZUSAMMENFÜGEN
+           ============================================= */
 
         toolbar.append(
             youtubeButton,
-            previousButton,
             amazonButton,
-            nextButton,
             spotifyButton,
-            playlistLink
+            youtubeControls,
+            amazonControls,
+            spotifyControls
         );
 
         releaseSection.appendChild(toolbar);
@@ -435,9 +562,50 @@ document.addEventListener("DOMContentLoaded", function () {
             releaseSection.appendChild(platformToggle);
         }
 
-        lightButtons.push(playlistLink);
+        /* =============================================
+           SKIP-TASTEN – LICHTIMPULS
+           ============================================= */
 
-        registerDelayedNavigation(playlistLink);
+        function clearSkipLighting() {
+
+            clearTimeout(skipLightTimer);
+
+            skipLightTimer = null;
+
+            previousButton.classList.remove(
+                "is-active"
+            );
+
+            nextButton.classList.remove(
+                "is-active"
+            );
+
+        }
+
+        function illuminateSkipButton(button) {
+
+            if (!button || button.disabled) return;
+
+            clearSkipLighting();
+
+            button.classList.add(
+                "is-active"
+            );
+
+            skipLightTimer = window.setTimeout(
+                function () {
+
+                    button.classList.remove(
+                        "is-active"
+                    );
+
+                    skipLightTimer = null;
+
+                },
+                500
+            );
+
+        }
 
         /* =============================================
            TASTENZUSTÄNDE
@@ -463,22 +631,27 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
             );
 
+            const youtubeActive =
+                currentMode === "youtube";
+
             previousButton.disabled =
-                currentMode !== "youtube" || !youtubeReady;
+                !youtubeActive || !youtubeReady;
 
             nextButton.disabled =
-                currentMode !== "youtube" || !youtubeReady;
+                !youtubeActive || !youtubeReady;
 
-            playlistLink.href = playlists[currentMode].url;
+            youtubeControls.hidden =
+                currentMode !== "youtube";
 
-            const playlistColumns = {
-                youtube: "1",
-                amazon: "3",
-                spotify: "5"
-            };
+            amazonControls.hidden =
+                currentMode !== "amazon";
 
-            playlistLink.style.gridColumn =
-                playlistColumns[currentMode];
+            spotifyControls.hidden =
+                currentMode !== "spotify";
+
+            if (!youtubeActive) {
+                clearSkipLighting();
+            }
 
         }
 
@@ -520,7 +693,7 @@ document.addEventListener("DOMContentLoaded", function () {
             navigationPending = false;
             navigationTimer = null;
 
-            playlistLink.classList.remove("is-active");
+            clearSkipLighting();
 
             if (currentMode === "youtube") {
 
@@ -593,7 +766,13 @@ document.addEventListener("DOMContentLoaded", function () {
                 youtubePlayer &&
                 currentMode === "youtube"
             ) {
+
+                illuminateSkipButton(
+                    previousButton
+                );
+
                 youtubePlayer.previousVideo();
+
             }
 
         });
@@ -605,10 +784,21 @@ document.addEventListener("DOMContentLoaded", function () {
                 youtubePlayer &&
                 currentMode === "youtube"
             ) {
+
+                illuminateSkipButton(
+                    nextButton
+                );
+
                 youtubePlayer.nextVideo();
+
             }
 
         });
+
+        window.addEventListener(
+            "pagehide",
+            clearSkipLighting
+        );
 
         /* =============================================
            YOUTUBE API
@@ -642,6 +832,8 @@ document.addEventListener("DOMContentLoaded", function () {
                         onError: function () {
 
                             youtubeReady = false;
+
+                            clearSkipLighting();
 
                             updatePlayerControls();
 
@@ -2426,7 +2618,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     /* =================================================
-       PLATFORM-LEISTE EIN- UND AUSFAHREN
+       PLATTFORM-LEISTE EIN- UND AUSFAHREN
        ================================================= */
 
     function togglePlatformNavigation() {
@@ -3090,3 +3282,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 });
+
+/* =====================================================
+   ENDE – R.M.B. SOUNDGATE SCRIPT.JS
+   ===================================================== */
