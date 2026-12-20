@@ -63,9 +63,9 @@
          ================================================= -->
 
     <link rel="stylesheet"
-          href="style.css?v=9">
+          href="style.css?v=10">
 
-    <script src="script.js?v=11"
+    <script src="script.js?v=12"
             defer>
     </script>
 
@@ -282,14 +282,17 @@
 
 <main id="soundgate"
       class="soundgate-container"
-      data-platform-state="expanded">
+      data-player-state="expanded"
+      data-platform-state="expanded"
+      data-presentation-state="inactive">
 
     <!-- =================================================
-         R.M.B. LOGO
+         R.M.B. – BEWEGLICHE LOGO-EINHEIT
          ================================================= -->
 
-    <header class="soundgate-header"
-            data-elevator-part>
+    <header id="soundgate-header"
+            class="soundgate-header"
+            data-presentation-brand>
 
         <h1 class="visually-hidden">
             R.M.B. SoundGate
@@ -366,13 +369,13 @@
     </header>
 
     <!-- =================================================
-         SOCIAL-MEDIA-BUTTONS
+         EINFAHRBARE SOCIAL-MEDIA-BUTTONS
          ================================================= -->
 
     <nav id="social-media"
          class="social-buttons"
          aria-label="Social Media"
-         data-elevator-part>
+         data-player-part>
 
         <!-- FACEBOOK -->
 
@@ -433,13 +436,13 @@
     </nav>
 
     <!-- =================================================
-         OFFIZIELLER MUSIKPLAYER
+         EINFAHRBARER OFFIZIELLER MUSIKPLAYER
          ================================================= -->
 
     <section id="featured-release"
              class="featured-release"
              aria-label="R.M.B. Musik-Playlist"
-             data-elevator-part>
+             data-player-part>
 
         <div class="video-container">
 
@@ -455,17 +458,138 @@
 
         </div>
 
+    </section>
+
+    <!-- =================================================
+         SOUNDGATE – UNABHÄNGIGE BEDIENMECHANIK
+         ================================================= -->
+
+    <div id="soundgate-grips"
+         class="soundgate-grips"
+         role="group"
+         aria-label="SoundGate Ansichtssteuerung"
+         hidden>
+
         <!-- =============================================
-             SILBERBLAUER EIN- UND AUSFAHRGRIFF
+             HAUPTGRIFFE – PLAYER UND MUSIKPLATTFORMEN
              ============================================= -->
 
-        <button id="platform-toggle"
-                class="platform-toggle"
+        <div id="primary-grips"
+             class="primary-grips">
+
+            <!-- =========================================
+                 LINKER EIN- UND AUSFAHRGRIFF
+                 ========================================= -->
+
+            <button id="player-toggle"
+                    class="platform-toggle player-toggle"
+                    type="button"
+                    aria-label="Musikplayer und Social Media einfahren"
+                    aria-controls="social-media featured-release"
+                    aria-expanded="true"
+                    title="Musikplayer und Social Media einfahren">
+
+                <!-- DIFFUSE UNTERGRUNDBELEUCHTUNG -->
+
+                <span class="platform-toggle-underlight"
+                      aria-hidden="true">
+                </span>
+
+                <!-- FESTSTEHENDER LEUCHTRING -->
+
+                <span class="platform-toggle-ring"
+                      aria-hidden="true">
+                </span>
+
+                <!-- SILBERBLAUE BUTTONOBERFLAECHE -->
+
+                <span class="platform-toggle-surface"
+                      aria-hidden="true">
+                </span>
+
+                <!-- RICHTUNGSPFEIL -->
+
+                <svg class="platform-toggle-arrow"
+                     xmlns="http://www.w3.org/2000/svg"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.5"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true"
+                     focusable="false">
+
+                    <path d="M9 5L16 12L9 19">
+                    </path>
+
+                </svg>
+
+            </button>
+
+            <!-- =========================================
+                 RECHTER EIN- UND AUSFAHRGRIFF
+                 ========================================= -->
+
+            <button id="platform-toggle"
+                    class="platform-toggle navigation-toggle"
+                    type="button"
+                    aria-label="Musikplattformen einfahren"
+                    aria-controls="platform-navigation"
+                    aria-expanded="true"
+                    title="Musikplattformen einfahren">
+
+                <!-- DIFFUSE UNTERGRUNDBELEUCHTUNG -->
+
+                <span class="platform-toggle-underlight"
+                      aria-hidden="true">
+                </span>
+
+                <!-- FESTSTEHENDER LEUCHTRING -->
+
+                <span class="platform-toggle-ring"
+                      aria-hidden="true">
+                </span>
+
+                <!-- SILBERBLAUE BUTTONOBERFLAECHE -->
+
+                <span class="platform-toggle-surface"
+                      aria-hidden="true">
+                </span>
+
+                <!-- RICHTUNGSPFEIL -->
+
+                <svg class="platform-toggle-arrow"
+                     xmlns="http://www.w3.org/2000/svg"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.5"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true"
+                     focusable="false">
+
+                    <path d="M15 5L8 12L15 19">
+                    </path>
+
+                </svg>
+
+            </button>
+
+        </div>
+
+        <!-- =============================================
+             KLEINER WAAGERECHTER PRÄSENTATIONSGRIFF
+             ============================================= -->
+
+        <button id="presentation-toggle"
+                class="platform-toggle presentation-toggle"
                 type="button"
-                aria-label="Musikplattformen einfahren"
-                aria-controls="platform-navigation"
-                aria-expanded="true"
-                title="Musikplattformen einfahren"
+                aria-label="Präsentationsmodus aktivieren"
+                aria-controls="soundgate-header primary-grips"
+                aria-pressed="false"
+                title="Präsentationsmodus aktivieren"
                 hidden>
 
             <!-- DIFFUSE UNTERGRUNDBELEUCHTUNG -->
@@ -486,7 +610,7 @@
                   aria-hidden="true">
             </span>
 
-            <!-- RICHTUNGSPFEIL -->
+            <!-- RICHTUNGSPFEIL NACH UNTEN -->
 
             <svg class="platform-toggle-arrow"
                  xmlns="http://www.w3.org/2000/svg"
@@ -499,14 +623,14 @@
                  aria-hidden="true"
                  focusable="false">
 
-                <path d="M15 5L8 12L15 19">
+                <path d="M5 9L12 16L19 9">
                 </path>
 
             </svg>
 
         </button>
 
-    </section>
+    </div>
 
     <!-- =================================================
          SOUNDGATE – EINFAHRBARE NAVIGATIONSTASTEN
@@ -784,9 +908,10 @@
 
     <!-- =================================================
          FUSSZEILE
-         ================================================= -->
+         ===================================================== -->
 
-    <footer class="soundgate-footer">
+    <footer id="soundgate-footer"
+            class="soundgate-footer">
 
         &copy;
         <span id="copyright-year">2026</span>
