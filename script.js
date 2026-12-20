@@ -428,6 +428,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
         releaseSection.appendChild(toolbar);
 
+        const platformToggle =
+            document.getElementById("platform-toggle");
+
+        if (platformToggle) {
+            releaseSection.appendChild(platformToggle);
+        }
+
         lightButtons.push(playlistLink);
 
         registerDelayedNavigation(playlistLink);
@@ -1707,11 +1714,34 @@ document.addEventListener("DOMContentLoaded", function () {
             "#logo-container, " +
             "#soundgate-brand, " +
             ".player-toolbar, " +
+            "#platform-toggle, " +
             ".soundgate-footer"
         );
 
         const coveringRects = Array.from(
-            coveringElements,
+            coveringElements
+        ).filter(function (element) {
+
+            if (element.hidden) return false;
+
+            const style = window.getComputedStyle(element);
+
+            if (
+                style.visibility === "hidden" ||
+                style.display === "none"
+            ) return false;
+
+            const navigation =
+                element.closest("#platform-navigation");
+
+            if (
+                navigation &&
+                window.getComputedStyle(navigation).visibility === "hidden"
+            ) return false;
+
+            return true;
+
+        }).map(
             element => element.getBoundingClientRect()
         ).filter(
             rect => rect.width > 0 && rect.height > 0
@@ -2159,6 +2189,494 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     /* =================================================
+       R.M.B. – EIN- UND AUSFAHRMECHANISMUS
+       ================================================= */
+
+    const soundgateContainer =
+        document.getElementById("soundgate");
+
+    const platformNavigation =
+        document.getElementById("platform-navigation");
+
+    const platformToggle =
+        document.getElementById("platform-toggle");
+
+    const featuredRelease =
+        document.getElementById("featured-release");
+
+    const platformVideoContainer =
+        featuredRelease
+            ? featuredRelease.querySelector(".video-container")
+            : null;
+
+    const elevatorParts = Array.from(
+        document.querySelectorAll("[data-elevator-part]")
+    );
+
+    const landscapeFormat = window.matchMedia(
+        "(orientation: landscape) and (min-width: 768px)"
+    );
+
+    const platformMotionDuration = 2000;
+
+    let platformCollapsed = false;
+    let platformMoving = false;
+    let platformMotionReady = false;
+
+    let platformMotionTimer = null;
+    let platformLayoutFrame = null;
+    let platformLayoutReleaseFrame = null;
+    let platformResizeObserver = null;
+
+    let lastPlatformGeometry = "";
+
+    /* =================================================
+       POSITION UND FAHRSTRECKE BERECHNEN
+       ================================================= */
+
+    function updatePlatformGeometry(force = false) {
+
+        if (
+            !platformMotionReady ||
+            !soundgateContainer ||
+            !platformNavigation ||
+            !platformToggle ||
+            !featuredRelease ||
+            !platformVideoContainer
+        ) return;
+
+        const wide = landscapeFormat.matches;
+
+        /*
+         * Die Offset-Werte berücksichtigen die tatsächliche
+         * Layoutposition ohne laufende CSS-Transformation.
+         * Der Videoplayer selbst wird nicht skaliert.
+         */
+
+        const videoHeight =
+            platformVideoContainer.offsetHeight;
+
+        const gripCenter =
+            platformVideoContainer.offsetTop +
+            videoHeight / 2;
+
+        const navigationLeft =
+            platformNavigation.offsetLeft;
+
+        const videoRight =
+            featuredRelease.offsetLeft +
+            featuredRelease.offsetWidth;
+
+        const clipOffset = Math.max(
+            0,
+            navigationLeft - videoRight
+        );
+
+        const navigationBottom =
+            platformNavigation.offsetTop +
+            platformNavigation.offsetHeight;
+
+        const elevatorBottom =
+            featuredRelease.offsetTop +
+            featuredRelease.offsetHeight;
+
+        const elevatorDistance = Math.max(
+            0,
+            navigationBottom - elevatorBottom
+        );
+
+        const geometry = [
+            wide,
+            videoHeight,
+            gripCenter,
+            clipOffset,
+            elevatorDistance
+        ].join("|");
+
+        if (!force && geometry === lastPlatformGeometry) {
+            return;
+        }
+
+        lastPlatformGeometry = geometry;
+
+        soundgateContainer.style.setProperty(
+            "--platform-video-height",
+            videoHeight + "px"
+        );
+
+        soundgateContainer.style.setProperty(
+            "--platform-grip-center",
+            gripCenter + "px"
+        );
+
+        soundgateContainer.style.setProperty(
+            "--platform-clip-offset",
+            clipOffset + "px"
+        );
+
+        soundgateContainer.style.setProperty(
+            "--platform-elevator-distance",
+            wide ? "0px" : elevatorDistance + "px"
+        );
+
+        visibilityCache = null;
+
+    }
+
+    /* =================================================
+       BEDIENZUSTAND DES GRIFFS
+       ================================================= */
+
+    function updatePlatformToggleState() {
+
+        if (!platformToggle || !soundgateContainer) return;
+
+        soundgateContainer.dataset.platformState =
+            platformCollapsed
+                ? "collapsed"
+                : "expanded";
+
+        platformToggle.setAttribute(
+            "aria-expanded",
+            String(!platformCollapsed)
+        );
+
+        const label = platformCollapsed
+            ? "Musikplattformen ausfahren"
+            : "Musikplattformen einfahren";
+
+        platformToggle.setAttribute(
+            "aria-label",
+            label
+        );
+
+        platformToggle.title = label;
+
+    }
+
+    /* =================================================
+       NAVIGATION WÄHREND DER FAHRT SPERREN
+       ================================================= */
+
+    function setPlatformNavigationAvailable(available) {
+
+        if (!platformNavigation) return;
+
+        if (available) {
+
+            platformNavigation.removeAttribute("inert");
+
+            platformNavigation.removeAttribute(
+                "aria-hidden"
+            );
+
+        } else {
+
+            platformNavigation.setAttribute(
+                "inert",
+                ""
+            );
+
+            platformNavigation.setAttribute(
+                "aria-hidden",
+                "true"
+            );
+
+        }
+
+    }
+
+    /* =================================================
+       FAHRBEWEGUNG ABSCHLIESSEN
+       ================================================= */
+
+    function finishPlatformMotion() {
+
+        clearTimeout(platformMotionTimer);
+
+        platformMotionTimer = null;
+        platformMoving = false;
+
+        if (soundgateContainer) {
+
+            soundgateContainer.classList.remove(
+                "is-platform-moving"
+            );
+
+        }
+
+        if (platformToggle) {
+
+            platformToggle.removeAttribute(
+                "aria-busy"
+            );
+
+        }
+
+        setPlatformNavigationAvailable(
+            !platformCollapsed
+        );
+
+        visibilityCache = null;
+
+        if (cityReady && cityCanvas) {
+            updateVisibilityCache();
+        }
+
+    }
+
+    /* =================================================
+       PLATFORM-LEISTE EIN- UND AUSFAHREN
+       ================================================= */
+
+    function togglePlatformNavigation() {
+
+        if (
+            !platformMotionReady ||
+            platformMoving ||
+            !soundgateContainer ||
+            !platformNavigation ||
+            !platformToggle
+        ) return;
+
+        updatePlatformGeometry();
+
+        platformMoving = true;
+
+        soundgateContainer.classList.add(
+            "is-platform-moving"
+        );
+
+        platformToggle.setAttribute(
+            "aria-busy",
+            "true"
+        );
+
+        /*
+         * Die Plattformlinks sind während der Bewegung
+         * nicht anklickbar.
+         * Die eingebetteten Player bleiben vollständig
+         * unverändert im DOM.
+         */
+
+        if (
+            platformNavigation.contains(
+                document.activeElement
+            )
+        ) {
+
+            platformToggle.focus({
+                preventScroll: true
+            });
+
+        }
+
+        setPlatformNavigationAvailable(false);
+
+        platformCollapsed = !platformCollapsed;
+
+        updatePlatformToggleState();
+
+        visibilityCache = null;
+
+        /*
+         * Die zweisekündige Animation wird über CSS
+         * ausgeführt. Der Griff behält seinen Leuchtring.
+         * Nur die Untergrundbeleuchtung wechselt.
+         */
+
+        if (reducedMotion.matches) {
+
+            finishPlatformMotion();
+
+        } else {
+
+            platformMotionTimer = window.setTimeout(
+                finishPlatformMotion,
+                platformMotionDuration + 30
+            );
+
+        }
+
+    }
+
+    /* =================================================
+       BILDSCHIRMFORMAT UND GRÖSSENWECHSEL
+       ================================================= */
+
+    function refreshPlatformLayout() {
+
+        if (!platformMotionReady) return;
+
+        if (platformLayoutFrame !== null) {
+            cancelAnimationFrame(platformLayoutFrame);
+        }
+
+        platformLayoutFrame = requestAnimationFrame(
+            function () {
+
+                platformLayoutFrame = null;
+
+                soundgateContainer.classList.add(
+                    "is-layout-updating"
+                );
+
+                if (platformMoving) {
+
+                    finishPlatformMotion();
+
+                }
+
+                updatePlatformGeometry(true);
+
+                updatePlatformToggleState();
+
+                /*
+                 * Beim Drehen des Geräts wird nur die
+                 * Geometrie angepasst. Kein Neuladen
+                 * von YouTube, Amazon oder Spotify.
+                 */
+
+                void soundgateContainer.offsetHeight;
+
+                if (platformLayoutReleaseFrame !== null) {
+
+                    cancelAnimationFrame(
+                        platformLayoutReleaseFrame
+                    );
+
+                }
+
+                platformLayoutReleaseFrame =
+                    requestAnimationFrame(function () {
+
+                        platformLayoutReleaseFrame = null;
+
+                        soundgateContainer.classList.remove(
+                            "is-layout-updating"
+                        );
+
+                        visibilityCache = null;
+
+                    });
+
+            }
+        );
+
+    }
+
+    /* =================================================
+       EIN- UND AUSFAHRGRIFF INITIALISIEREN
+       ================================================= */
+
+    function initializePlatformMotion() {
+
+        if (
+            platformMotionReady ||
+            !soundgateContainer ||
+            !platformNavigation ||
+            !platformToggle ||
+            !featuredRelease ||
+            !platformVideoContainer
+        ) return;
+
+        platformCollapsed = false;
+        platformMoving = false;
+
+        soundgateContainer.dataset.platformState =
+            "expanded";
+
+        soundgateContainer.classList.add(
+            "is-layout-updating"
+        );
+
+        /*
+         * Der Griff bleibt Bestandteil der Player-Einheit.
+         * Im Hochformat befindet er sich unter der Toolbar,
+         * im Querformat seitlich am Videofenster.
+         */
+
+        featuredRelease.appendChild(platformToggle);
+
+        platformToggle.hidden = false;
+
+        platformMotionReady = true;
+
+        soundgateContainer.classList.add(
+            "platform-motion-ready"
+        );
+
+        updatePlatformGeometry(true);
+
+        updatePlatformToggleState();
+
+        setPlatformNavigationAvailable(true);
+
+        platformToggle.addEventListener(
+            "click",
+            togglePlatformNavigation
+        );
+
+        if (typeof ResizeObserver === "function") {
+
+            platformResizeObserver = new ResizeObserver(
+                function () {
+
+                    updatePlatformGeometry();
+
+                }
+            );
+
+            platformResizeObserver.observe(
+                featuredRelease
+            );
+
+            platformResizeObserver.observe(
+                platformNavigation
+            );
+
+            elevatorParts.forEach(function (part) {
+
+                if (part !== featuredRelease) {
+
+                    platformResizeObserver.observe(part);
+
+                }
+
+            });
+
+        }
+
+        if (landscapeFormat.addEventListener) {
+
+            landscapeFormat.addEventListener(
+                "change",
+                refreshPlatformLayout
+            );
+
+        } else if (landscapeFormat.addListener) {
+
+            landscapeFormat.addListener(
+                refreshPlatformLayout
+            );
+
+        }
+
+        if (document.fonts && document.fonts.ready) {
+
+            document.fonts.ready.then(function () {
+
+                refreshPlatformLayout();
+
+            });
+
+        }
+
+        refreshPlatformLayout();
+
+    }
+
+    /* =================================================
        R.M.B. – VISUELLE EFFEKTE
        ================================================= */
 
@@ -2349,6 +2867,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     updateSceneLayout();
 
+    initializePlatformMotion();
+
     /* =================================================
        ANIMATIONEN INITIALISIEREN
        ================================================= */
@@ -2431,6 +2951,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
         updateSceneLayout();
 
+        refreshPlatformLayout();
+
         clearTimeout(resizeTimer);
 
         visibilityCache = null;
@@ -2440,6 +2962,8 @@ document.addEventListener("DOMContentLoaded", function () {
             if (waterReady) {
                 resizeWater();
             }
+
+            updatePlatformGeometry();
 
             if (
                 !reducedMotion.matches &&
@@ -2477,6 +3001,10 @@ document.addEventListener("DOMContentLoaded", function () {
                 initializeVisualEffects();
                 startCityAnimations(true);
 
+                if (platformMoving) {
+                    refreshPlatformLayout();
+                }
+
             }
 
         }
@@ -2493,6 +3021,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
         visibilityCache = null;
 
+        refreshPlatformLayout();
+
         initializeVisualEffects();
 
         if (cityReady) {
@@ -2506,6 +3036,12 @@ document.addEventListener("DOMContentLoaded", function () {
        ================================================= */
 
     function handleReducedMotion() {
+
+        if (platformMoving) {
+
+            refreshPlatformLayout();
+
+        }
 
         if (reducedMotion.matches) {
 
