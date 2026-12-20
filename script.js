@@ -34,17 +34,29 @@ document.addEventListener("DOMContentLoaded", function () {
        ================================================= */
 
     const platformLinks = {
+
         "facebook": "https://www.facebook.com/profile.php?id=61573345348508",
+
         "tiktok": "https://www.tiktok.com/@r.m.b2240",
+
         "instagram": "https://instagram.com/ronny.m.b",
+
         "youtube-social": "https://youtube.com/@r1xlmb",
+
         "youtube": "https://youtube.com/channel/UCnSoQAhL4tsvkq_j8N7UATw",
+
         "spotify": "https://open.spotify.com/artist/6dj271I9iX2SNRuQ5QL2iV",
+
         "amazon-music": "https://music.amazon.de/artists/B0GTWVM9XX/r-m-b?marketplaceId=A1PA6795UKMFR9&musicTerritory=DE",
+
         "soundcloud": "https://soundcloud.com/ronny-bausys",
+
         "kibeats": "https://kibeats.com/artist/371/rmb",
+
         "apple-music": "https://music.apple.com/de/artist/r-m-b/1886133179",
+
         "itunes": "https://itunes.apple.com/de/artist/r-m-b/id1886133179"
+
     };
 
     document.querySelectorAll("[data-platform]").forEach(function (button) {
@@ -56,6 +68,7 @@ document.addEventListener("DOMContentLoaded", function () {
         button.href = url;
         button.target = "_blank";
         button.rel = "noopener noreferrer";
+
         button.removeAttribute("aria-disabled");
         button.removeAttribute("role");
 
@@ -139,7 +152,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
             } catch (error) {
 
-                console.warn("SoundGate: Tastenzustand", error);
+                console.warn(
+                    "SoundGate: Tastenzustand",
+                    error
+                );
 
             }
 
@@ -151,7 +167,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
         deactivateAllButtons();
 
-        const savedButton = history.state?.soundgateActiveButton;
+        const savedButton =
+            history.state?.soundgateActiveButton;
 
         if (!savedButton) return;
 
@@ -176,9 +193,14 @@ document.addEventListener("DOMContentLoaded", function () {
                 event.altKey
             ) return;
 
-            if (button.getAttribute("aria-disabled") === "true") {
+            if (
+                button.getAttribute("aria-disabled") === "true"
+            ) {
+
                 event.preventDefault();
+
                 return;
+
             }
 
             const destination = button.href;
@@ -235,8 +257,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function initializePlaylistPlayer() {
 
-        const releaseSection = document.getElementById("featured-release");
-        const youtubeFrame = document.getElementById("featured-video");
+        const releaseSection =
+            document.getElementById("featured-release");
+
+        const youtubeFrame =
+            document.getElementById("featured-video");
 
         if (!releaseSection || !youtubeFrame) return;
 
@@ -265,7 +290,12 @@ document.addEventListener("DOMContentLoaded", function () {
             location.protocol === "https:" ||
             location.protocol === "http:"
         ) {
-            youtubeParameters.set("origin", location.origin);
+
+            youtubeParameters.set(
+                "origin",
+                location.origin
+            );
+
         }
 
         const youtubeEmbedURL =
@@ -335,7 +365,11 @@ document.addEventListener("DOMContentLoaded", function () {
         const toolbar = document.createElement("div");
 
         toolbar.className = "player-toolbar";
-        toolbar.setAttribute("aria-label", "Playlist-Steuerung");
+
+        toolbar.setAttribute(
+            "aria-label",
+            "Playlist-Steuerung"
+        );
 
         toolbar.style.display = "grid";
 
@@ -387,7 +421,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
         Object.values(modeButtons).forEach(function (button) {
 
-            button.classList.add("player-mode-button");
+            button.classList.add(
+                "player-mode-button"
+            );
 
             button.style.minWidth = "0";
             button.style.width = "100%";
@@ -423,6 +459,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         youtubeControls.style.gridColumn = "1";
         youtubeControls.style.gridRow = "2";
+
         youtubeControls.style.width = "100%";
         youtubeControls.style.minWidth = "0";
         youtubeControls.style.height = "28px";
@@ -438,6 +475,7 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
         previousButton.classList.add("player-skip");
+
         nextButton.classList.add("player-skip");
 
         [previousButton, nextButton].forEach(function (button) {
@@ -555,13 +593,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         releaseSection.appendChild(toolbar);
 
-        const platformToggle =
-            document.getElementById("platform-toggle");
-
-        if (platformToggle) {
-            releaseSection.appendChild(platformToggle);
-        }
-
         /* =============================================
            SKIP-TASTEN – LICHTIMPULS
            ============================================= */
@@ -616,7 +647,8 @@ document.addEventListener("DOMContentLoaded", function () {
             Object.entries(modeButtons).forEach(
                 function ([mode, button]) {
 
-                    const active = currentMode === mode;
+                    const active =
+                        currentMode === mode;
 
                     button.classList.toggle(
                         "is-active",
@@ -748,15 +780,21 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         youtubeButton.addEventListener("click", function () {
+
             switchPlayer("youtube");
+
         });
 
         amazonButton.addEventListener("click", function () {
+
             switchPlayer("amazon");
+
         });
 
         spotifyButton.addEventListener("click", function () {
+
             switchPlayer("spotify");
+
         });
 
         previousButton.addEventListener("click", function () {
@@ -822,7 +860,9 @@ document.addEventListener("DOMContentLoaded", function () {
                             youtubeReady = true;
 
                             if (currentMode !== "youtube") {
+
                                 youtubePlayer.pauseVideo();
+
                             }
 
                             updatePlayerControls();
@@ -851,11 +891,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
         } else {
 
-            window.onYouTubeIframeAPIReady = connectYouTubeAPI;
+            window.onYouTubeIframeAPIReady =
+                connectYouTubeAPI;
 
-            const apiScript = document.createElement("script");
+            const apiScript =
+                document.createElement("script");
 
-            apiScript.src = "https://www.youtube.com/iframe_api";
+            apiScript.src =
+                "https://www.youtube.com/iframe_api";
+
             apiScript.async = true;
 
             document.head.appendChild(apiScript);
@@ -867,9 +911,13 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     try {
+
         initializePlaylistPlayer();
+
     } catch (error) {
+
         console.warn("SoundGate: Player", error);
+
     }
 
     restoreActiveButton();
@@ -878,13 +926,23 @@ document.addEventListener("DOMContentLoaded", function () {
        R.M.B. – DIAMANT
        ================================================= */
 
-    const diamondStage = document.getElementById("diamond-stage");
-    const diamondRotor = document.getElementById("diamond-rotor");
-    const diamondImage = document.getElementById("rmb-diamond");
-    const diamondCanvas = document.getElementById("diamond-3d");
+    const diamondStage =
+        document.getElementById("diamond-stage");
 
-    const staticDiamond = "images/logo/rmb-diamond.webp";
-    const animatedDiamond = "images/logo/rmb-diamond-animated.webp";
+    const diamondRotor =
+        document.getElementById("diamond-rotor");
+
+    const diamondImage =
+        document.getElementById("rmb-diamond");
+
+    const diamondCanvas =
+        document.getElementById("diamond-3d");
+
+    const staticDiamond =
+        "images/logo/rmb-diamond.webp";
+
+    const animatedDiamond =
+        "images/logo/rmb-diamond-animated.webp";
 
     const glintPoints = [
         [25.1, 35.2],
@@ -936,12 +994,18 @@ document.addEventListener("DOMContentLoaded", function () {
             glintLayer = document.createElement("div");
 
             glintLayer.className = "sg-gem-glints";
-            glintLayer.setAttribute("aria-hidden", "true");
+
+            glintLayer.setAttribute(
+                "aria-hidden",
+                "true"
+            );
+
             glintLayer.hidden = true;
 
             for (let i = 0; i < 2; i++) {
 
-                const glint = document.createElement("span");
+                const glint =
+                    document.createElement("span");
 
                 glint.className = "sg-gem-glint";
 
@@ -962,6 +1026,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 ) {
 
                     diamondReady = true;
+
                     glintLayer.hidden = false;
 
                 }
@@ -984,7 +1049,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
-        diamondImage.setAttribute("fetchpriority", "high");
+        diamondImage.setAttribute(
+            "fetchpriority",
+            "high"
+        );
 
         if (
             !diamondImage.src.endsWith("/rmb-diamond-animated.webp")
@@ -1001,6 +1069,7 @@ document.addEventListener("DOMContentLoaded", function () {
         ) {
 
             diamondReady = true;
+
             glintLayer.hidden = false;
 
         }
@@ -1044,9 +1113,11 @@ document.addEventListener("DOMContentLoaded", function () {
             const shift =
                 Math.sin(phase * Math.PI * 2) * 1.65;
 
-            glint.style.left = (point[0] + shift) + "%";
+            glint.style.left =
+                (point[0] + shift) + "%";
 
-            glint.style.top = (point[1] + shift * 0.25) + "%";
+            glint.style.top =
+                (point[1] + shift * 0.25) + "%";
 
             glint.style.opacity = String(
                 pulse * (i ? 0.68 : 1)
@@ -1065,9 +1136,14 @@ document.addEventListener("DOMContentLoaded", function () {
        MAIN – WASSEROBERFLÄCHE
        ================================================= */
 
-    const riverLayer = document.getElementById("river-layer");
-    const riverImage = document.getElementById("river-image");
-    const riverCanvas = document.getElementById("river-surface");
+    const riverLayer =
+        document.getElementById("river-layer");
+
+    const riverImage =
+        document.getElementById("river-image");
+
+    const riverCanvas =
+        document.getElementById("river-surface");
 
     const waterSettings = {
 
@@ -1107,11 +1183,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (!riverContext) return;
 
-            waterBuffer = document.createElement("canvas");
+            waterBuffer =
+                document.createElement("canvas");
 
-            waterBufferContext = waterBuffer.getContext("2d", {
-                alpha: true
-            });
+            waterBufferContext =
+                waterBuffer.getContext("2d", {
+                    alpha: true
+                });
 
             if (!waterBufferContext) return;
 
@@ -1119,7 +1197,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
             resizeWater();
 
-            riverLayer.classList.add("has-water-animation");
+            riverLayer.classList.add(
+                "has-water-animation"
+            );
 
             waterReady = true;
 
@@ -1128,9 +1208,14 @@ document.addEventListener("DOMContentLoaded", function () {
             waterReady = false;
             riverCanvas.hidden = true;
 
-            riverLayer.classList.remove("has-water-animation");
+            riverLayer.classList.remove(
+                "has-water-animation"
+            );
 
-            console.warn("SoundGate: Wasseranimation", error);
+            console.warn(
+                "SoundGate: Wasseranimation",
+                error
+            );
 
         }
 
@@ -1144,8 +1229,11 @@ document.addEventListener("DOMContentLoaded", function () {
             !riverImage.naturalWidth
         ) return;
 
-        const layerBounds = riverLayer.getBoundingClientRect();
-        const imageBounds = riverImage.getBoundingClientRect();
+        const layerBounds =
+            riverLayer.getBoundingClientRect();
+
+        const imageBounds =
+            riverImage.getBoundingClientRect();
 
         if (
             layerBounds.width <= 0 ||
@@ -1172,7 +1260,9 @@ document.addEventListener("DOMContentLoaded", function () {
         riverCanvas.width = width;
         riverCanvas.height = height;
 
-        waterBuffer.width = width + waterPadding * 2;
+        waterBuffer.width =
+            width + waterPadding * 2;
+
         waterBuffer.height = height;
 
         waterBufferContext.clearRect(
@@ -1245,7 +1335,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
         for (let y = 0; y < height; y += bandHeight) {
 
-            const depth = y / Math.max(1, height);
+            const depth =
+                y / Math.max(1, height);
 
             const amplitude =
                 waterSettings.waveAmplitude *
@@ -1303,9 +1394,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
         for (let i = 0; i < lineCount; i++) {
 
-            const baseDepth = (i + 1) / (lineCount + 1);
+            const baseDepth =
+                (i + 1) / (lineCount + 1);
 
-            const depth = Math.pow(baseDepth, 1.35);
+            const depth =
+                Math.pow(baseDepth, 1.35);
 
             const y =
                 depth * height +
@@ -1330,22 +1423,32 @@ document.addEventListener("DOMContentLoaded", function () {
                 y
             );
 
-            gradient.addColorStop(0, "rgba(75,149,255,0)");
+            gradient.addColorStop(
+                0,
+                "rgba(75,149,255,0)"
+            );
 
             gradient.addColorStop(
                 0.5,
                 `rgba(148,205,255,${brightness})`
             );
 
-            gradient.addColorStop(1, "rgba(75,149,255,0)");
+            gradient.addColorStop(
+                1,
+                "rgba(75,149,255,0)"
+            );
 
             ctx.strokeStyle = gradient;
 
-            ctx.lineWidth = 0.9 + depth * 0.85;
+            ctx.lineWidth =
+                0.9 + depth * 0.85;
 
             ctx.beginPath();
 
-            ctx.moveTo(x - sectionWidth / 2, y);
+            ctx.moveTo(
+                x - sectionWidth / 2,
+                y
+            );
 
             ctx.quadraticCurveTo(
                 x,
@@ -1400,12 +1503,20 @@ document.addEventListener("DOMContentLoaded", function () {
             if (diamondReady) {
 
                 try {
+
                     renderDiamond(elapsed);
+
                 } catch (error) {
+
                     if (glintLayer) {
                         glintLayer.hidden = true;
                     }
-                    console.warn("SoundGate: Funkeln", error);
+
+                    console.warn(
+                        "SoundGate: Funkeln",
+                        error
+                    );
+
                 }
 
             }
@@ -1413,19 +1524,32 @@ document.addEventListener("DOMContentLoaded", function () {
             if (waterReady) {
 
                 try {
+
                     renderWater(elapsed);
+
                 } catch (error) {
+
                     waterReady = false;
+
                     riverCanvas.hidden = true;
-                    riverLayer.classList.remove("has-water-animation");
-                    console.warn("SoundGate: Wasser", error);
+
+                    riverLayer.classList.remove(
+                        "has-water-animation"
+                    );
+
+                    console.warn(
+                        "SoundGate: Wasser",
+                        error
+                    );
+
                 }
 
             }
 
         }
 
-        visualFrame = requestAnimationFrame(animateVisuals);
+        visualFrame =
+            requestAnimationFrame(animateVisuals);
 
     }
 
@@ -1440,7 +1564,8 @@ document.addEventListener("DOMContentLoaded", function () {
         visualStartTime = 0;
         lastVisualFrame = 0;
 
-        visualFrame = requestAnimationFrame(animateVisuals);
+        visualFrame =
+            requestAnimationFrame(animateVisuals);
 
     }
 
@@ -1457,6 +1582,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (visualStartTime) {
 
             elapsedVisualTime +=
+
                 (performance.now() - visualStartTime) / 1000;
 
         }
@@ -1469,8 +1595,11 @@ document.addEventListener("DOMContentLoaded", function () {
        FRANKFURTER SKYLINE – BÜROBELEUCHTUNG
        ================================================= */
 
-    const skylineImage = document.getElementById("skyline-image");
-    const cityCanvas = document.getElementById("city-window-lights");
+    const skylineImage =
+        document.getElementById("skyline-image");
+
+    const cityCanvas =
+        document.getElementById("city-window-lights");
 
     const cityLighting = {
 
@@ -1514,9 +1643,13 @@ document.addEventListener("DOMContentLoaded", function () {
     const floors = [];
 
     const lightColors = {
+
         warm: [255, 229, 179],
+
         neutral: [235, 244, 255],
+
         cool: [185, 225, 255]
+
     };
 
     const floorDefinitions = [
@@ -1604,9 +1737,11 @@ document.addEventListener("DOMContentLoaded", function () {
     function luminance(r, g, b) {
 
         return (
+
             r * 0.2126 +
             g * 0.7152 +
             b * 0.0722
+
         );
 
     }
@@ -1629,7 +1764,9 @@ document.addEventListener("DOMContentLoaded", function () {
             );
 
             if (light > 115) {
+
                 brightPixels++;
+
             }
 
         }
@@ -1637,12 +1774,16 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!visiblePixels) return null;
 
         return {
+
             valid:
+
                 visiblePixels >
                 pixelData.width * pixelData.height * 0.85,
 
             initiallyLit:
+
                 brightPixels / visiblePixels > 0.15
+
         };
 
     }
@@ -1678,9 +1819,11 @@ document.addEventListener("DOMContentLoaded", function () {
                 Math.round(original.data[i + 2] * 0.19);
 
             patch.data[i + 3] = Math.round(
+
                 original.data[i + 3] *
                 strength *
                 cityLighting.darkWindowIntensity
+
             );
 
         }
@@ -1696,13 +1839,15 @@ document.addEventListener("DOMContentLoaded", function () {
             original.height
         );
 
-        const intensity = randomBetween(0.94, 1);
+        const intensity =
+            randomBetween(0.94, 1);
 
         for (let y = 0; y < original.height; y++) {
 
             for (let x = 0; x < original.width; x++) {
 
-                const i = (y * original.width + x) * 4;
+                const i =
+                    (y * original.width + x) * 4;
 
                 const edgeX = Math.min(
                     (x + 0.5) / original.width,
@@ -1738,18 +1883,23 @@ document.addEventListener("DOMContentLoaded", function () {
                     1
                 );
 
-                patch.data[i] = Math.round(color[0] * texture);
+                patch.data[i] =
+                    Math.round(color[0] * texture);
 
-                patch.data[i + 1] = Math.round(color[1] * texture);
+                patch.data[i + 1] =
+                    Math.round(color[1] * texture);
 
-                patch.data[i + 2] = Math.round(color[2] * texture);
+                patch.data[i + 2] =
+                    Math.round(color[2] * texture);
 
                 patch.data[i + 3] = Math.round(
+
                     original.data[i + 3] *
                     feather *
                     glassMask *
                     intensity *
                     cityLighting.brightWindowIntensity
+
                 );
 
             }
@@ -1769,14 +1919,16 @@ document.addEventListener("DOMContentLoaded", function () {
         windows.length = 0;
         floors.length = 0;
 
-        const sourceCanvas = document.createElement("canvas");
+        const sourceCanvas =
+            document.createElement("canvas");
 
         sourceCanvas.width = canvasWidth;
         sourceCanvas.height = canvasHeight;
 
-        const sourceContext = sourceCanvas.getContext("2d", {
-            willReadFrequently: true
-        });
+        const sourceContext =
+            sourceCanvas.getContext("2d", {
+                willReadFrequently: true
+            });
 
         if (!sourceContext) return;
 
@@ -1808,7 +1960,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
             for (let n = 0; n < count; n++) {
 
-                const position = n / Math.max(1, count - 1);
+                const position =
+                    n / Math.max(1, count - 1);
 
                 const centerX =
                     startX + (endX - startX) * position;
@@ -1818,7 +1971,8 @@ document.addEventListener("DOMContentLoaded", function () {
                     startY +
                     (endY - startY) * position;
 
-                const width = Math.max(2, spacing * 0.78);
+                const width =
+                    Math.max(2, spacing * 0.78);
 
                 const pixelWidth = Math.max(
                     2,
@@ -1838,16 +1992,21 @@ document.addEventListener("DOMContentLoaded", function () {
                     (centerY - height / 2) * scaleY
                 );
 
-                const original = sourceContext.getImageData(
-                    pixelX,
-                    pixelY,
-                    pixelWidth,
-                    pixelHeight
-                );
+                const original =
+                    sourceContext.getImageData(
+                        pixelX,
+                        pixelY,
+                        pixelWidth,
+                        pixelHeight
+                    );
 
-                const analysis = analyzeWindow(original);
+                const analysis =
+                    analyzeWindow(original);
 
-                if (!analysis || !analysis.valid) continue;
+                if (
+                    !analysis ||
+                    !analysis.valid
+                ) continue;
 
                 const item = {
 
@@ -1862,22 +2021,27 @@ document.addEventListener("DOMContentLoaded", function () {
 
                     changedAt: 0,
 
-                    darkPatch: createDarkPatch(original),
+                    darkPatch:
+                        createDarkPatch(original),
 
-                    brightPatch: createBrightPatch(
-                        original,
-                        lightColors[colorName]
-                    )
+                    brightPatch:
+                        createBrightPatch(
+                            original,
+                            lightColors[colorName]
+                        )
 
                 };
 
                 windows.push(item);
+
                 floor.push(item);
 
             }
 
             if (floor.length >= 4) {
+
                 floors.push(floor);
+
             }
 
         });
@@ -1893,58 +2057,106 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function updateVisibilityCache() {
 
-        const bounds = cityCanvas.getBoundingClientRect();
+        if (!cityCanvas) return;
+
+        const bounds =
+            cityCanvas.getBoundingClientRect();
+
+        const main =
+            document.getElementById("soundgate");
 
         const landscape = window.matchMedia(
             "(orientation: landscape) and (min-width: 768px)"
         ).matches;
 
         const coveringElements = document.querySelectorAll(
+
             ".navigation-button, " +
             ".video-container, " +
             ".social-button, " +
             "#logo-container, " +
             "#soundgate-brand, " +
             ".player-toolbar, " +
+            "#player-toggle, " +
             "#platform-toggle, " +
+            "#presentation-toggle, " +
             ".soundgate-footer"
+
         );
 
         const coveringRects = Array.from(
             coveringElements
         ).filter(function (element) {
 
-            if (element.hidden) return false;
+            if (
+                element.hidden ||
+                element.closest("[hidden]")
+            ) return false;
 
-            const style = window.getComputedStyle(element);
+            const style =
+                window.getComputedStyle(element);
 
             if (
                 style.visibility === "hidden" ||
-                style.display === "none"
+                style.display === "none" ||
+                Number(style.opacity) === 0
             ) return false;
 
-            const navigation =
-                element.closest("#platform-navigation");
+            if (main) {
 
-            if (
-                navigation &&
-                window.getComputedStyle(navigation).visibility === "hidden"
-            ) return false;
+                const playerPart =
+                    element.closest("[data-player-part]");
+
+                if (
+                    playerPart &&
+                    main.dataset.playerState === "collapsed" &&
+                    !main.classList.contains("is-player-moving")
+                ) return false;
+
+                const navigation =
+                    element.closest("#platform-navigation");
+
+                if (
+                    navigation &&
+                    main.dataset.platformState === "collapsed" &&
+                    !main.classList.contains("is-platform-moving")
+                ) return false;
+
+                if (
+                    element.classList.contains("soundgate-footer") &&
+                    main.dataset.presentationState === "active"
+                ) return false;
+
+                if (
+                    element.closest("#primary-grips") &&
+                    main.dataset.presentationState === "active" &&
+                    !main.classList.contains("is-presentation-moving")
+                ) return false;
+
+            }
 
             return true;
 
         }).map(
+
             element => element.getBoundingClientRect()
+
         ).filter(
+
             rect => rect.width > 0 && rect.height > 0
+
         );
 
         visibilityCache = {
+
             bounds,
             landscape,
             coveringRects,
+
             viewportWidth: window.innerWidth,
+
             viewportHeight: window.innerHeight
+
         };
 
     }
@@ -1952,8 +2164,12 @@ document.addEventListener("DOMContentLoaded", function () {
     function isWindowVisible(item) {
 
         if (!visibilityCache) {
+
             updateVisibilityCache();
+
         }
+
+        if (!visibilityCache) return false;
 
         const {
             bounds,
@@ -2018,7 +2234,9 @@ document.addEventListener("DOMContentLoaded", function () {
             if (item.lit === item.initiallyLit) return;
 
             const patch = item.lit
+
                 ? item.brightPatch
+
                 : item.darkPatch;
 
             cityContext.putImageData(
@@ -2040,6 +2258,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!items.length) return null;
 
         const distributed = items.filter(
+
             item => selected.every(function (other) {
 
                 const distance = Math.hypot(
@@ -2050,6 +2269,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 return distance > 32;
 
             })
+
         );
 
         return randomItem(
@@ -2066,25 +2286,33 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const now = Date.now();
 
-        const visibleWindows = windows.filter(
-            isWindowVisible
-        );
+        const visibleWindows =
+            windows.filter(isWindowVisible);
 
         const available = visibleWindows.filter(
+
             item =>
+
                 now - item.changedAt >
+
                 cityLighting.singleWindowHoldTime
+
         );
 
         if (!available.length) return;
 
         const modified = visibleWindows.filter(
+
             item => item.lit !== item.initiallyLit
+
         );
 
         const restoreMode =
+
             modified.length >
+
             visibleWindows.length *
+
             cityLighting.maximumChangedRatio;
 
         const requestedChanges = Math.floor(
@@ -2104,7 +2332,9 @@ document.addEventListener("DOMContentLoaded", function () {
         for (let n = 0; n < numberOfChanges; n++) {
 
             let candidates = available.filter(
+
                 item => !selected.includes(item)
+
             );
 
             if (!candidates.length) break;
@@ -2112,21 +2342,29 @@ document.addEventListener("DOMContentLoaded", function () {
             const desiredState = n % 2 === 0;
 
             const oppositeState = candidates.filter(
+
                 item => item.lit !== desiredState
+
             );
 
             if (oppositeState.length) {
+
                 candidates = oppositeState;
+
             }
 
             if (restoreMode) {
 
                 const restoreCandidates = candidates.filter(
+
                     item => item.lit !== item.initiallyLit
+
                 );
 
                 if (restoreCandidates.length) {
+
                     candidates = restoreCandidates;
+
                 }
 
             }
@@ -2146,7 +2384,9 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         if (selected.length) {
+
             renderCityLights();
+
         }
 
     }
@@ -2161,16 +2401,26 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const candidates = floors.filter(floor => {
 
-            const visible = floor.filter(isWindowVisible);
+            const visible =
+                floor.filter(isWindowVisible);
 
             const sufficientlyVisible =
+
                 visible.length >=
-                Math.max(3, Math.ceil(floor.length * 0.5));
+
+                Math.max(
+                    3,
+                    Math.ceil(floor.length * 0.5)
+                );
 
             const ready = floor.every(
+
                 item =>
+
                     now - item.changedAt >
+
                     cityLighting.floorHoldTime
+
             );
 
             return sufficientlyVisible && ready;
@@ -2179,7 +2429,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (!candidates.length) return;
 
-        const floor = randomItem(candidates);
+        const floor =
+            randomItem(candidates);
 
         const currentlyLit = floor.filter(
             item => item.lit
@@ -2198,7 +2449,9 @@ document.addEventListener("DOMContentLoaded", function () {
         floor.forEach(function (item) {
 
             item.lit = restoreOriginal
+
                 ? item.initiallyLit
+
                 : newState;
 
             item.changedAt = now;
@@ -2219,7 +2472,9 @@ document.addEventListener("DOMContentLoaded", function () {
         ) return;
 
         const delay = firstRun
+
             ? randomBetween(800, 1400)
+
             : randomBetween(
                 cityLighting.singleWindowDelayMin,
                 cityLighting.singleWindowDelayMax
@@ -2245,7 +2500,9 @@ document.addEventListener("DOMContentLoaded", function () {
         ) return;
 
         const delay = firstRun
+
             ? randomBetween(5000, 8000)
+
             : randomBetween(
                 cityLighting.floorDelayMin,
                 cityLighting.floorDelayMax
@@ -2373,25 +2630,52 @@ document.addEventListener("DOMContentLoaded", function () {
         ).matches;
 
         if (wide) {
-            root.style.setProperty("--shoreline", "88%");
+
+            root.style.setProperty(
+                "--shoreline",
+                "88%"
+            );
+
         } else {
-            root.style.removeProperty("--shoreline");
+
+            root.style.removeProperty(
+                "--shoreline"
+            );
+
         }
 
     }
 
     /* =================================================
-       R.M.B. – EIN- UND AUSFAHRMECHANISMUS
+       SOUNDGATE – DREISTUFIGE BEDIENMECHANIK
        ================================================= */
 
     const soundgateContainer =
         document.getElementById("soundgate");
 
-    const platformNavigation =
-        document.getElementById("platform-navigation");
+    const soundgateHeader =
+        document.getElementById("soundgate-header");
+
+    const logoContainer =
+        document.getElementById("logo-container");
+
+    const soundgateGrips =
+        document.getElementById("soundgate-grips");
+
+    const primaryGrips =
+        document.getElementById("primary-grips");
+
+    const playerToggle =
+        document.getElementById("player-toggle");
 
     const platformToggle =
         document.getElementById("platform-toggle");
+
+    const presentationToggle =
+        document.getElementById("presentation-toggle");
+
+    const platformNavigation =
+        document.getElementById("platform-navigation");
 
     const featuredRelease =
         document.getElementById("featured-release");
@@ -2401,29 +2685,143 @@ document.addEventListener("DOMContentLoaded", function () {
             ? featuredRelease.querySelector(".video-container")
             : null;
 
-    const elevatorParts = Array.from(
-        document.querySelectorAll("[data-elevator-part]")
+    const socialMedia =
+        document.getElementById("social-media");
+
+    const soundgateFooter =
+        document.getElementById("soundgate-footer");
+
+    const playerParts = Array.from(
+        document.querySelectorAll("[data-player-part]")
     );
 
     const landscapeFormat = window.matchMedia(
         "(orientation: landscape) and (min-width: 768px)"
     );
 
+    /* =================================================
+       ANIMATIONSZEITEN
+       ================================================= */
+
     const platformMotionDuration = 2000;
 
-    let platformCollapsed = false;
+    const presentationMotionDuration = 2800;
+
+    const formationDuration = 1500;
+
+    const dissolveDuration = 1200;
+
+    /* =================================================
+       AUSGANGSZUSTAND – PRÄSENTATIONSANSICHT
+       ================================================= */
+
+    let startScreenActive = true;
+
+    let playerCollapsed = true;
+    let platformCollapsed = true;
+
+    let presentationActive = true;
+
+    let playerMoving = false;
     let platformMoving = false;
+
+    let presentationMoving = false;
+
     let platformMotionReady = false;
 
+    let playerMotionTimer = null;
     let platformMotionTimer = null;
+
+    let presentationMotionTimer = null;
+
     let platformLayoutFrame = null;
+
     let platformLayoutReleaseFrame = null;
+
     let platformResizeObserver = null;
+
+    let presentationLabel = null;
+
+    let presentationGripState = "hidden";
+
+    let particleCanvas = null;
+    let particleContext = null;
+
+    let particleFrame = null;
+    let particleTimer = null;
+
+    let particleSequence = 0;
 
     let lastPlatformGeometry = "";
 
     /* =================================================
-       POSITION UND FAHRSTRECKE BERECHNEN
+       HILFSFUNKTIONEN
+       ================================================= */
+
+    function setRegionAvailable(element, available) {
+
+        if (!element) return;
+
+        if (available) {
+
+            element.removeAttribute("inert");
+
+            element.removeAttribute("aria-hidden");
+
+        } else {
+
+            element.setAttribute("inert", "");
+
+            element.setAttribute(
+                "aria-hidden",
+                "true"
+            );
+
+        }
+
+    }
+
+    function focusWithoutScroll(element) {
+
+        if (!element) return;
+
+        try {
+
+            element.focus({
+                preventScroll: true
+            });
+
+        } catch (error) {
+
+            element.focus();
+
+        }
+
+    }
+
+    function clearPendingNavigation() {
+
+        clearTimeout(navigationTimer);
+
+        navigationPending = false;
+        navigationTimer = null;
+
+    }
+
+    function invalidateVisibilityCache() {
+
+        visibilityCache = null;
+
+        if (cityReady && cityCanvas) {
+
+            updateVisibilityCache();
+
+        }
+
+    }
+
+    /* =================================================
+       GEOMETRIE DER BEDIENMECHANIK
        ================================================= */
 
     function updatePlatformGeometry(force = false) {
@@ -2431,63 +2829,204 @@ document.addEventListener("DOMContentLoaded", function () {
         if (
             !platformMotionReady ||
             !soundgateContainer ||
-            !platformNavigation ||
-            !platformToggle ||
+            !soundgateHeader ||
+            !soundgateGrips ||
             !featuredRelease ||
-            !platformVideoContainer
+            !platformVideoContainer ||
+            !platformNavigation ||
+            !logoContainer
         ) return;
 
-        const wide = landscapeFormat.matches;
+        const wide =
+            landscapeFormat.matches;
 
         /*
-         * Die Offset-Werte berücksichtigen die tatsächliche
-         * Layoutposition ohne laufende CSS-Transformation.
-         * Der Videoplayer selbst wird nicht skaliert.
+         * Die Offset-Abmessungen werden ohne laufende
+         * Transformationen ermittelt.
          */
+
+        const mainRect =
+            soundgateContainer.getBoundingClientRect();
+
+        const viewportWidth =
+            window.innerWidth;
+
+        const background =
+            document.getElementById("soundgate-background");
+
+        const viewportHeight =
+            Math.min(
+
+                window.innerHeight,
+
+                background && background.offsetHeight
+
+                    ? background.offsetHeight
+
+                    : window.innerHeight
+
+            );
 
         const videoHeight =
             platformVideoContainer.offsetHeight;
 
-        const gripCenter =
+        const videoWidth =
+            featuredRelease.offsetWidth;
+
+        const videoRight =
+
+            featuredRelease.offsetLeft +
+
+            featuredRelease.offsetWidth;
+
+        const videoCenter =
+
+            featuredRelease.offsetTop +
+
             platformVideoContainer.offsetTop +
+
             videoHeight / 2;
 
         const navigationLeft =
             platformNavigation.offsetLeft;
-
-        const videoRight =
-            featuredRelease.offsetLeft +
-            featuredRelease.offsetWidth;
 
         const clipOffset = Math.max(
             0,
             navigationLeft - videoRight
         );
 
-        const navigationBottom =
-            platformNavigation.offsetTop +
-            platformNavigation.offsetHeight;
+        const playerTravelX =
+            videoWidth + 28;
 
-        const elevatorBottom =
+        const playerTop =
+            socialMedia
+                ? socialMedia.offsetTop
+                : featuredRelease.offsetTop;
+
+        const playerBottom =
+
             featuredRelease.offsetTop +
+
             featuredRelease.offsetHeight;
 
-        const elevatorDistance = Math.max(
-            0,
-            navigationBottom - elevatorBottom
+        const playerTravelY =
+
+            Math.max(
+
+                1,
+
+                playerBottom - playerTop + 28
+
+            );
+
+        const platformPortraitTravel =
+
+            platformNavigation.offsetHeight + 28;
+
+        /*
+         * Proportionale Vergrößerung der gesamten
+         * R.M.B.-Einheit einschließlich Diamant,
+         * SoundGate und Slogan.
+         */
+
+        const originalHeaderWidth =
+            soundgateHeader.offsetWidth;
+
+        const originalHeaderHeight =
+            soundgateHeader.offsetHeight;
+
+        const originalLogoWidth = Math.max(
+            1,
+            logoContainer.offsetWidth
         );
 
+        if (
+            originalHeaderWidth <= 0 ||
+            originalHeaderHeight <= 0
+        ) return;
+
+        const originalCenterX =
+
+            mainRect.left +
+
+            soundgateHeader.offsetLeft +
+
+            originalHeaderWidth / 2;
+
+        const originalCenterY =
+
+            mainRect.top +
+
+            soundgateHeader.offsetTop +
+
+            originalHeaderHeight / 2;
+
+        const targetCenterX =
+            viewportWidth / 2;
+
+        const targetCenterY =
+            viewportHeight * 0.46;
+
+        const targetLogoWidth =
+
+            viewportWidth *
+
+            (wide ? 0.65 : 0.82);
+
+        const targetHeaderHeight =
+
+            viewportHeight *
+
+            (wide ? 0.48 : 0.43);
+
+        const presentationScale = Math.max(
+
+            0.5,
+
+            Math.min(
+
+                3,
+
+                targetLogoWidth / originalLogoWidth,
+
+                targetHeaderHeight / originalHeaderHeight
+
+            )
+
+        );
+
+        const presentationX =
+            targetCenterX - originalCenterX;
+
+        const presentationY =
+            targetCenterY - originalCenterY;
+
         const geometry = [
+
             wide,
+            viewportWidth,
+            viewportHeight,
+            videoWidth,
             videoHeight,
-            gripCenter,
+            videoCenter,
+            videoRight,
             clipOffset,
-            elevatorDistance
+            playerTravelX,
+            playerTravelY,
+            platformPortraitTravel,
+            originalHeaderWidth,
+            originalHeaderHeight,
+            originalLogoWidth,
+            presentationX,
+            presentationY,
+            presentationScale
+
         ].join("|");
 
-        if (!force && geometry === lastPlatformGeometry) {
-            return;
-        }
+        if (
+            !force &&
+            geometry === lastPlatformGeometry
+        ) return;
 
         lastPlatformGeometry = geometry;
 
@@ -2497,18 +3036,109 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
         soundgateContainer.style.setProperty(
-            "--platform-grip-center",
-            gripCenter + "px"
-        );
-
-        soundgateContainer.style.setProperty(
             "--platform-clip-offset",
             clipOffset + "px"
         );
 
         soundgateContainer.style.setProperty(
-            "--platform-elevator-distance",
-            wide ? "0px" : elevatorDistance + "px"
+            "--player-travel-x",
+            playerTravelX + "px"
+        );
+
+        soundgateContainer.style.setProperty(
+            "--player-travel-y",
+            playerTravelY + "px"
+        );
+
+        soundgateContainer.style.setProperty(
+            "--platform-portrait-travel",
+            platformPortraitTravel + "px"
+        );
+
+        soundgateContainer.style.setProperty(
+            "--grip-x",
+            videoRight + 4 + "px"
+        );
+
+        soundgateContainer.style.setProperty(
+            "--grip-y",
+            videoCenter + "px"
+        );
+
+        soundgateContainer.style.setProperty(
+            "--presentation-x",
+            presentationX + "px"
+        );
+
+        soundgateContainer.style.setProperty(
+            "--presentation-y",
+            presentationY + "px"
+        );
+
+        soundgateContainer.style.setProperty(
+            "--presentation-scale",
+            String(presentationScale)
+        );
+
+        /*
+         * START bleibt klein und wird unmittelbar
+         * unterhalb der vergrößerten Logo-Einheit
+         * positioniert.
+         */
+
+        const gripBounds =
+            soundgateGrips.getBoundingClientRect();
+
+        const originalGripX =
+
+            gripBounds.left +
+
+            gripBounds.width / 2;
+
+        const originalGripY =
+
+            gripBounds.top +
+
+            (
+                wide
+                    ? gripBounds.height + 4
+                    : 25
+            ) +
+
+            9;
+
+        const scaledHeaderHeight =
+
+            originalHeaderHeight *
+
+            presentationScale;
+
+        const startTargetY = Math.min(
+
+            viewportHeight - 20,
+
+            targetCenterY +
+
+            scaledHeaderHeight / 2 +
+
+            24
+
+        );
+
+        soundgateContainer.style.setProperty(
+
+            "--start-grip-offset-x",
+
+            (targetCenterX - originalGripX) + "px"
+
+        );
+
+        soundgateContainer.style.setProperty(
+
+            "--start-grip-offset-y",
+
+            (startTargetY - originalGripY) + "px"
+
         );
 
         visibilityCache = null;
@@ -2516,62 +3146,1096 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     /* =================================================
-       BEDIENZUSTAND DES GRIFFS
+       START-BUTTON – BESCHRIFTUNG
        ================================================= */
 
-    function updatePlatformToggleState() {
+    function initializeStartLabel() {
 
-        if (!platformToggle || !soundgateContainer) return;
+        if (!presentationToggle) return;
 
-        soundgateContainer.dataset.platformState =
-            platformCollapsed
-                ? "collapsed"
-                : "expanded";
+        if (presentationLabel) return;
 
-        platformToggle.setAttribute(
-            "aria-expanded",
-            String(!platformCollapsed)
+        presentationLabel =
+            document.createElement("span");
+
+        presentationLabel.className =
+            "presentation-start-label";
+
+        presentationLabel.textContent = "START";
+
+        presentationLabel.setAttribute(
+            "aria-hidden",
+            "true"
         );
 
-        const label = platformCollapsed
-            ? "Musikplattformen ausfahren"
-            : "Musikplattformen einfahren";
-
-        platformToggle.setAttribute(
-            "aria-label",
-            label
+        presentationToggle.appendChild(
+            presentationLabel
         );
-
-        platformToggle.title = label;
 
     }
 
     /* =================================================
-       NAVIGATION WÄHREND DER FAHRT SPERREN
+       GRIFFZUSTÄNDE UND RICHTUNGSPFEILE
        ================================================= */
 
-    function setPlatformNavigationAvailable(available) {
+    function updateGripStates() {
 
-        if (!platformNavigation) return;
+        if (!soundgateContainer) return;
 
-        if (available) {
+        soundgateContainer.dataset.startState =
 
-            platformNavigation.removeAttribute("inert");
+            startScreenActive
 
-            platformNavigation.removeAttribute(
-                "aria-hidden"
+                ? "intro"
+
+                : "started";
+
+        soundgateContainer.dataset.playerState =
+
+            playerCollapsed
+
+                ? "collapsed"
+
+                : "expanded";
+
+        soundgateContainer.dataset.platformState =
+
+            platformCollapsed
+
+                ? "collapsed"
+
+                : "expanded";
+
+        soundgateContainer.dataset.presentationState =
+
+            presentationActive
+
+                ? "active"
+
+                : "inactive";
+
+        if (playerToggle) {
+
+            const label = playerCollapsed
+
+                ? "Musikplayer und Social Media ausfahren"
+
+                : "Musikplayer und Social Media einfahren";
+
+            playerToggle.setAttribute(
+                "aria-expanded",
+                String(!playerCollapsed)
             );
+
+            playerToggle.setAttribute(
+                "aria-label",
+                label
+            );
+
+            playerToggle.title = label;
+
+        }
+
+        if (platformToggle) {
+
+            const label = platformCollapsed
+
+                ? "Musikplattformen ausfahren"
+
+                : "Musikplattformen einfahren";
+
+            platformToggle.setAttribute(
+                "aria-expanded",
+                String(!platformCollapsed)
+            );
+
+            platformToggle.setAttribute(
+                "aria-label",
+                label
+            );
+
+            platformToggle.title = label;
+
+        }
+
+        if (presentationToggle) {
+
+            const label = startScreenActive
+
+                ? "SoundGate starten"
+
+                : presentationActive
+
+                    ? "Präsentationsmodus verlassen"
+
+                    : "Präsentationsmodus aktivieren";
+
+            presentationToggle.setAttribute(
+                "aria-label",
+                label
+            );
+
+            presentationToggle.setAttribute(
+                "aria-pressed",
+                String(
+                    presentationActive &&
+                    !startScreenActive
+                )
+            );
+
+            presentationToggle.title = label;
+
+        }
+
+    }
+
+    /* =================================================
+       HAUPTGRIFFE – ABWECHSELNDE LICHTIMPULSE
+       ================================================= */
+
+    function restartGripPulses() {
+
+        if (
+            reducedMotion.matches ||
+            !playerToggle ||
+            !platformToggle
+        ) return;
+
+        const underlights = [
+
+            platformToggle.querySelector(
+                ".platform-toggle-underlight"
+            ),
+
+            playerToggle.querySelector(
+                ".platform-toggle-underlight"
+            )
+
+        ].filter(Boolean);
+
+        underlights.forEach(function (element) {
+
+            element.style.animation = "none";
+
+        });
+
+        void primaryGrips.offsetHeight;
+
+        underlights.forEach(function (element) {
+
+            element.style.removeProperty(
+                "animation"
+            );
+
+        });
+
+    }
+
+    /* =================================================
+       INTERAKTIONEN WÄHREND DER FAHRT SPERREN
+       ================================================= */
+
+    function updateMechanismAvailability() {
+
+        const primaryAvailable =
+
+            !startScreenActive &&
+
+            !presentationActive &&
+
+            !presentationMoving;
+
+        setRegionAvailable(
+            primaryGrips,
+            primaryAvailable
+        );
+
+        playerParts.forEach(function (part) {
+
+            setRegionAvailable(
+
+                part,
+
+                !playerCollapsed &&
+
+                !playerMoving &&
+
+                !presentationActive
+
+            );
+
+        });
+
+        setRegionAvailable(
+
+            platformNavigation,
+
+            !platformCollapsed &&
+
+            !platformMoving &&
+
+            !presentationActive
+
+        );
+
+        if (soundgateFooter) {
+
+            if (presentationActive) {
+
+                soundgateFooter.setAttribute(
+                    "aria-hidden",
+                    "true"
+                );
+
+            } else {
+
+                soundgateFooter.removeAttribute(
+                    "aria-hidden"
+                );
+
+            }
+
+        }
+
+        if (playerToggle) {
+
+            if (playerMoving) {
+
+                playerToggle.setAttribute(
+                    "aria-busy",
+                    "true"
+                );
+
+            } else {
+
+                playerToggle.removeAttribute(
+                    "aria-busy"
+                );
+
+            }
+
+        }
+
+        if (platformToggle) {
+
+            if (platformMoving) {
+
+                platformToggle.setAttribute(
+                    "aria-busy",
+                    "true"
+                );
+
+            } else {
+
+                platformToggle.removeAttribute(
+                    "aria-busy"
+                );
+
+            }
+
+        }
+
+        if (presentationToggle) {
+
+            const available =
+
+                !presentationMoving &&
+
+                !playerMoving &&
+
+                !platformMoving &&
+
+                presentationGripState === "formed";
+
+            presentationToggle.disabled =
+                !available;
+
+            if (available) {
+
+                presentationToggle.removeAttribute(
+                    "aria-busy"
+                );
+
+            } else {
+
+                presentationToggle.setAttribute(
+                    "aria-busy",
+                    "true"
+                );
+
+            }
+
+        }
+
+    }
+
+    /* =================================================
+       PRÄSENTATIONSGRIFF – PARTIKELFLÄCHE
+       ================================================= */
+
+    function initializeParticleCanvas() {
+
+        if (!presentationToggle) return false;
+
+        if (
+            particleCanvas &&
+            particleContext
+        ) return true;
+
+        particleCanvas =
+            document.createElement("canvas");
+
+        particleCanvas.className =
+            "presentation-particles";
+
+        particleCanvas.setAttribute(
+            "aria-hidden",
+            "true"
+        );
+
+        const ratio =
+            Math.min(
+                window.devicePixelRatio || 1,
+                2
+            );
+
+        particleCanvas.width =
+            Math.round(180 * ratio);
+
+        particleCanvas.height =
+            Math.round(100 * ratio);
+
+        particleContext =
+            particleCanvas.getContext("2d", {
+                alpha: true
+            });
+
+        if (!particleContext) {
+
+            particleCanvas = null;
+
+            return false;
+
+        }
+
+        particleContext.setTransform(
+            ratio,
+            0,
+            0,
+            ratio,
+            0,
+            0
+        );
+
+        particleCanvas.hidden = true;
+
+        presentationToggle.appendChild(
+            particleCanvas
+        );
+
+        return true;
+
+    }
+
+    function stopGripParticles() {
+
+        particleSequence++;
+
+        if (particleFrame !== null) {
+
+            cancelAnimationFrame(
+                particleFrame
+            );
+
+            particleFrame = null;
+
+        }
+
+        clearTimeout(particleTimer);
+
+        particleTimer = null;
+
+        if (particleContext) {
+
+            particleContext.clearRect(
+                0,
+                0,
+                180,
+                100
+            );
+
+        }
+
+        if (particleCanvas) {
+
+            particleCanvas.hidden = true;
+
+        }
+
+    }
+
+    /* =================================================
+       LICHTFRAGMENTE ERZEUGEN
+       ================================================= */
+
+    function createGripParticles() {
+
+        const particles = [];
+
+        const centerX = 90;
+        const centerY = 50;
+
+        const halfWidth =
+            presentationToggle.offsetWidth / 2 || 24;
+
+        const halfHeight =
+            presentationToggle.offsetHeight / 2 || 9;
+
+        const colors = [
+
+            "202,237,255",
+
+            "152,216,255",
+
+            "93,182,255",
+
+            "221,243,255",
+
+            "131,166,209"
+
+        ];
+
+        for (let i = 0; i < 100; i++) {
+
+            const angle =
+                randomBetween(0, Math.PI * 2);
+
+            const radius =
+                randomBetween(24, 76);
+
+            let targetX =
+                randomBetween(
+                    -halfWidth + 2,
+                    halfWidth - 2
+                );
+
+            let targetY =
+                randomBetween(
+                    -halfHeight + 2,
+                    halfHeight - 2
+                );
+
+            if (i % 3 === 0) {
+
+                if (Math.random() < 0.5) {
+
+                    targetY =
+
+                        (Math.random() < 0.5 ? -1 : 1) *
+
+                        (halfHeight - 1);
+
+                } else {
+
+                    targetX =
+
+                        (Math.random() < 0.5 ? -1 : 1) *
+
+                        (halfWidth - 1);
+
+                }
+
+            }
+
+            particles.push({
+
+                sourceX:
+
+                    centerX +
+
+                    Math.cos(angle) *
+
+                    radius,
+
+                sourceY:
+
+                    centerY +
+
+                    Math.sin(angle) *
+
+                    radius * 0.56,
+
+                targetX:
+                    centerX + targetX,
+
+                targetY:
+                    centerY + targetY,
+
+                size:
+                    randomBetween(0.8, 2.1),
+
+                delay:
+                    randomBetween(0, 0.36),
+
+                color:
+                    randomItem(colors),
+
+                twinkle:
+                    randomBetween(0, Math.PI * 2),
+
+                brightness:
+                    randomBetween(0.40, 0.95)
+
+            });
+
+        }
+
+        return particles;
+
+    }
+
+    function easeParticle(value) {
+
+        return value * value * (3 - 2 * value);
+
+    }
+
+    /* =================================================
+       LICHTFRAGMENTE – FORMIERUNG UND AUFLÖSUNG
+       ================================================= */
+
+    function animateGripParticles(
+        direction,
+        duration,
+        callback
+    ) {
+
+        stopGripParticles();
+
+        if (
+            reducedMotion.matches ||
+            document.hidden
+        ) {
+
+            callback();
+
+            return;
+
+        }
+
+        const sequence =
+            particleSequence;
+
+        const canvasAvailable =
+            initializeParticleCanvas();
+
+        if (!canvasAvailable) {
+
+            particleTimer = window.setTimeout(
+                function () {
+
+                    if (
+                        sequence !== particleSequence
+                    ) return;
+
+                    particleTimer = null;
+
+                    callback();
+
+                },
+                duration
+            );
+
+            return;
+
+        }
+
+        particleCanvas.hidden = false;
+
+        const particles =
+            createGripParticles();
+
+        const startTime =
+            performance.now();
+
+        let completed = false;
+
+        function finish() {
+
+            if (
+                completed ||
+                sequence !== particleSequence
+            ) return;
+
+            completed = true;
+
+            if (particleFrame !== null) {
+
+                cancelAnimationFrame(
+                    particleFrame
+                );
+
+                particleFrame = null;
+
+            }
+
+            clearTimeout(particleTimer);
+
+            particleTimer = null;
+
+            particleContext.clearRect(
+                0,
+                0,
+                180,
+                100
+            );
+
+            particleCanvas.hidden = true;
+
+            callback();
+
+        }
+
+        function render(timestamp) {
+
+            if (
+                sequence !== particleSequence ||
+                completed
+            ) return;
+
+            const progress = clamp(
+
+                (timestamp - startTime) /
+
+                duration,
+
+                0,
+
+                1
+
+            );
+
+            particleContext.clearRect(
+                0,
+                0,
+                180,
+                100
+            );
+
+            particleContext.globalCompositeOperation =
+                "lighter";
+
+            particles.forEach(function (particle) {
+
+                const localProgress = clamp(
+
+                    (progress - particle.delay) /
+
+                    (1 - particle.delay),
+
+                    0,
+
+                    1
+
+                );
+
+                const eased =
+                    easeParticle(localProgress);
+
+                const forming =
+                    direction === "forming";
+
+                const travel = forming
+
+                    ? eased
+
+                    : 1 - eased;
+
+                const x =
+
+                    particle.sourceX +
+
+                    (particle.targetX - particle.sourceX) *
+
+                    travel;
+
+                const y =
+
+                    particle.sourceY +
+
+                    (particle.targetY - particle.sourceY) *
+
+                    travel;
+
+                const pulse =
+
+                    0.80 +
+
+                    Math.sin(
+                        progress * 12 +
+                        particle.twinkle
+                    ) * 0.20;
+
+                const envelope = forming
+
+                    ? Math.sin(
+                        Math.PI * localProgress
+                    )
+
+                    : Math.pow(
+                        1 - localProgress,
+                        0.8
+                    );
+
+                const fadeIn = clamp(
+
+                    localProgress * 8,
+
+                    0,
+
+                    1
+
+                );
+
+                const alpha = clamp(
+
+                    envelope *
+
+                    fadeIn *
+
+                    particle.brightness *
+
+                    pulse,
+
+                    0,
+
+                    1
+
+                );
+
+                if (alpha <= 0.01) return;
+
+                particleContext.shadowBlur = 3;
+
+                particleContext.shadowColor =
+
+                    `rgba(${particle.color},${alpha})`;
+
+                particleContext.fillStyle =
+
+                    `rgba(${particle.color},${alpha})`;
+
+                particleContext.fillRect(
+
+                    x,
+
+                    y,
+
+                    particle.size,
+
+                    particle.size
+
+                );
+
+            });
+
+            particleContext.shadowBlur = 0;
+
+            particleContext.globalCompositeOperation =
+                "source-over";
+
+            if (progress >= 1) {
+
+                finish();
+
+            } else {
+
+                particleFrame =
+                    requestAnimationFrame(render);
+
+            }
+
+        }
+
+        particleFrame =
+            requestAnimationFrame(render);
+
+        particleTimer = window.setTimeout(
+
+            finish,
+
+            duration + 40
+
+        );
+
+    }
+
+    /* =================================================
+       PRÄSENTATIONSGRIFF – SICHTBARKEIT
+       ================================================= */
+
+    function finishPresentationGrip(visible) {
+
+        stopGripParticles();
+
+        if (!presentationToggle) return;
+
+        presentationGripState = visible
+
+            ? "formed"
+
+            : "hidden";
+
+        presentationToggle.dataset.formationState =
+
+            presentationGripState;
+
+        presentationToggle.hidden =
+            !visible;
+
+        updateMechanismAvailability();
+
+        invalidateVisibilityCache();
+
+    }
+
+    function formPresentationGrip() {
+
+        if (!presentationToggle) return;
+
+        if (
+            presentationGripState === "formed" ||
+            presentationGripState === "forming"
+        ) return;
+
+        stopGripParticles();
+
+        presentationToggle.hidden = false;
+
+        presentationGripState = "forming";
+
+        presentationToggle.dataset.formationState =
+            "forming";
+
+        updateMechanismAvailability();
+
+        if (reducedMotion.matches) {
+
+            finishPresentationGrip(true);
+
+            return;
+
+        }
+
+        animateGripParticles(
+
+            "forming",
+
+            formationDuration,
+
+            function () {
+
+                if (
+
+                    playerCollapsed &&
+
+                    platformCollapsed
+
+                ) {
+
+                    finishPresentationGrip(true);
+
+                } else {
+
+                    finishPresentationGrip(false);
+
+                }
+
+            }
+
+        );
+
+    }
+
+    function dissolvePresentationGrip() {
+
+        if (!presentationToggle) return;
+
+        if (
+            presentationGripState === "hidden" ||
+            presentationGripState === "dissolving"
+        ) return;
+
+        stopGripParticles();
+
+        presentationGripState = "dissolving";
+
+        presentationToggle.dataset.formationState =
+            "dissolving";
+
+        updateMechanismAvailability();
+
+        if (reducedMotion.matches) {
+
+            finishPresentationGrip(false);
+
+            return;
+
+        }
+
+        animateGripParticles(
+
+            "dissolving",
+
+            dissolveDuration,
+
+            function () {
+
+                finishPresentationGrip(false);
+
+                synchronizePresentationGrip();
+
+            }
+
+        );
+
+    }
+
+    function synchronizePresentationGrip() {
+
+        if (!platformMotionReady) return;
+
+        if (
+            startScreenActive ||
+            presentationActive ||
+            presentationMoving
+        ) {
+
+            if (presentationGripState !== "formed") {
+
+                finishPresentationGrip(true);
+
+            }
+
+            return;
+
+        }
+
+        const bothCollapsed =
+
+            playerCollapsed &&
+
+            platformCollapsed;
+
+        if (
+
+            bothCollapsed &&
+
+            !playerMoving &&
+
+            !platformMoving
+
+        ) {
+
+            formPresentationGrip();
+
+        } else if (!bothCollapsed) {
+
+            dissolvePresentationGrip();
+
+        }
+
+        updateMechanismAvailability();
+
+    }
+
+    /* =================================================
+       LINKE EINHEIT – FAHRBEWEGUNG ABSCHLIESSEN
+       ================================================= */
+
+    function finishPlayerMotion() {
+
+        clearTimeout(playerMotionTimer);
+
+        playerMotionTimer = null;
+
+        playerMoving = false;
+
+        soundgateContainer.classList.remove(
+            "is-player-moving"
+        );
+
+        updateMechanismAvailability();
+
+        synchronizePresentationGrip();
+
+        invalidateVisibilityCache();
+
+    }
+
+    /* =================================================
+       LINKE EINHEIT EIN- UND AUSFAHREN
+       ================================================= */
+
+    function togglePlayerGroup() {
+
+        if (
+            !platformMotionReady ||
+            startScreenActive ||
+            presentationActive ||
+            presentationMoving ||
+            playerMoving
+        ) return;
+
+        clearPendingNavigation();
+
+        updatePlatformGeometry();
+
+        playerMoving = true;
+
+        soundgateContainer.classList.add(
+            "is-player-moving"
+        );
+
+        if (
+            playerParts.some(
+
+                part => part.contains(
+                    document.activeElement
+                )
+
+            )
+        ) {
+
+            focusWithoutScroll(
+                playerToggle
+            );
+
+        }
+
+        playerCollapsed =
+            !playerCollapsed;
+
+        updateGripStates();
+
+        updateMechanismAvailability();
+
+        synchronizePresentationGrip();
+
+        visibilityCache = null;
+
+        if (reducedMotion.matches) {
+
+            finishPlayerMotion();
 
         } else {
 
-            platformNavigation.setAttribute(
-                "inert",
-                ""
-            );
+            playerMotionTimer = window.setTimeout(
 
-            platformNavigation.setAttribute(
-                "aria-hidden",
-                "true"
+                finishPlayerMotion,
+
+                platformMotionDuration + 30
+
             );
 
         }
@@ -2579,7 +4243,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     /* =================================================
-       FAHRBEWEGUNG ABSCHLIESSEN
+       RECHTE EINHEIT – FAHRBEWEGUNG ABSCHLIESSEN
        ================================================= */
 
     function finishPlatformMotion() {
@@ -2587,49 +4251,36 @@ document.addEventListener("DOMContentLoaded", function () {
         clearTimeout(platformMotionTimer);
 
         platformMotionTimer = null;
+
         platformMoving = false;
 
-        if (soundgateContainer) {
-
-            soundgateContainer.classList.remove(
-                "is-platform-moving"
-            );
-
-        }
-
-        if (platformToggle) {
-
-            platformToggle.removeAttribute(
-                "aria-busy"
-            );
-
-        }
-
-        setPlatformNavigationAvailable(
-            !platformCollapsed
+        soundgateContainer.classList.remove(
+            "is-platform-moving"
         );
 
-        visibilityCache = null;
+        updateMechanismAvailability();
 
-        if (cityReady && cityCanvas) {
-            updateVisibilityCache();
-        }
+        synchronizePresentationGrip();
+
+        invalidateVisibilityCache();
 
     }
 
     /* =================================================
-       PLATTFORM-LEISTE EIN- UND AUSFAHREN
+       RECHTE EINHEIT EIN- UND AUSFAHREN
        ================================================= */
 
     function togglePlatformNavigation() {
 
         if (
             !platformMotionReady ||
-            platformMoving ||
-            !soundgateContainer ||
-            !platformNavigation ||
-            !platformToggle
+            startScreenActive ||
+            presentationActive ||
+            presentationMoving ||
+            platformMoving
         ) return;
+
+        clearPendingNavigation();
 
         updatePlatformGeometry();
 
@@ -2639,43 +4290,28 @@ document.addEventListener("DOMContentLoaded", function () {
             "is-platform-moving"
         );
 
-        platformToggle.setAttribute(
-            "aria-busy",
-            "true"
-        );
-
-        /*
-         * Die Plattformlinks sind während der Bewegung
-         * nicht anklickbar.
-         * Die eingebetteten Player bleiben vollständig
-         * unverändert im DOM.
-         */
-
         if (
             platformNavigation.contains(
                 document.activeElement
             )
         ) {
 
-            platformToggle.focus({
-                preventScroll: true
-            });
+            focusWithoutScroll(
+                platformToggle
+            );
 
         }
 
-        setPlatformNavigationAvailable(false);
+        platformCollapsed =
+            !platformCollapsed;
 
-        platformCollapsed = !platformCollapsed;
+        updateGripStates();
 
-        updatePlatformToggleState();
+        updateMechanismAvailability();
+
+        synchronizePresentationGrip();
 
         visibilityCache = null;
-
-        /*
-         * Die zweisekündige Animation wird über CSS
-         * ausgeführt. Der Griff behält seinen Leuchtring.
-         * Nur die Untergrundbeleuchtung wechselt.
-         */
 
         if (reducedMotion.matches) {
 
@@ -2684,8 +4320,175 @@ document.addEventListener("DOMContentLoaded", function () {
         } else {
 
             platformMotionTimer = window.setTimeout(
+
                 finishPlatformMotion,
+
                 platformMotionDuration + 30
+
+            );
+
+        }
+
+    }
+
+    /* =================================================
+       PRÄSENTATIONSMODUS – ANIMATION ABSCHLIESSEN
+       ================================================= */
+
+    function finishPresentationMotion() {
+
+        clearTimeout(presentationMotionTimer);
+
+        presentationMotionTimer = null;
+
+        presentationMoving = false;
+
+        soundgateContainer.classList.remove(
+            "is-presentation-moving"
+        );
+
+        updateMechanismAvailability();
+
+        synchronizePresentationGrip();
+
+        if (!presentationActive) {
+
+            restartGripPulses();
+
+        }
+
+        invalidateVisibilityCache();
+
+    }
+
+    /* =================================================
+       START – SOUNDGATE ÖFFNEN
+       ================================================= */
+
+    function openSoundGate() {
+
+        if (
+            !platformMotionReady ||
+            !startScreenActive ||
+            presentationMoving
+        ) return;
+
+        updatePlatformGeometry(true);
+
+        clearPendingNavigation();
+
+        /*
+         * Das Logo bewegt sich in seine ursprüngliche
+         * Position zurück.
+         * Beide Bereiche bleiben zunächst eingefahren.
+         */
+
+        presentationMoving = true;
+
+        soundgateContainer.classList.add(
+            "is-presentation-moving"
+        );
+
+        startScreenActive = false;
+
+        presentationActive = false;
+
+        playerCollapsed = true;
+
+        platformCollapsed = true;
+
+        updateGripStates();
+
+        updateMechanismAvailability();
+
+        visibilityCache = null;
+
+        if (reducedMotion.matches) {
+
+            finishPresentationMotion();
+
+        } else {
+
+            presentationMotionTimer = window.setTimeout(
+
+                finishPresentationMotion,
+
+                presentationMotionDuration + 30
+
+            );
+
+        }
+
+    }
+
+    /* =================================================
+       PRÄSENTATIONSMODUS EIN- UND AUSFAHREN
+       ================================================= */
+
+    function togglePresentation() {
+
+        if (!platformMotionReady) return;
+
+        if (startScreenActive) {
+
+            openSoundGate();
+
+            return;
+
+        }
+
+        if (
+            presentationMoving ||
+            playerMoving ||
+            platformMoving ||
+            !playerCollapsed ||
+            !platformCollapsed ||
+            presentationGripState !== "formed"
+        ) return;
+
+        clearPendingNavigation();
+
+        updatePlatformGeometry(true);
+
+        presentationMoving = true;
+
+        soundgateContainer.classList.add(
+            "is-presentation-moving"
+        );
+
+        if (
+            primaryGrips.contains(
+                document.activeElement
+            )
+        ) {
+
+            focusWithoutScroll(
+                presentationToggle
+            );
+
+        }
+
+        presentationActive =
+            !presentationActive;
+
+        updateGripStates();
+
+        updateMechanismAvailability();
+
+        visibilityCache = null;
+
+        if (reducedMotion.matches) {
+
+            finishPresentationMotion();
+
+        } else {
+
+            presentationMotionTimer = window.setTimeout(
+
+                finishPresentationMotion,
+
+                presentationMotionDuration + 30
+
             );
 
         }
@@ -2701,11 +4504,15 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!platformMotionReady) return;
 
         if (platformLayoutFrame !== null) {
-            cancelAnimationFrame(platformLayoutFrame);
+
+            cancelAnimationFrame(
+                platformLayoutFrame
+            );
+
         }
 
-        platformLayoutFrame = requestAnimationFrame(
-            function () {
+        platformLayoutFrame =
+            requestAnimationFrame(function () {
 
                 platformLayoutFrame = null;
 
@@ -2713,21 +4520,29 @@ document.addEventListener("DOMContentLoaded", function () {
                     "is-layout-updating"
                 );
 
+                updatePlatformGeometry(true);
+
+                updateGripStates();
+
+                if (playerMoving) {
+
+                    finishPlayerMotion();
+
+                }
+
                 if (platformMoving) {
 
                     finishPlatformMotion();
 
                 }
 
-                updatePlatformGeometry(true);
+                if (presentationMoving) {
 
-                updatePlatformToggleState();
+                    finishPresentationMotion();
 
-                /*
-                 * Beim Drehen des Geräts wird nur die
-                 * Geometrie angepasst. Kein Neuladen
-                 * von YouTube, Amazon oder Spotify.
-                 */
+                }
+
+                updateMechanismAvailability();
 
                 void soundgateContainer.offsetHeight;
 
@@ -2748,17 +4563,16 @@ document.addEventListener("DOMContentLoaded", function () {
                             "is-layout-updating"
                         );
 
-                        visibilityCache = null;
+                        invalidateVisibilityCache();
 
                     });
 
-            }
-        );
+            });
 
     }
 
     /* =================================================
-       EIN- UND AUSFAHRGRIFF INITIALISIEREN
+       SOUNDGATE – STARTANSICHT INITIALISIEREN
        ================================================= */
 
     function initializePlatformMotion() {
@@ -2766,33 +4580,48 @@ document.addEventListener("DOMContentLoaded", function () {
         if (
             platformMotionReady ||
             !soundgateContainer ||
-            !platformNavigation ||
+            !soundgateHeader ||
+            !soundgateGrips ||
+            !primaryGrips ||
+            !playerToggle ||
             !platformToggle ||
+            !presentationToggle ||
+            !platformNavigation ||
             !featuredRelease ||
             !platformVideoContainer
         ) return;
 
-        platformCollapsed = false;
-        platformMoving = false;
+        startScreenActive = true;
 
-        soundgateContainer.dataset.platformState =
-            "expanded";
+        playerCollapsed = true;
+        platformCollapsed = true;
+
+        presentationActive = true;
+
+        playerMoving = false;
+        platformMoving = false;
+        presentationMoving = false;
 
         soundgateContainer.classList.add(
             "is-layout-updating"
         );
 
-        /*
-         * Der Griff bleibt Bestandteil der Player-Einheit.
-         * Im Hochformat befindet er sich unter der Toolbar,
-         * im Querformat seitlich am Videofenster.
-         */
+        initializeStartLabel();
 
-        featuredRelease.appendChild(platformToggle);
+        soundgateGrips.hidden = false;
 
-        platformToggle.hidden = false;
+        presentationToggle.hidden = false;
+
+        presentationGripState = "formed";
+
+        presentationToggle.dataset.formationState =
+            "formed";
 
         platformMotionReady = true;
+
+        updateGripStates();
+
+        updateMechanismAvailability();
 
         soundgateContainer.classList.add(
             "platform-motion-ready"
@@ -2800,24 +4629,49 @@ document.addEventListener("DOMContentLoaded", function () {
 
         updatePlatformGeometry(true);
 
-        updatePlatformToggleState();
+        /*
+         * Die eingebetteten Player bleiben in ihren
+         * ursprünglichen DOM-Elementen.
+         */
 
-        setPlatformNavigationAvailable(true);
+        playerToggle.addEventListener(
+
+            "click",
+
+            togglePlayerGroup
+
+        );
 
         platformToggle.addEventListener(
+
             "click",
+
             togglePlatformNavigation
+
+        );
+
+        presentationToggle.addEventListener(
+
+            "click",
+
+            togglePresentation
+
         );
 
         if (typeof ResizeObserver === "function") {
 
-            platformResizeObserver = new ResizeObserver(
-                function () {
+            platformResizeObserver =
+                new ResizeObserver(function () {
+
+                    if (
+                        playerMoving ||
+                        platformMoving ||
+                        presentationMoving
+                    ) return;
 
                     updatePlatformGeometry();
 
-                }
-            );
+                });
 
             platformResizeObserver.observe(
                 featuredRelease
@@ -2827,29 +4681,36 @@ document.addEventListener("DOMContentLoaded", function () {
                 platformNavigation
             );
 
-            elevatorParts.forEach(function (part) {
+            platformResizeObserver.observe(
+                soundgateHeader
+            );
 
-                if (part !== featuredRelease) {
+            if (socialMedia) {
 
-                    platformResizeObserver.observe(part);
+                platformResizeObserver.observe(
+                    socialMedia
+                );
 
-                }
-
-            });
+            }
 
         }
 
         if (landscapeFormat.addEventListener) {
 
             landscapeFormat.addEventListener(
+
                 "change",
+
                 refreshPlatformLayout
+
             );
 
         } else if (landscapeFormat.addListener) {
 
             landscapeFormat.addListener(
+
                 refreshPlatformLayout
+
             );
 
         }
@@ -2858,11 +4719,19 @@ document.addEventListener("DOMContentLoaded", function () {
 
             document.fonts.ready.then(function () {
 
+                if (
+                    playerMoving ||
+                    platformMoving ||
+                    presentationMoving
+                ) return;
+
                 refreshPlatformLayout();
 
             });
 
         }
+
+        void soundgateContainer.offsetHeight;
 
         refreshPlatformLayout();
 
@@ -2872,7 +4741,8 @@ document.addEventListener("DOMContentLoaded", function () {
        R.M.B. – VISUELLE EFFEKTE
        ================================================= */
 
-    const sceneStyle = document.createElement("style");
+    const sceneStyle =
+        document.createElement("style");
 
     sceneStyle.textContent = `
 
@@ -3042,13 +4912,17 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         #river-layer.has-water-animation #river-ripples {
+
             opacity: .30;
+
         }
 
         @media (prefers-reduced-motion: reduce) {
 
             .sg-gem-glints {
+
                 display: none !important;
+
             }
 
         }
@@ -3059,7 +4933,77 @@ document.addEventListener("DOMContentLoaded", function () {
 
     updateSceneLayout();
 
-    initializePlatformMotion();
+    /* =================================================
+       BEDIENMECHANIK AKTIVIEREN
+       ================================================= */
+
+    try {
+
+        initializePlatformMotion();
+
+    } catch (error) {
+
+        console.warn(
+            "SoundGate: Bedienmechanik",
+            error
+        );
+
+        if (soundgateContainer) {
+
+            soundgateContainer.dataset.startState =
+                "started";
+
+            soundgateContainer.dataset.playerState =
+                "expanded";
+
+            soundgateContainer.dataset.platformState =
+                "expanded";
+
+            soundgateContainer.dataset.presentationState =
+                "inactive";
+
+            soundgateContainer.classList.add(
+                "platform-motion-ready"
+            );
+
+            soundgateContainer.classList.remove(
+                "is-layout-updating"
+            );
+
+            playerParts.forEach(function (part) {
+
+                setRegionAvailable(
+                    part,
+                    true
+                );
+
+            });
+
+            setRegionAvailable(
+                platformNavigation,
+                true
+            );
+
+            if (soundgateGrips) {
+
+                soundgateGrips.hidden = true;
+
+            }
+
+        }
+
+    }
+
+    if (
+        soundgateContainer &&
+        !platformMotionReady
+    ) {
+
+        soundgateContainer.classList.add(
+            "platform-motion-ready"
+        );
+
+    }
 
     /* =================================================
        ANIMATIONEN INITIALISIEREN
@@ -3073,7 +5017,9 @@ document.addEventListener("DOMContentLoaded", function () {
         ) return;
 
         if (!diamondReady) {
+
             initializeDiamond();
+
         }
 
         if (
@@ -3081,7 +5027,9 @@ document.addEventListener("DOMContentLoaded", function () {
             riverImage &&
             riverImage.naturalWidth
         ) {
+
             initializeWater();
+
         }
 
         startVisualAnimations();
@@ -3094,7 +5042,9 @@ document.addEventListener("DOMContentLoaded", function () {
         !document.hidden &&
         !reducedMotion.matches
     ) {
+
         initializeDiamond();
+
     }
 
     requestAnimationFrame(function () {
@@ -3102,8 +5052,11 @@ document.addEventListener("DOMContentLoaded", function () {
         requestAnimationFrame(function () {
 
             window.setTimeout(
+
                 initializeVisualEffects,
+
                 250
+
             );
 
         });
@@ -3115,7 +5068,9 @@ document.addEventListener("DOMContentLoaded", function () {
         riverImage.addEventListener("load", function () {
 
             if (!waterReady) {
+
                 initializeWater();
+
             }
 
             startVisualAnimations();
@@ -3127,8 +5082,11 @@ document.addEventListener("DOMContentLoaded", function () {
     if (skylineImage) {
 
         skylineImage.addEventListener(
+
             "load",
+
             scheduleCityInitialization
+
         );
 
     }
@@ -3152,27 +5110,40 @@ document.addEventListener("DOMContentLoaded", function () {
         resizeTimer = setTimeout(function () {
 
             if (waterReady) {
+
                 resizeWater();
+
             }
 
-            updatePlatformGeometry();
+            updatePlatformGeometry(true);
 
             if (
                 !reducedMotion.matches &&
                 !document.hidden
             ) {
+
                 startVisualAnimations();
+
             }
 
         }, 120);
 
     }
 
-    window.addEventListener("resize", handleResize);
+    window.addEventListener(
+
+        "resize",
+
+        handleResize
+
+    );
 
     window.addEventListener(
+
         "orientationchange",
+
         handleResize
+
     );
 
     /* =================================================
@@ -3180,32 +5151,66 @@ document.addEventListener("DOMContentLoaded", function () {
        ================================================= */
 
     document.addEventListener(
+
         "visibilitychange",
+
         function () {
 
             if (document.hidden) {
 
                 stopVisualAnimations();
+
                 stopCityAnimations();
+
+                if (
+
+                    presentationGripState === "forming" ||
+
+                    presentationGripState === "dissolving"
+
+                ) {
+
+                    finishPresentationGrip(
+
+                        playerCollapsed &&
+
+                        platformCollapsed
+
+                    );
+
+                }
 
             } else {
 
                 initializeVisualEffects();
+
                 startCityAnimations(true);
 
-                if (platformMoving) {
+                if (
+                    playerMoving ||
+                    platformMoving ||
+                    presentationMoving
+                ) {
+
                     refreshPlatformLayout();
+
                 }
+
+                synchronizePresentationGrip();
 
             }
 
         }
+
     );
 
     window.addEventListener("pagehide", function () {
 
         stopVisualAnimations();
+
         stopCityAnimations();
+
+        stopGripParticles();
 
     });
 
@@ -3213,12 +5218,34 @@ document.addEventListener("DOMContentLoaded", function () {
 
         visibilityCache = null;
 
+        if (
+
+            presentationGripState === "forming" ||
+
+            presentationGripState === "dissolving"
+
+        ) {
+
+            finishPresentationGrip(
+
+                playerCollapsed &&
+
+                platformCollapsed
+
+            );
+
+        }
+
         refreshPlatformLayout();
+
+        synchronizePresentationGrip();
 
         initializeVisualEffects();
 
         if (cityReady) {
+
             startCityAnimations(true);
+
         }
 
     });
@@ -3229,7 +5256,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function handleReducedMotion() {
 
-        if (platformMoving) {
+        if (
+            playerMoving ||
+            platformMoving ||
+            presentationMoving
+        ) {
 
             refreshPlatformLayout();
 
@@ -3238,22 +5269,46 @@ document.addEventListener("DOMContentLoaded", function () {
         if (reducedMotion.matches) {
 
             stopVisualAnimations();
+
             stopCityAnimations();
+
+            stopGripParticles();
+
+            finishPresentationGrip(
+
+                startScreenActive ||
+
+                presentationActive ||
+
+                (
+                    playerCollapsed &&
+                    platformCollapsed
+                )
+
+            );
 
             showStaticDiamond();
 
             waterReady = false;
 
             if (riverCanvas) {
+
                 riverCanvas.hidden = true;
+
             }
 
             if (riverLayer) {
-                riverLayer.classList.remove("has-water-animation");
+
+                riverLayer.classList.remove(
+                    "has-water-animation"
+                );
+
             }
 
             windows.forEach(function (item) {
+
                 item.lit = item.initiallyLit;
+
             });
 
             renderCityLights();
@@ -3264,6 +5319,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
             startCityAnimations(true);
 
+            restartGripPulses();
+
+            synchronizePresentationGrip();
+
         }
 
     }
@@ -3271,13 +5330,18 @@ document.addEventListener("DOMContentLoaded", function () {
     if (reducedMotion.addEventListener) {
 
         reducedMotion.addEventListener(
+
             "change",
+
             handleReducedMotion
+
         );
 
     } else if (reducedMotion.addListener) {
 
-        reducedMotion.addListener(handleReducedMotion);
+        reducedMotion.addListener(
+            handleReducedMotion
+        );
 
     }
 
