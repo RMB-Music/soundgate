@@ -8,10 +8,12 @@
     --violet: #9c68ee;
     --silver: #d3deeb;
     --text: #edf4ff;
+
     --viewport-height: 100vh;
     --city-width: max(100vw, 56.25vh);
     --city-height: calc(var(--city-width) * 16 / 9);
     --shoreline: 70%;
+
     --gate-width: min(91vw, 45vh, 540px);
     --logo-height: clamp(60px, 10vh, 125px);
     --social-size: clamp(38px, 6vh, 64px);
@@ -19,14 +21,51 @@
     --section-gap: clamp(4px, 0.75vh, 10px);
     --button-gap: clamp(3px, 0.5vh, 6px);
 
+    --player-control-height: 28px;
+    --player-control-gap: 5px;
+
     --platform-motion-duration: 2s;
-    --platform-motion-easing: cubic-bezier(0.42, 0, 0.58, 1);
+
+    --platform-motion-easing:
+        cubic-bezier(0.42, 0, 0.58, 1);
+
+    --presentation-motion-duration: 2.8s;
+
+    --presentation-motion-easing:
+        cubic-bezier(0.42, 0, 0.58, 1);
+
+    --presentation-formation-duration: 1.5s;
+    --presentation-dissolve-duration: 1.2s;
+
     --platform-ring-color: #b7eaff;
+
     --platform-clip-offset: 24px;
-    --platform-elevator-distance: 0px;
+
+    --player-travel-x: 100%;
+    --player-travel-y: 100%;
+    --platform-portrait-travel: 100%;
+
+    --presentation-x: 0px;
+    --presentation-y: 0px;
+    --presentation-scale: 1;
+
+    --start-grip-offset-x: 0px;
+    --start-grip-offset-y: 0px;
+
+    --grip-width: 22px;
+    --grip-gap: 4px;
+
+    --primary-grip-height:
+        calc(var(--button-height) * 2 + var(--button-gap));
+
+    --presentation-grip-height: 18px;
+
+    --grip-pulse-duration: 2s;
+    --start-pulse-duration: 1s;
 }
 
 @supports (height: 100svh) {
+
     :root {
         --viewport-height: 100svh;
         --city-width: max(100vw, 56.25svh);
@@ -37,6 +76,7 @@
         --section-gap: clamp(4px, 0.75svh, 10px);
         --button-gap: clamp(3px, 0.5svh, 6px);
     }
+
 }
 
 /* =====================================================
@@ -205,9 +245,11 @@ a[aria-disabled="true"] {
 }
 
 @supports (height: 100svh) {
+
     #river-image {
         width: max(100vw, 59svh);
     }
+
 }
 
 #river-surface {
@@ -259,6 +301,7 @@ a[aria-disabled="true"] {
 }
 
 #river-ripples::before {
+
     background:
         repeating-linear-gradient(
             176deg,
@@ -272,9 +315,11 @@ a[aria-disabled="true"] {
 
     filter: blur(1px);
     animation: river-ripple-flow 16s linear infinite;
+
 }
 
 #river-ripples::after {
+
     background:
         repeating-linear-gradient(
             183deg,
@@ -289,6 +334,7 @@ a[aria-disabled="true"] {
     filter: blur(1.3px);
     opacity: 0.65;
     animation: river-ripple-secondary 23s linear infinite;
+
 }
 
 @keyframes river-ripple-flow {
@@ -393,13 +439,16 @@ a[aria-disabled="true"] {
     position: absolute;
     inset: auto;
     left: 50%;
+
     top: calc(
         var(--shoreline) - var(--city-height) * 0.7465
     );
 
     width: var(--city-width);
     height: var(--city-height);
+
     transform: translateX(-50%);
+
     z-index: 5;
 }
 
@@ -642,6 +691,27 @@ a[aria-disabled="true"] {
     flex-shrink: 0;
     margin: 0;
     padding: 0;
+    transform-origin: center center;
+}
+
+/* =====================================================
+   STARTANSICHT – VOR INITIALISIERUNG
+   ===================================================== */
+
+#soundgate:not(.platform-motion-ready)
+[data-player-part],
+
+#soundgate:not(.platform-motion-ready)
+#platform-navigation,
+
+#soundgate:not(.platform-motion-ready)
+.soundgate-footer,
+
+#soundgate:not(.platform-motion-ready)
+#soundgate-header {
+
+    visibility: hidden;
+
 }
 
 /* =====================================================
@@ -789,19 +859,14 @@ a[aria-disabled="true"] {
     position: absolute;
     top: 50%;
     left: 50%;
-
     width: 82%;
     height: 118%;
     max-width: none;
-
     transform: translate(-50%, -50%);
-
     z-index: 2;
     pointer-events: none;
-
     background: transparent;
     border: none;
-
     animation: none !important;
     opacity: 1;
 }
@@ -1074,7 +1139,7 @@ a[aria-disabled="true"] {
 }
 
 /* =====================================================
-   YOUTUBE- UND SPOTIFY-PLAYER
+   YOUTUBE-, AMAZON- UND SPOTIFY-PLAYER
    ===================================================== */
 
 .featured-release {
@@ -1114,27 +1179,59 @@ a[aria-disabled="true"] {
 }
 
 /* =====================================================
-   PLAYER – BEDIENELEMENTE
+   PLAYER – EINHEITLICHE TASTENANORDNUNG
    ===================================================== */
 
 #featured-release .player-toolbar {
     position: relative;
     z-index: 4;
-    display: flex;
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+
+    grid-template-rows:
+        repeat(2, var(--player-control-height));
+
     align-items: center;
-    justify-content: center;
-    gap: 5px;
+    justify-items: stretch;
+
+    gap: var(--player-control-gap);
+
     width: 100%;
+
+    min-height: calc(
+        var(--player-control-height) * 2 +
+        var(--player-control-gap)
+    );
+
     overflow: visible;
 }
 
+/* =====================================================
+   PLAYER – GEMEINSAMES TASTENDESIGN
+   ===================================================== */
+
 #featured-release .player-toolbar .player-control {
+
     position: relative;
+
     display: inline-flex;
+
     justify-content: center;
     align-items: center;
-    min-height: 28px;
-    padding: 5px 10px;
+
+    width: 100%;
+    min-width: 0;
+
+    height: var(--player-control-height);
+    min-height: var(--player-control-height);
+    max-height: var(--player-control-height);
+
+    margin: 0;
+    padding: 3px 4px;
+
     border-radius: 6px;
 
     border: 1px solid rgba(151, 190, 225, 0.30);
@@ -1147,12 +1244,21 @@ a[aria-disabled="true"] {
         );
 
     color: #dbe8f9;
+
     font-family: inherit;
     font-size: 9px;
+    font-weight: normal;
+
+    line-height: 1.25;
+
+    text-align: center;
     white-space: nowrap;
 
     cursor: pointer;
     touch-action: manipulation;
+
+    -webkit-tap-highlight-color: transparent;
+
     isolation: isolate;
     overflow: visible;
 
@@ -1162,6 +1268,109 @@ a[aria-disabled="true"] {
         background 0.25s ease,
         transform 0.15s ease;
 }
+
+/* =====================================================
+   PLAYER – STREAMING-TASTEN
+   ===================================================== */
+
+#featured-release .player-toolbar .player-mode-button {
+    width: 100%;
+    min-width: 0;
+    height: var(--player-control-height);
+    padding: 3px 4px;
+    font-size: 9px;
+    white-space: nowrap;
+}
+
+/* =====================================================
+   PLAYER – ZWEITE BEDIENZEILE
+   ===================================================== */
+
+#featured-release .player-secondary-controls {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-width: 0;
+
+    height: var(--player-control-height);
+    min-height: var(--player-control-height);
+    max-height: var(--player-control-height);
+
+    padding: 0;
+    margin: 0;
+    overflow: visible;
+}
+
+#featured-release .player-secondary-controls[hidden] {
+    display: none !important;
+}
+
+/* =====================================================
+   YOUTUBE – ZWEI GLEICH BREITE SKIP-TASTEN
+   ===================================================== */
+
+#featured-release .player-youtube-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: var(--player-control-gap);
+    width: 100%;
+    overflow: visible;
+}
+
+#featured-release .player-toolbar .player-skip {
+    width: 100%;
+    min-width: 0;
+    height: var(--player-control-height);
+    padding: 0 4px;
+    font-family: Arial, sans-serif;
+    font-size: 22px;
+    font-weight: normal;
+    line-height: 1;
+    text-align: center;
+    border-radius: 6px;
+}
+
+/* =====================================================
+   AMAZON – AUTO PREVIEW
+   SPOTIFY – IN-PLAYER CONTROLS
+   ===================================================== */
+
+#featured-release .player-amazon-controls,
+#featured-release .player-spotify-controls {
+    width: 100%;
+    height: var(--player-control-height);
+}
+
+#featured-release .player-toolbar .player-info-button {
+    width: 100%;
+    min-width: 0;
+    height: var(--player-control-height);
+    padding: 3px 4px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 9px;
+    font-weight: normal;
+    line-height: 1.3;
+    text-align: center;
+    white-space: normal;
+    color: #dbe8f9;
+    cursor: default;
+    user-select: none;
+    -webkit-user-select: none;
+    transform: none;
+}
+
+#featured-release .player-toolbar .player-info-button::after {
+    opacity: 0;
+}
+
+/* =====================================================
+   PLAYER – DIFFUSE UNTERGRUNDBELEUCHTUNG
+   ===================================================== */
 
 #featured-release .player-control::after {
     content: "";
@@ -1194,9 +1403,15 @@ a[aria-disabled="true"] {
         transform 0.30s ease;
 }
 
-#featured-release .player-toolbar .player-control.is-active,
-#featured-release .player-toolbar .player-control:active:not(:disabled) {
+/* =====================================================
+   PLAYER – AKTIVER LEUCHTRING
+   ===================================================== */
+
+#featured-release .player-toolbar button.player-control.is-active,
+#featured-release .player-toolbar button.player-control:active:not(:disabled) {
+
     z-index: 5;
+
     border-color: #b7eaff;
 
     background:
@@ -1212,17 +1427,46 @@ a[aria-disabled="true"] {
         inset 0 0 5px rgba(137, 213, 255, 0.65),
         0 0 5px rgba(157, 223, 255, 0.76),
         0 2px 6px rgba(47, 171, 255, 0.72);
+
 }
 
-#featured-release .player-control.is-active::after,
-#featured-release .player-control:active:not(:disabled)::after {
+#featured-release button.player-control.is-active::after,
+#featured-release button.player-control:active:not(:disabled)::after {
     opacity: 1;
     transform: scaleX(1);
 }
 
-#featured-release .player-toolbar .player-control:active:not(:disabled) {
+/* =====================================================
+   PLAYER – SKIP-TASTEN LICHTIMPULS
+   ===================================================== */
+
+#featured-release .player-toolbar .player-skip.is-active {
+
+    z-index: 6;
+
+    border-color: #b7eaff;
+
+    color: #f0f8ff;
+
+    box-shadow:
+        inset 0 0 5px rgba(137, 213, 255, 0.65),
+        0 0 5px rgba(157, 223, 255, 0.76),
+        0 2px 6px rgba(47, 171, 255, 0.72);
+
+}
+
+#featured-release .player-toolbar .player-skip.is-active::after {
+    opacity: 1;
+    transform: scaleX(1);
+}
+
+#featured-release .player-toolbar button.player-control:active:not(:disabled) {
     transform: translateY(1px) scale(0.95);
 }
+
+/* =====================================================
+   PLAYER – DEAKTIVIERTE TASTEN
+   ===================================================== */
 
 #featured-release .player-toolbar .player-control:disabled {
     opacity: 0.36;
@@ -1235,66 +1479,146 @@ a[aria-disabled="true"] {
     opacity: 0;
 }
 
-#featured-release .player-toolbar .player-skip {
-    min-width: 32px;
-    padding: 2px 8px;
-    font-family: Arial, sans-serif;
-    font-size: 20px;
-}
-
-#featured-release .player-playlist-link {
-    font-size: 9px;
-}
-
-#featured-release .player-control:focus-visible {
+#featured-release button.player-control:focus-visible {
     outline: 2px solid #45d9ff;
     outline-offset: 2px;
 }
 
 /* =====================================================
-   SILBERBLAUER EIN- UND AUSFAHRGRIFF
+   SOUNDGATE – DREISTUFIGE BEDIENMECHANIK
    ===================================================== */
 
-#featured-release #platform-toggle {
+#soundgate-grips {
+
     position: relative;
-    z-index: 8;
+
+    z-index: 30;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    flex-shrink: 0;
+
+    width: max-content;
+
+    margin: 0;
+    padding: 0;
+
+    gap: var(--grip-gap);
+
+    isolation: isolate;
+    overflow: visible;
+
+}
+
+#primary-grips {
+
+    position: relative;
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+
+    gap: var(--grip-gap);
+
+    width: 100%;
+
+    flex-shrink: 0;
+
+    transform: translate3d(0, 0, 0) scaleY(1);
+
+    transform-origin: center bottom;
+
+    visibility: visible;
+
+    transition:
+
+        transform
+        var(--presentation-motion-duration)
+        var(--presentation-motion-easing),
+
+        visibility 0s linear 0s;
+
+}
+
+/* =====================================================
+   BEDIENMECHANIK – GEMEINSAMES GRIFFDESIGN
+   ===================================================== */
+
+#soundgate-grips .platform-toggle {
+
+    position: relative;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
     flex-shrink: 0;
-    align-self: center;
-    order: 100;
 
-    width: calc(
-        var(--button-height) * 2 + var(--button-gap)
-    );
-
-    height: 21px;
-
-    margin: 2px auto 1px;
     padding: 0;
+    margin: 0;
 
     border: none;
     border-radius: 8px;
+
     background: transparent;
+
+    color: #e6f4ff;
 
     cursor: pointer;
     touch-action: manipulation;
+
     -webkit-tap-highlight-color: transparent;
 
     isolation: isolate;
     overflow: visible;
+
 }
 
 /* =====================================================
-   GRIFF – FESTSTEHENDE METALLOBERFLÄCHE
+   HAUPTGRIFFE – EINHEITLICHE ABMESSUNGEN
+   ===================================================== */
+
+#player-toggle,
+#platform-toggle {
+
+    width: var(--grip-width);
+
+    height: var(--primary-grip-height);
+
+    min-width: 0;
+
+    flex-shrink: 0;
+
+    --grip-pulse-strength: 0;
+
+}
+
+#soundgate[data-player-state="collapsed"]
+#player-toggle {
+
+    --grip-pulse-strength: 1;
+
+}
+
+#soundgate[data-platform-state="collapsed"]
+#platform-toggle {
+
+    --grip-pulse-strength: 1;
+
+}
+
+/* =====================================================
+   GRIFFE – FESTSTEHENDE METALLOBERFLÄCHE
    ===================================================== */
 
 .platform-toggle-surface {
+
     position: absolute;
     inset: 1px;
+
     z-index: 1;
 
     border-radius: inherit;
@@ -1314,18 +1638,21 @@ a[aria-disabled="true"] {
         inset 0 -2px 4px rgba(0, 0, 0, 0.62);
 
     pointer-events: none;
+
 }
 
 /* =====================================================
-   GRIFF – DAUERHAFT GLEICH HELLER LEUCHTRING
+   GRIFFE – DAUERHAFT GLEICH HELLER LEUCHTRING
    ===================================================== */
 
 .platform-toggle-ring {
+
     position: absolute;
     inset: 0;
     z-index: 2;
 
     border-radius: inherit;
+
     border: 1px solid var(--platform-ring-color);
 
     box-shadow:
@@ -1333,15 +1660,16 @@ a[aria-disabled="true"] {
         0 0 4px rgba(157, 223, 255, 0.68);
 
     pointer-events: none;
+
 }
 
 /* =====================================================
-   GRIFF – DIFFUSE UNTERGRUNDBELEUCHTUNG
+   GRIFFE – DIFFUSE UNTERGRUNDBELEUCHTUNG
    ===================================================== */
 
 .platform-toggle-underlight {
-    position: absolute;
 
+    position: absolute;
     z-index: 0;
 
     left: -22%;
@@ -1362,26 +1690,129 @@ a[aria-disabled="true"] {
         );
 
     filter: blur(6px);
+
     opacity: 0;
 
     pointer-events: none;
 
     transition:
+
         opacity
         var(--platform-motion-duration)
         var(--platform-motion-easing);
-}
 
-#soundgate[data-platform-state="collapsed"]
-#platform-toggle .platform-toggle-underlight {
-    opacity: 1;
 }
 
 /* =====================================================
-   GRIFF – RICHTUNGSPFEIL
+   HAUPTGRIFFE – ABWECHSELNDE LICHTIMPULSE
+   ===================================================== */
+
+#platform-toggle .platform-toggle-underlight {
+
+    animation:
+
+        grip-pulse-right
+        var(--grip-pulse-duration)
+        ease-in-out
+        infinite;
+
+}
+
+#player-toggle .platform-toggle-underlight {
+
+    animation:
+
+        grip-pulse-left
+        var(--grip-pulse-duration)
+        ease-in-out
+        infinite;
+
+}
+
+/* RECHTS: 0,5 SEKUNDEN AUF- UND 0,5 SEKUNDEN ABDIMMEN */
+
+@keyframes grip-pulse-right {
+
+    0% {
+
+        opacity: 0;
+
+    }
+
+    25% {
+
+        opacity: var(--grip-pulse-strength, 0);
+
+    }
+
+    50%,
+    100% {
+
+        opacity: 0;
+
+    }
+
+}
+
+/* LINKS: 0,5 SEKUNDEN AUF- UND 0,5 SEKUNDEN ABDIMMEN */
+
+@keyframes grip-pulse-left {
+
+    0%,
+    50% {
+
+        opacity: 0;
+
+    }
+
+    75% {
+
+        opacity: var(--grip-pulse-strength, 0);
+
+    }
+
+    100% {
+
+        opacity: 0;
+
+    }
+
+}
+
+/* =====================================================
+   HAUPTGRIFFE – AUSGEFAHRENER BEREICH
+   ===================================================== */
+
+#soundgate[data-player-state="expanded"]
+#player-toggle .platform-toggle-underlight,
+
+#soundgate[data-platform-state="expanded"]
+#platform-toggle .platform-toggle-underlight {
+
+    opacity: 0;
+
+}
+
+/* =====================================================
+   HAUPTGRIFFE – PULSIEREN BEI EINGEFAHRENEM BEREICH
+   ===================================================== */
+
+#soundgate[data-player-state="collapsed"]
+#player-toggle .platform-toggle-underlight,
+
+#soundgate[data-platform-state="collapsed"]
+#platform-toggle .platform-toggle-underlight {
+
+    opacity: 1;
+
+}
+
+/* =====================================================
+   GRIFFE – LEUCHTENDE RICHTUNGSPFEILE
    ===================================================== */
 
 .platform-toggle-arrow {
+
     position: relative;
     z-index: 3;
 
@@ -1393,28 +1824,621 @@ a[aria-disabled="true"] {
     color: #e6f4ff;
 
     filter:
+
         drop-shadow(
-            0 0 3px rgba(155, 222, 255, 0.55)
+            0 0 2px rgba(224, 248, 255, 0.95)
+        )
+
+        drop-shadow(
+            0 0 4px rgba(155, 222, 255, 0.75)
         );
 
-    transform: rotate(-90deg);
+    transform: rotate(0deg);
 
     transition:
+
         transform
         var(--platform-motion-duration)
         var(--platform-motion-easing);
 
     pointer-events: none;
+
+}
+
+#soundgate[data-player-state="collapsed"]
+#player-toggle .platform-toggle-arrow {
+
+    transform: rotate(180deg);
+
 }
 
 #soundgate[data-platform-state="collapsed"]
 #platform-toggle .platform-toggle-arrow {
-    transform: rotate(90deg);
+
+    transform: rotate(180deg);
+
 }
 
-#platform-toggle:focus-visible {
+#soundgate-grips .platform-toggle:focus-visible {
+
     outline: 2px solid #d6efff;
+
     outline-offset: 4px;
+
+}
+
+/* =====================================================
+   KLEINER WAAGERECHTER PRÄSENTATIONSGRIFF
+   ===================================================== */
+
+#soundgate-grips #presentation-toggle {
+
+    position: absolute;
+
+    top: calc(100% + var(--grip-gap));
+
+    left: 50%;
+
+    z-index: 10;
+
+    width: min(
+        48px,
+        calc(var(--grip-width) * 2 + var(--grip-gap))
+    );
+
+    height: var(--presentation-grip-height);
+
+    margin: 0;
+    padding: 0;
+
+    border-radius: 5px;
+
+    transform: translateX(-50%);
+
+    overflow: visible;
+
+    transition:
+
+        transform
+        var(--presentation-motion-duration)
+        var(--presentation-motion-easing);
+
+}
+
+#presentation-toggle .platform-toggle-arrow {
+
+    width: 12px;
+
+    height: 12px;
+
+    transform: rotate(0deg);
+
+    transition:
+
+        transform
+        var(--presentation-motion-duration)
+        var(--presentation-motion-easing);
+
+}
+
+#soundgate[data-presentation-state="active"]
+#presentation-toggle .platform-toggle-arrow {
+
+    transform: rotate(180deg);
+
+}
+
+#soundgate[data-presentation-state="active"]
+#presentation-toggle .platform-toggle-underlight {
+
+    opacity: 1;
+
+}
+
+/* =====================================================
+   SOUNDGATE – START-BUTTON
+   ===================================================== */
+
+#presentation-toggle .presentation-start-label {
+
+    position: relative;
+
+    z-index: 4;
+
+    display: none;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+
+    height: 100%;
+
+    font-family: "Michroma", sans-serif;
+
+    font-size: 8px;
+
+    font-weight: normal;
+
+    letter-spacing: 0.04em;
+
+    line-height: 1;
+
+    white-space: nowrap;
+
+    color: #f3fbff;
+
+    text-shadow:
+
+        0 0 3px rgba(233, 250, 255, 0.95),
+
+        0 0 6px rgba(96, 207, 255, 0.85);
+
+    pointer-events: none;
+
+}
+
+/* =====================================================
+   START-BUTTON – POSITION UNTER DER LOGO-EINHEIT
+   ===================================================== */
+
+#soundgate[data-start-state="intro"]
+#soundgate-grips #presentation-toggle {
+
+    transform:
+
+        translateX(-50%)
+
+        translate3d(
+            var(--start-grip-offset-x),
+            var(--start-grip-offset-y),
+            0
+        );
+
+}
+
+#soundgate[data-start-state="intro"]
+#presentation-toggle .presentation-start-label {
+
+    display: inline-flex;
+
+}
+
+#soundgate[data-start-state="intro"]
+#presentation-toggle .platform-toggle-arrow {
+
+    display: none;
+
+}
+
+/* =====================================================
+   START-BUTTON – KONSTANT HELLER LEUCHTRING
+   ===================================================== */
+
+#soundgate[data-start-state="intro"]
+#presentation-toggle .platform-toggle-ring {
+
+    border-color: #d5f3ff;
+
+    box-shadow:
+
+        inset 0 0 4px rgba(137, 213, 255, 0.55),
+
+        0 0 5px rgba(177, 235, 255, 0.85);
+
+}
+
+/* =====================================================
+   START-BUTTON – PULSIERENDE UNTERGRUNDBELEUCHTUNG
+   ===================================================== */
+
+#soundgate[data-start-state="intro"]
+#presentation-toggle .platform-toggle-underlight {
+
+    left: -42%;
+
+    right: -42%;
+
+    top: -45%;
+
+    bottom: -115%;
+
+    background:
+
+        radial-gradient(
+            ellipse at 50% 42%,
+            rgba(221, 248, 255, 1) 0%,
+            rgba(105, 219, 255, 0.95) 20%,
+            rgba(35, 169, 255, 0.78) 38%,
+            rgba(45, 105, 255, 0.40) 60%,
+            transparent 82%
+        );
+
+    filter: blur(6px);
+
+    animation:
+
+        soundgate-start-pulse
+        var(--start-pulse-duration)
+        ease-in-out
+        infinite;
+
+}
+
+@keyframes soundgate-start-pulse {
+
+    0%,
+    100% {
+
+        opacity: 0.15;
+
+        transform: scale(0.85);
+
+    }
+
+    50% {
+
+        opacity: 1;
+
+        transform: scale(1.10);
+
+    }
+
+}
+
+/* =====================================================
+   STARTANSICHT – HAUPTGRIFFE BLEIBEN EINGEFAHREN
+   ===================================================== */
+
+#soundgate[data-start-state="intro"]
+#primary-grips {
+
+    visibility: hidden;
+
+    pointer-events: none;
+
+    transform:
+
+        translate3d(0, 6px, 0)
+        scaleY(0);
+
+}
+
+#soundgate[data-start-state="intro"]
+#primary-grips .platform-toggle-underlight {
+
+    opacity: 0;
+
+}
+
+/* =====================================================
+   PRÄSENTATIONSGRIFF – LICHTFRAGMENTE
+   ===================================================== */
+
+#presentation-toggle .presentation-particles {
+
+    position: absolute;
+
+    top: 50%;
+    left: 50%;
+
+    z-index: 5;
+
+    display: block;
+
+    width: 180px;
+    height: 100px;
+
+    max-width: none;
+
+    transform: translate(-50%, -50%);
+
+    background: transparent;
+
+    pointer-events: none;
+
+    overflow: visible;
+
+}
+
+#presentation-toggle[data-formation-state="forming"],
+#presentation-toggle[data-formation-state="dissolving"] {
+
+    pointer-events: none;
+
+    cursor: default;
+
+}
+
+/* =====================================================
+   PRÄSENTATIONSGRIFF – PIXELWEISE FORMIERUNG
+   ===================================================== */
+
+#presentation-toggle[data-formation-state="forming"]
+.platform-toggle-surface {
+
+    animation:
+
+        grip-surface-formation
+        var(--presentation-formation-duration)
+        steps(18, end)
+        both;
+
+}
+
+#presentation-toggle[data-formation-state="forming"]
+.platform-toggle-ring {
+
+    animation:
+
+        grip-ring-formation
+        var(--presentation-formation-duration)
+        steps(14, end)
+        both;
+
+}
+
+#presentation-toggle[data-formation-state="forming"]
+.platform-toggle-arrow {
+
+    animation:
+
+        grip-arrow-formation
+        var(--presentation-formation-duration)
+        ease-in-out
+        both;
+
+}
+
+@keyframes grip-surface-formation {
+
+    0%,
+    22% {
+
+        opacity: 0;
+
+        clip-path: inset(50% 50% 50% 50%);
+
+    }
+
+    38% {
+
+        opacity: 0.30;
+
+        clip-path: inset(36% 38% 36% 38%);
+
+    }
+
+    60% {
+
+        opacity: 0.65;
+
+        clip-path: inset(20% 18% 20% 18%);
+
+    }
+
+    82% {
+
+        opacity: 0.90;
+
+        clip-path: inset(5% 4% 5% 4%);
+
+    }
+
+    100% {
+
+        opacity: 1;
+
+        clip-path: inset(0);
+
+    }
+
+}
+
+@keyframes grip-ring-formation {
+
+    0%,
+    36% {
+
+        opacity: 0;
+
+        clip-path: inset(50% 50% 50% 50%);
+
+    }
+
+    58% {
+
+        opacity: 0.35;
+
+        clip-path: inset(0 32% 0 32%);
+
+    }
+
+    82% {
+
+        opacity: 0.75;
+
+        clip-path: inset(0 8% 0 8%);
+
+    }
+
+    100% {
+
+        opacity: 1;
+
+        clip-path: inset(-8px);
+
+    }
+
+}
+
+@keyframes grip-arrow-formation {
+
+    0%,
+    72% {
+
+        opacity: 0;
+
+    }
+
+    88% {
+
+        opacity: 0.70;
+
+    }
+
+    100% {
+
+        opacity: 1;
+
+    }
+
+}
+
+/* =====================================================
+   PRÄSENTATIONSGRIFF – AUFLÖSUNG IN LICHTFRAGMENTE
+   ===================================================== */
+
+#presentation-toggle[data-formation-state="dissolving"]
+.platform-toggle-surface {
+
+    animation:
+
+        grip-surface-formation
+        var(--presentation-dissolve-duration)
+        steps(18, end)
+        reverse
+        both;
+
+}
+
+#presentation-toggle[data-formation-state="dissolving"]
+.platform-toggle-ring {
+
+    animation:
+
+        grip-ring-formation
+        var(--presentation-dissolve-duration)
+        steps(14, end)
+        reverse
+        both;
+
+}
+
+#presentation-toggle[data-formation-state="dissolving"]
+.platform-toggle-arrow {
+
+    animation:
+
+        grip-arrow-formation
+        var(--presentation-dissolve-duration)
+        ease-in-out
+        reverse
+        both;
+
+}
+
+#presentation-toggle[data-formation-state="forming"]
+.platform-toggle-underlight,
+
+#presentation-toggle[data-formation-state="dissolving"]
+.platform-toggle-underlight {
+
+    opacity: 0;
+
+}
+
+/* =====================================================
+   PRÄSENTATIONSMODUS – HAUPTGRIFFE EINFAHREN
+   ===================================================== */
+
+#soundgate[data-presentation-state="active"]
+#primary-grips {
+
+    transform:
+
+        translate3d(0, 6px, 0)
+
+        scaleY(0);
+
+    visibility: hidden;
+
+    pointer-events: none;
+
+    transition:
+
+        transform
+        var(--presentation-motion-duration)
+        var(--presentation-motion-easing),
+
+        visibility
+        0s
+        linear
+        var(--presentation-motion-duration);
+
+}
+
+/* =====================================================
+   R.M.B. – PRÄSENTATIONSMODUS
+   ===================================================== */
+
+#soundgate.platform-motion-ready
+#soundgate-header {
+
+    position: relative;
+
+    z-index: 12;
+
+    visibility: visible;
+
+    transform-origin: center center;
+
+    transform:
+
+        translate3d(0, 0, 0)
+
+        scale(1);
+
+    transition:
+
+        transform
+        var(--presentation-motion-duration)
+        var(--presentation-motion-easing);
+
+}
+
+#soundgate.platform-motion-ready[data-presentation-state="active"]
+#soundgate-header {
+
+    transform:
+
+        translate3d(
+            var(--presentation-x),
+            var(--presentation-y),
+            0
+        )
+
+        scale(
+            var(--presentation-scale)
+        );
+
+}
+
+#soundgate.is-presentation-moving
+#soundgate-header {
+
+    will-change: transform;
+
+}
+
+#soundgate.is-presentation-moving
+#primary-grips,
+
+#soundgate.is-presentation-moving
+#presentation-toggle {
+
+    will-change: transform;
+
 }
 
 /* =====================================================
@@ -1688,23 +2712,59 @@ a[aria-disabled="true"] {
     #social-media .social-button:hover:not(:active) {
         transform: translateY(-1px);
     }
+
 }
 
 /* =====================================================
-   EIN- UND AUSFAHRMECHANISMUS – GRUNDSTEUERUNG
+   UNABHÄNGIGER EIN- UND AUSFAHRMECHANISMUS
    ===================================================== */
 
-#soundgate.platform-motion-ready #platform-navigation {
+#soundgate.platform-motion-ready
+[data-player-part] {
+
+    transform: translate3d(0, 0, 0);
+
+    -webkit-clip-path:
+        inset(-28px -28px -28px -28px);
+
+    clip-path:
+        inset(-28px -28px -28px -28px);
+
+    transition:
+
+        transform
+        var(--platform-motion-duration)
+        var(--platform-motion-easing),
+
+        clip-path
+        var(--platform-motion-duration)
+        var(--platform-motion-easing),
+
+        -webkit-clip-path
+        var(--platform-motion-duration)
+        var(--platform-motion-easing);
+
+}
+
+#soundgate.platform-motion-ready[data-player-state="collapsed"]
+[data-player-part] {
+
+    pointer-events: none;
+
+}
+
+#soundgate.platform-motion-ready
+#platform-navigation {
 
     visibility: visible;
 
     transform: translate3d(0, 0, 0);
 
     -webkit-clip-path:
-        inset(-24px -28px -24px -28px);
+        inset(-28px -28px -28px -28px);
 
     clip-path:
-        inset(-24px -28px -24px -28px);
+        inset(-28px -28px -28px -28px);
 
     transition:
 
@@ -1752,21 +2812,11 @@ a[aria-disabled="true"] {
 
 }
 
-#soundgate.platform-motion-ready [data-elevator-part] {
+#soundgate.is-player-moving
+[data-player-part],
 
-    transition:
-
-        transform
-        var(--platform-motion-duration)
-        var(--platform-motion-easing);
-
-}
-
-#soundgate.platform-motion-ready.is-platform-moving
-#platform-navigation,
-
-#soundgate.platform-motion-ready.is-platform-moving
-[data-elevator-part] {
+#soundgate.is-platform-moving
+#platform-navigation {
 
     will-change: transform, clip-path;
 
@@ -1777,15 +2827,39 @@ a[aria-disabled="true"] {
    ===================================================== */
 
 .soundgate-footer {
+
     flex-shrink: 0;
+
     margin: 2px 0 0;
+
     padding: 0;
+
     font-size: clamp(7px, 1vh, 10px);
+
     line-height: 1.4;
+
     color: #beccdf;
 
     text-shadow:
         0 1px 4px rgba(0, 0, 0, 0.85);
+
+    opacity: 1;
+
+    transition:
+
+        opacity
+        var(--presentation-motion-duration)
+        var(--presentation-motion-easing);
+
+}
+
+#soundgate[data-presentation-state="active"]
+.soundgate-footer {
+
+    opacity: 0;
+
+    pointer-events: none;
+
 }
 
 /* =====================================================
@@ -1836,9 +2910,11 @@ a[aria-disabled="true"] {
                 #000 93%,
                 transparent
             );
+
     }
 
     .soundgate-container {
+
         display: grid;
 
         grid-template-columns:
@@ -1854,11 +2930,13 @@ a[aria-disabled="true"] {
         align-content: center;
         align-items: center;
 
-        column-gap: clamp(28px, 5vw, 70px);
+        column-gap: clamp(60px, 5vw, 70px);
+
         row-gap: 13px;
 
         width: min(90vw, 1100px);
         padding: 12px;
+
     }
 
     .soundgate-header {
@@ -1892,6 +2970,7 @@ a[aria-disabled="true"] {
             calc(var(--button-height) * 0.85)
             minmax(0, 1fr)
             26px;
+
     }
 
     .navigation-title {
@@ -1911,35 +2990,64 @@ a[aria-disabled="true"] {
     }
 
     /* =================================================
-       QUERFORMAT – SENKRECHTER GRIFF AM VIDEOPLAYER
+       QUERFORMAT – PLAYER-BEDIENUNG
        ================================================= */
 
-    #featured-release #platform-toggle {
+    #featured-release .player-toolbar .player-mode-button,
+
+    #featured-release .player-toolbar .player-info-button {
+
+        font-size: clamp(8px, 0.85vw, 11px);
+
+    }
+
+    #featured-release .player-toolbar .player-skip {
+
+        font-size: 22px;
+
+    }
+
+    /* =================================================
+       QUERFORMAT – ZWEI SENKRECHTE HAUPTGRIFFE
+       ================================================= */
+
+    #soundgate-grips {
 
         position: absolute;
 
-        top: var(--platform-grip-center, 42%);
+        left: var(--grip-x, 50%);
 
-        left: calc(100% + 4px);
-        right: auto;
-        bottom: auto;
+        top: var(--grip-y, 60%);
 
-        width: 22px;
-
-        height: calc(
-            var(--button-height) * 2 + var(--button-gap)
+        width: calc(
+            var(--grip-width) * 2 +
+            var(--grip-gap)
         );
 
-        max-height: var(--platform-video-height, 100%);
-
-        margin: 0;
+        height: var(--primary-grip-height);
 
         transform: translateY(-50%);
 
-        border-radius: 8px;
     }
 
-    .platform-toggle-surface {
+    #player-toggle,
+    #platform-toggle {
+
+        width: var(--grip-width);
+
+        height: var(--primary-grip-height);
+
+        max-height: var(--platform-video-height, 140px);
+
+    }
+
+    #primary-grips {
+
+        height: 100%;
+
+    }
+
+    #primary-grips .platform-toggle-surface {
 
         background:
 
@@ -1954,13 +3062,13 @@ a[aria-disabled="true"] {
 
     }
 
-    .platform-toggle-underlight {
+    #primary-grips .platform-toggle-underlight {
 
         top: -10%;
         bottom: -10%;
 
-        left: -90%;
-        right: -90%;
+        left: -65%;
+        right: -65%;
 
         filter: blur(7px);
 
@@ -1977,29 +3085,38 @@ a[aria-disabled="true"] {
 
     }
 
-    #soundgate #platform-toggle .platform-toggle-arrow {
+    /* =================================================
+       QUERFORMAT – LINKE EINHEIT EINFAHREN
+       ================================================= */
 
-        transform: rotate(0deg);
+    #soundgate.platform-motion-ready[data-player-state="collapsed"]
+    [data-player-part] {
 
-    }
+        transform:
 
-    #soundgate[data-platform-state="collapsed"]
-    #platform-toggle .platform-toggle-arrow {
+            translate3d(
+                var(--player-travel-x),
+                0,
+                0
+            );
 
-        transform: rotate(180deg);
+        -webkit-clip-path:
+            inset(-28px calc(100% + 28px) -28px -28px);
+
+        clip-path:
+            inset(-28px calc(100% + 28px) -28px -28px);
 
     }
 
     /* =================================================
-       QUERFORMAT – MECHANISCHES EINFAHREN NACH LINKS
+       QUERFORMAT – RECHTE EINHEIT EINFAHREN
        ================================================= */
 
     #soundgate.platform-motion-ready
     #platform-navigation {
 
-        transform: translate3d(0, 0, 0);
-
         -webkit-clip-path:
+
             inset(
                 -28px
                 -28px
@@ -2008,6 +3125,7 @@ a[aria-disabled="true"] {
             );
 
         clip-path:
+
             inset(
                 -28px
                 -28px
@@ -2036,15 +3154,6 @@ a[aria-disabled="true"] {
 
     }
 
-    /* OBERE EINHEIT UND PLAYER BLEIBEN FESTSTEHEND */
-
-    #soundgate.platform-motion-ready
-    [data-elevator-part] {
-
-        transform: none;
-
-    }
-
 }
 
 /* =====================================================
@@ -2054,21 +3163,31 @@ a[aria-disabled="true"] {
 @media (orientation: portrait) {
 
     .soundgate-container {
+
         --gate-width: min(91vw, 44vh, 520px);
+
         --button-height: clamp(34px, 4.8vh, 55px);
+
         --logo-height: clamp(60px, 9.5vh, 120px);
+
         --section-gap: clamp(4px, 0.65vh, 8px);
 
         width: var(--gate-width);
+
     }
 
     @supports (height: 100svh) {
 
         .soundgate-container {
+
             --gate-width: min(91vw, 44svh, 520px);
+
             --button-height: clamp(34px, 4.8svh, 55px);
+
             --logo-height: clamp(60px, 9.5svh, 120px);
+
             --section-gap: clamp(4px, 0.65svh, 8px);
+
         }
 
     }
@@ -2076,41 +3195,89 @@ a[aria-disabled="true"] {
 }
 
 /* =====================================================
-   HOCHFORMAT – WAAGERECHTER GRIFF UNTER DEM PLAYER
+   HOCHFORMAT – WAAGERECHTE HAUPTGRIFFE
    ===================================================== */
 
 @media (orientation: portrait), (max-width: 767px) {
 
-    #featured-release #platform-toggle {
+    #soundgate-grips {
 
         position: relative;
 
         top: auto;
         left: auto;
-        right: auto;
-        bottom: auto;
 
-        order: 100;
+        width: 94px;
+
+        height: 43px;
+
+        min-height: 43px;
+
+        margin: 0 auto;
 
         align-self: center;
 
-        width: calc(
-            var(--button-height) * 2 + var(--button-gap)
-        );
-
-        height: 21px;
-
-        margin: 2px auto 1px;
-
         transform: none;
-
-        border-radius: 8px;
 
     }
 
-    #soundgate #platform-toggle .platform-toggle-arrow {
+    #primary-grips {
+
+        width: 94px;
+
+        height: 21px;
+
+        gap: 4px;
+
+        transform-origin: center bottom;
+
+    }
+
+    #player-toggle,
+    #platform-toggle {
+
+        width: 45px;
+
+        height: 21px;
+
+        max-height: none;
+
+        border-radius: 6px;
+
+    }
+
+    #soundgate-grips #presentation-toggle {
+
+        top: 25px;
+
+        width: 48px;
+
+        height: 18px;
+
+        border-radius: 5px;
+
+    }
+
+    /* =================================================
+       HOCHFORMAT – HAUPTGRIFFE RICHTUNGSPFEILE
+       ================================================= */
+
+    #player-toggle .platform-toggle-arrow {
 
         transform: rotate(-90deg);
+
+    }
+
+    #platform-toggle .platform-toggle-arrow {
+
+        transform: rotate(-90deg);
+
+    }
+
+    #soundgate[data-player-state="collapsed"]
+    #player-toggle .platform-toggle-arrow {
+
+        transform: rotate(90deg);
 
     }
 
@@ -2122,56 +3289,48 @@ a[aria-disabled="true"] {
     }
 
     /* =================================================
-       HOCHFORMAT – AUFZUGMECHANISMUS
+       HOCHFORMAT – OBERE PLAYER-EINHEIT EINFAHREN
        ================================================= */
 
-    #soundgate.platform-motion-ready
-    [data-elevator-part] {
-
-        transform: translate3d(0, 0, 0);
-
-    }
-
-    #soundgate.platform-motion-ready[data-platform-state="collapsed"]
-    [data-elevator-part] {
+    #soundgate.platform-motion-ready[data-player-state="collapsed"]
+    [data-player-part] {
 
         transform:
 
             translate3d(
                 0,
-                var(--platform-elevator-distance),
+                calc(0px - var(--player-travel-y)),
                 0
             );
+
+        -webkit-clip-path:
+            inset(calc(100% + 28px) -28px -28px -28px);
+
+        clip-path:
+            inset(calc(100% + 28px) -28px -28px -28px);
 
     }
 
     /* =================================================
-       HOCHFORMAT – BUTTONS HINTER AUFZUG VERSENKEN
+       HOCHFORMAT – UNTERE PLATTFORMLEISTE EINFAHREN
        ================================================= */
-
-    #soundgate.platform-motion-ready
-    #platform-navigation {
-
-        transform: none;
-
-        -webkit-clip-path:
-            inset(-24px -28px -24px -28px);
-
-        clip-path:
-            inset(-24px -28px -24px -28px);
-
-    }
 
     #soundgate.platform-motion-ready[data-platform-state="collapsed"]
     #platform-navigation {
 
-        transform: none;
+        transform:
+
+            translate3d(
+                0,
+                var(--platform-portrait-travel),
+                0
+            );
 
         -webkit-clip-path:
-            inset(calc(100% + 24px) -28px -24px -28px);
+            inset(-28px -28px calc(100% + 28px) -28px);
 
         clip-path:
-            inset(calc(100% + 24px) -28px -24px -28px);
+            inset(-28px -28px calc(100% + 28px) -28px);
 
     }
 
@@ -2182,6 +3341,12 @@ a[aria-disabled="true"] {
    ===================================================== */
 
 @media (max-width: 380px) {
+
+    :root {
+
+        --player-control-gap: 4px;
+
+    }
 
     #platform-navigation .navigation-button {
         gap: 6px;
@@ -2197,18 +3362,39 @@ a[aria-disabled="true"] {
     }
 
     #featured-release .player-toolbar {
-        gap: 4px;
+
+        gap: var(--player-control-gap);
+
     }
 
-    #featured-release .player-toolbar .player-control {
-        padding: 5px 7px;
+    #featured-release .player-toolbar .player-mode-button {
+
+        padding: 3px 2px;
+
         font-size: 8px;
+
+    }
+
+    #featured-release .player-toolbar .player-info-button {
+
+        padding: 2px 3px;
+
+        font-size: 8px;
+
+        line-height: 1.25;
+
+        white-space: normal;
+
     }
 
     #featured-release .player-toolbar .player-skip {
+
         font-size: 20px;
-        padding: 2px 7px;
+
+        padding: 0 3px;
+
     }
+
 }
 
 /* =====================================================
@@ -2220,14 +3406,21 @@ a[aria-disabled="true"] {
 
     html,
     body {
+
         overflow-y: auto;
+
     }
 
     .soundgate-container {
+
         height: auto;
+
         min-height: var(--viewport-height);
+
         padding-top: 10px;
+
         padding-bottom: 10px;
+
     }
 
 }
@@ -2240,13 +3433,25 @@ a[aria-disabled="true"] {
 #platform-navigation,
 
 #soundgate.platform-motion-ready.is-layout-updating
-[data-elevator-part],
+[data-player-part],
+
+#soundgate.platform-motion-ready.is-layout-updating
+#soundgate-header,
+
+#soundgate.platform-motion-ready.is-layout-updating
+#primary-grips,
+
+#soundgate.platform-motion-ready.is-layout-updating
+#presentation-toggle,
 
 #soundgate.platform-motion-ready.is-layout-updating
 .platform-toggle-arrow,
 
 #soundgate.platform-motion-ready.is-layout-updating
-.platform-toggle-underlight {
+.platform-toggle-underlight,
+
+#soundgate.platform-motion-ready.is-layout-updating
+.soundgate-footer {
 
     transition: none !important;
 
@@ -2261,18 +3466,38 @@ a[aria-disabled="true"] {
     *,
     *::before,
     *::after {
+
         animation: none !important;
+
         transition: none !important;
+
     }
 
     #diamond-rotor {
+
         transform: none !important;
+
     }
 
     #diamond-sparkle,
     .diamond-reflection,
     #river-ripples {
+
         opacity: 0 !important;
+
+    }
+
+    #presentation-toggle .presentation-particles {
+
+        display: none !important;
+
+    }
+
+    #soundgate[data-start-state="intro"]
+    #presentation-toggle .platform-toggle-underlight {
+
+        opacity: 1;
+
     }
 
 }
